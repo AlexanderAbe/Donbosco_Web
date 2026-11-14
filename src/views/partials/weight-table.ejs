@@ -4,6 +4,7 @@
                 <tr>
                     <th>ID</th>
                     <th>Niên Khóa</th>
+                    <th>Mức Học Phí</th>
                     <th>Học Tập</th>
                     <th>Kỷ Luật</th>
                     <th>Chuyên Cần</th>
@@ -18,6 +19,7 @@
                         <tr>
                             <td data-label="ID"><%= item.id_cau_hinh_nam_hoc %></td>
                             <td data-label="Niên Khóa"><strong><%= item.nien_khoa %></strong></td>
+                            <td data-label="Mức Học Phí"><%= item.muc_hoc_phi != null ? Number(item.muc_hoc_phi).toLocaleString('vi-VN') + ' ₫' : 'Chưa cấu hình' %></td>
                             <td data-label="Học Tập"><%= item.trong_so_hoc_tap %></td>
                             <td data-label="Kỷ Luật"><%= item.trong_so_ky_luat %></td>
                             <td data-label="Chuyên Cần"><%= item.trong_so_diem_chuyen_can %></td>
@@ -28,7 +30,7 @@
                     <% }) %>
                 <% } else { %>
                     <tr>
-                        <td colspan="8" class="text-center">Chưa có lịch sử cấu hình niên khóa nào.</td>
+                        <td colspan="9" class="text-center">Chưa có lịch sử cấu hình niên khóa nào.</td>
                     </tr>
                 <% } %>
             </tbody>

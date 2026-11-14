@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const dashboardController = require('../controllers/glv/dashboard-controller');
 const danhSachLopController = require('../controllers/glv/danh-sach-lop-controller');
+const hocPhiController = require('../controllers/glv/hoc-phi-controller');
 const bangDiemController = require('../controllers/glv/bang-diem-controller');
 const kiemTraController = require('../controllers/glv/kiem-tra-controller');
 const kyLuatController = require('../controllers/glv/ky-luat-controller');
@@ -25,6 +26,11 @@ router.get('/danh-sach-lop', danhSachLopController.getDanhSachLop);
 router.get('/danh-sach-lop/:id/detail', danhSachLopController.getStudentDetail);
 router.post('/danh-sach-lop/:id/update', danhSachLopController.updateStudent);
 router.post('/danh-sach-lop/:id/status', danhSachLopController.updateStudentStatus);
+router.get('/hoc-phi', hocPhiController.getHocPhi);
+router.get('/hoc-phi/export', hocPhiController.exportClass);
+router.get('/hoc-phi/students/:id/history', hocPhiController.getStudentHistory);
+router.post('/hoc-phi/students/:id/collect', hocPhiController.recordPayment);
+router.post('/hoc-phi/students/:id/payments/:paymentId/cancel', hocPhiController.cancelPayment);
 
 // Bảng điểm
 router.get('/bang-diem', bangDiemController.getBangDiem);

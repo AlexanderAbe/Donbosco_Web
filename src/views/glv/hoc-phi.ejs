@@ -1,0 +1,276 @@
+<%
+    const formatMoney = value => value == null
+        ? '-'
+        : Number(value).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+%>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<div class="mx-auto w-full max-w-7xl px-3 py-5 font-[Inter] sm:px-6 lg:px-8">
+    <% if (!academicYear) { %>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">Chưa có niên khóa để hiển thị.</div>
+    <% } else if (!classes.length) { %>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">Bạn chưa được phân công lớp trong niên khóa này.</div>
+    <% } else { %>
+        <div class="grid gap-6">
+            <% classes.forEach(classItem => { %>
+                <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                    data-tuition-class data-class-id="<%= classItem.id_lop %>" data-year-id="<%= selectedYearId %>">
+
+                    <div class="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth p-4 sm:grid sm:grid-cols-2 sm:overflow-visible sm:snap-none sm:p-6 lg:grid-cols-4" role="region" aria-label="Thống kê học phí">
+                        <article class="w-full shrink-0 snap-start rounded-xl border border-slate-200 bg-white p-4 sm:w-auto">
+                            <p class="text-xs font-medium text-slate-500">Hoàn thành</p>
+                            <p class="mt-3 flex items-baseline gap-1">
+                                <strong class="text-4xl font-bold leading-none tabular-nums text-slate-900 sm:text-5xl" data-summary="completedCount"><%= classItem.summary.completedCount %></strong>
+                                <span class="text-sm text-slate-500">/ <span data-summary="studentCount"><%= classItem.summary.studentCount %></span> em</span>
+                            </p>
+                        </article>
+                        <article class="flex w-full min-h-24 shrink-0 snap-start flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 sm:w-auto">
+                            <p class="text-xs font-medium text-slate-500">Tổng cần đóng</p>
+                            <p class="mt-3 text-right text-xl font-bold tabular-nums text-slate-900">
+                                <span data-summary-money="totalDue"><%= formatMoney(classItem.summary.totalDue) %></span><u class="ml-1 underline decoration-slate-300 underline-offset-2">đ</u>
+                            </p>
+                        </article>
+                        <button type="button" class="flex w-full min-h-24 shrink-0 snap-start flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-emerald-200 hover:bg-emerald-50/40 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:w-auto" data-kpi-filter="paid" aria-label="Lọc danh sách đã đóng đủ">
+                            <span class="text-xs font-medium text-slate-500">Đã thu</span>
+                            <span class="mt-3 block w-full text-right text-xl font-bold tabular-nums text-emerald-600">
+                                <span data-summary-money="totalPaid"><%= formatMoney(classItem.summary.totalPaid) %></span><u class="ml-1 underline decoration-emerald-300 underline-offset-2">đ</u>
+                            </span>
+                        </button>
+                        <button type="button" class="flex w-full min-h-24 shrink-0 snap-start flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-amber-200 hover:bg-amber-50/40 focus:outline-none focus:ring-2 focus:ring-blue-500 sm:w-auto" data-kpi-filter="unpaid" aria-label="Lọc danh sách chưa đóng đủ">
+                            <span class="text-xs font-medium text-slate-500">Còn thiếu</span>
+                            <span class="mt-3 block w-full text-right text-xl font-bold tabular-nums text-amber-600">
+                                <span data-summary-money="totalRemaining"><%= formatMoney(classItem.summary.totalRemaining) %></span><u class="ml-1 underline decoration-amber-300 underline-offset-2">đ</u>
+                            </span>
+                        </button>
+                    </div>
+
+                    <% if (classItem.muc_hoc_phi == null) { %>
+                        <p class="mx-4 mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 sm:mx-6">Niên khóa này chưa được cấu hình mức học phí.</p>
+                    <% } else if (classItem.summary.uninitializedCount > 0) { %>
+                        <p class="mx-4 mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 sm:mx-6">
+                            Còn <strong><%= classItem.summary.uninitializedCount %></strong> em chưa có khoản học phí được khởi tạo.
+                        </p>
+                    <% } %>
+
+                    <div class="flex flex-col gap-3 border-t border-slate-100 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+                        <label class="relative block w-full lg:max-w-sm">
+                            <span class="sr-only">Tìm theo tên hoặc mã số thiếu nhi</span>
+                            <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400"></i>
+                            <input type="search" data-search-students class="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100" placeholder="Tìm tên hoặc mã số...">
+                        </label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex rounded-lg border border-slate-200 bg-slate-50 p-1" role="tablist" aria-label="Lọc trạng thái học phí">
+                                <button type="button" class="rounded-md bg-white px-3 py-1.5 text-xs font-medium text-blue-700 shadow-sm" data-status-filter="all" aria-pressed="true">Tất cả</button>
+                                <button type="button" class="rounded-md px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-white" data-status-filter="unpaid" aria-pressed="false">Chưa đóng đủ</button>
+                                <button type="button" class="rounded-md px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-white" data-status-filter="paid" aria-pressed="false">Đã đóng</button>
+                            </div>
+                            <a href="/glv/hoc-phi/export?yearId=<%= selectedYearId %>&classId=<%= classItem.id_lop %>" class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+                                <i class="fa-solid fa-file-arrow-down"></i> Xuất Excel
+                            </a>
+                        </div>
+                    </div>
+
+                    <% if (!classItem.students.length) { %>
+                        <div class="mx-4 mb-5 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 sm:mx-6">Lớp chưa có thiếu nhi đang học.</div>
+                    <% } else { %>
+                        <div class="px-4 pb-5 sm:px-6">
+                            <div class="hidden overflow-x-auto xl:block">
+                                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                                    <thead class="bg-slate-50 text-xs font-semibold text-slate-500">
+                                        <tr>
+                                            <th class="whitespace-nowrap px-3 py-3 text-center">STT</th>
+                                            <th class="whitespace-nowrap px-3 py-3 text-left">MSTN</th>
+                                            <th class="whitespace-nowrap px-3 py-3 text-left">HỌ VÀ TÊN</th>
+                                            <th class="whitespace-nowrap px-3 py-3 text-right">MIỄN GIẢM</th>
+                                            <th class="whitespace-nowrap px-3 py-3 text-right">CÒN THIẾU</th>
+                                            <th class="whitespace-nowrap px-3 py-3 text-right">THAO TÁC</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        <% classItem.students.forEach((student, index) => { %>
+                                            <%
+                                                const balance = student.hasFee ? Number(student.so_tien_con_thieu) || 0 : Number(classItem.muc_hoc_phi) || 0;
+                                                const discountAmount = student.hasFee ? student.so_tien_mien_giam : 0;
+                                                const isSettled = student.hasFee && balance <= 0;
+                                                const searchText = `${student.mstn || ''} ${student.ten_thieu_nhi || ''}`.toLowerCase();
+                                            %>
+                                            <tr class="transition-all hover:bg-slate-50 <%= isSettled ? 'opacity-70' : '' %>"
+                                                data-student-row data-student-id="<%= student.id_tn %>"
+                                                data-search="<%= searchText %>"
+                                                data-filter-state="<%= isSettled ? 'paid' : 'unpaid' %>"
+                                                data-has-fee="<%= student.hasFee %>"
+                                                data-remaining="<%= balance %>">
+                                                <td class="whitespace-nowrap px-3 py-3 text-center font-medium text-slate-400"><%= index + 1 %></td>
+                                                <td class="whitespace-nowrap px-3 py-3 text-slate-600" data-student-code><%= student.mstn || '-' %></td>
+                                                <td class="whitespace-nowrap px-3 py-3 font-medium text-slate-900" data-student-name><%= student.ten_thieu_nhi %></td>
+                                                <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums text-slate-700" data-money="discount"><%= formatMoney(discountAmount) %><u class="ml-1 underline decoration-slate-300 underline-offset-2">đ</u></td>
+                                                <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums <%= isSettled ? 'font-medium text-emerald-600' : 'font-semibold text-amber-700' %>" data-money="remaining"><% if (isSettled) { %>Đã đóng đủ<% } else { %><%= formatMoney(balance) %><u class="ml-1 underline decoration-slate-300 underline-offset-2">đ</u><% } %></td>
+                                                <td class="whitespace-nowrap px-3 py-3 text-right">
+                                                    <div class="flex justify-end gap-1" data-student-actions>
+                                                        <% if (!student.hasFee) { %>
+                                                            <button type="button" disabled class="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-400">Chưa khởi tạo</button>
+                                                        <% } else if (balance <= 0) { %>
+                                                            <button type="button" disabled class="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-400">Đã thu đủ</button>
+                                                        <% } else { %>
+                                                            <button type="button" data-open-payment class="rounded-md bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white">Thu tiền</button>
+                                                        <% } %>
+                                                        <button type="button" data-open-details class="rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100">Chi tiết</button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="space-y-3 xl:hidden">
+                                <% classItem.students.forEach((student, index) => { %>
+                                    <%
+                                        const balance = student.hasFee ? Number(student.so_tien_con_thieu) || 0 : Number(classItem.muc_hoc_phi) || 0;
+                                        const discountAmount = student.hasFee ? student.so_tien_mien_giam : 0;
+                                        const isSettled = student.hasFee && balance <= 0;
+                                        const searchText = `${student.mstn || ''} ${student.ten_thieu_nhi || ''}`.toLowerCase();
+                                    %>
+                                    <article class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3 transition-all hover:bg-slate-50/50 <%= isSettled ? 'opacity-70' : '' %>"
+                                        data-student-row data-student-id="<%= student.id_tn %>"
+                                        data-search="<%= searchText %>"
+                                        data-filter-state="<%= isSettled ? 'paid' : 'unpaid' %>"
+                                        data-has-fee="<%= student.hasFee %>"
+                                        data-remaining="<%= balance %>">
+                                        <div class="flex items-center gap-2">
+                                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-500"><%= index + 1 %></span>
+                                            <span class="text-xs font-semibold text-slate-500" data-student-code><%= student.mstn || '-' %></span>
+                                        </div>
+                                        <div class="text-sm font-bold leading-snug text-slate-900" data-student-name><%= student.ten_thieu_nhi %></div>
+                                        <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                            <div class="hidden items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 md:flex">
+                                                <p class="text-xs font-medium text-slate-500">Miễn giảm</p>
+                                                <p class="text-right text-sm tabular-nums text-slate-700" data-money="discount"><%= formatMoney(discountAmount) %><u class="ml-1 underline decoration-slate-300 underline-offset-2">đ</u></p>
+                                            </div>
+                                            <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
+                                                <p class="text-xs font-medium text-slate-500">Còn thiếu</p>
+                                                <p class="text-right text-sm tabular-nums <%= isSettled ? 'font-medium text-emerald-600' : 'font-semibold text-amber-700' %>" data-money="remaining"><% if (isSettled) { %>Đã đóng<% } else { %><%= formatMoney(balance) %><u class="ml-1 underline decoration-slate-300 underline-offset-2">đ</u><% } %></p>
+                                            </div>
+                                        </div>
+                                        <div class="flex flex-col gap-2 md:flex-row" data-student-actions>
+                                            <% if (!student.hasFee) { %>
+                                                <button type="button" disabled class="min-h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 md:w-auto md:flex-1">Chưa khởi tạo</button>
+                                            <% } else if (balance <= 0) { %>
+                                                <button type="button" disabled class="min-h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-400 md:w-auto md:flex-1">Đã thu đủ</button>
+                                            <% } else { %>
+                                                <button type="button" data-open-payment class="min-h-10 w-full rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white md:w-auto md:flex-1">Thu tiền</button>
+                                            <% } %>
+                                            <button type="button" data-open-details class="min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100 md:w-auto md:flex-1">Chi tiết</button>
+                                        </div>
+                                    </article>
+                                <% }) %>
+                            </div>
+                            <p class="hidden rounded-lg bg-slate-50 p-4 text-center text-sm text-slate-500" data-filter-empty>Không tìm thấy thiếu nhi phù hợp.</p>
+                        </div>
+                    <% } %>
+                </section>
+            <% }) %>
+        </div>
+    <% } %>
+</div>
+
+<dialog id="payment-dialog" class="fixed left-1/2 top-1/2 m-0 max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/40">
+    <form id="payment-form" class="p-5 sm:p-6">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-sm font-medium text-blue-600">Ghi nhận giao dịch</p>
+                <h2 class="mt-1 text-xl font-semibold text-slate-900">Thu học phí</h2>
+            </div>
+            <button type="button" class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" data-close-payment aria-label="Đóng">&times;</button>
+        </div>
+        <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <p class="font-semibold text-slate-900" data-payment-name></p>
+            <p class="mt-1 text-sm text-slate-500">Mã số: <span data-payment-code></span></p>
+            <p class="mt-3 text-sm text-slate-600">Còn thiếu
+                <strong class="ml-1 font-semibold tabular-nums text-amber-700"><span data-payment-balance></span> <u class="underline underline-offset-2">đ</u></strong>
+            </p>
+        </div>
+        <input type="hidden" name="studentId">
+        <label class="mt-5 block text-sm font-medium text-slate-700" for="payment-amount">Số tiền thu lần này</label>
+        <div class="mt-1 flex gap-2">
+            <input id="payment-amount" name="amount" type="number" min="0.01" step="0.01" required class="min-w-0 flex-1 rounded-lg border border-slate-200 px-3 py-2.5 text-right tabular-nums outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+            <button type="button" class="shrink-0 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-700 hover:bg-blue-100" data-fill-balance>Điền đủ số còn thiếu</button>
+        </div>
+        <fieldset class="mt-5">
+            <legend class="text-sm font-medium text-slate-700">Hình thức thanh toán</legend>
+            <div class="mt-2 flex gap-5">
+                <label class="inline-flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="method" value="Tiền mặt" checked class="accent-blue-600"> Tiền mặt</label>
+                <label class="inline-flex items-center gap-2 text-sm text-slate-700"><input type="radio" name="method" value="Chuyển khoản" class="accent-blue-600"> Chuyển khoản</label>
+            </div>
+        </fieldset>
+        <label class="mt-5 block text-sm font-medium text-slate-700" for="payment-note">Ghi chú <span class="font-normal text-slate-400">(tùy chọn)</span></label>
+        <textarea id="payment-note" name="note" rows="2" class="mt-1 w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
+        <p class="mt-3 hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" data-payment-error role="alert"></p>
+        <div class="mt-6 flex justify-end gap-2">
+            <button type="button" data-close-payment class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Hủy</button>
+            <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60">Xác nhận thu</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="cancel-payment-dialog" class="fixed left-1/2 top-1/2 m-0 max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/40">
+    <form id="cancel-payment-form" class="p-5 sm:p-6">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-sm font-medium text-red-600">Hủy khoản thu</p>
+                <h2 class="mt-1 text-lg font-semibold text-slate-900">Xác nhận hủy giao dịch</h2>
+            </div>
+            <button type="button" class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" data-close-cancel-payment aria-label="Đóng">&times;</button>
+        </div>
+        <p class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            Giao dịch <strong data-cancel-payment-label></strong> sẽ được lưu trong lịch sử với trạng thái đã hủy.
+        </p>
+        <label class="mt-5 block text-sm font-medium text-slate-700" for="cancel-payment-reason">Lý do hủy <span class="text-red-600">*</span></label>
+        <textarea id="cancel-payment-reason" name="reason" rows="3" maxlength="1000" required class="mt-1 w-full resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"></textarea>
+        <p class="mt-3 hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" data-cancel-payment-error role="alert"></p>
+        <div class="mt-6 flex justify-end gap-2">
+            <button type="button" data-close-cancel-payment class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Quay lại</button>
+            <button type="submit" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-wait disabled:opacity-60">Xác nhận hủy</button>
+        </div>
+    </form>
+</dialog>
+
+<div id="history-drawer" class="fixed inset-0 z-1400 hidden" aria-hidden="true">
+    <button type="button" class="absolute inset-0 bg-slate-950/40 opacity-0 transition-opacity duration-200" data-close-drawer aria-label="Đóng chi tiết"></button>
+    <aside class="absolute inset-y-0 right-0 flex w-full max-w-xl translate-x-full flex-col border-l border-slate-200 bg-white shadow-2xl transition-transform duration-300" data-drawer-panel role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <header class="border-b border-slate-200 px-5 py-4 sm:px-6">
+            <div class="flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                    <p class="text-sm text-slate-500"><span class="font-medium text-slate-700" data-drawer-saint-name></span></p>
+                    <h2 id="drawer-title" class="mt-1 truncate text-lg font-semibold text-slate-900"><span class="text-sm font-medium text-slate-500"></span><span data-drawer-name></span></h2>
+                    <p class="mt-1 text-sm text-slate-500"><span data-drawer-code></span></p>
+                </div>
+                <button type="button" class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" data-close-drawer aria-label="Đóng">&times;</button>
+            </div>
+        </header>
+        <div class="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+            <section>
+                <h3 class="text-sm font-semibold text-slate-900">Chi tiết học phí</h3>
+                <div class="mt-3 grid grid-cols-2 gap-3">
+                    <article class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">Số tiền cần đóng</p><p class="mt-2 text-right font-semibold tabular-nums text-slate-900"><span data-drawer-money="due"></span> <u class="underline underline-offset-2">đ</u></p></article>
+                    <article class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">Miễn giảm</p><p class="mt-2 text-right font-semibold tabular-nums text-slate-900"><span data-drawer-money="discount"></span> <u class="underline underline-offset-2">đ</u></p></article>
+                    <article class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">Đã thu</p><p class="mt-2 text-right font-semibold tabular-nums text-emerald-600"><span data-drawer-money="paid"></span> <u class="underline underline-offset-2">đ</u></p></article>
+                    <article class="rounded-xl border border-slate-200 p-3"><p class="text-xs text-slate-500">Còn thiếu</p><p class="mt-2 text-right font-semibold tabular-nums text-amber-600"><span data-drawer-money="remaining"></span> <u class="underline underline-offset-2">đ</u></p></article>
+                </div>
+            </section>
+            <section class="mt-7">
+                <h3 class="text-sm font-semibold text-slate-900">Lịch sử thu chi</h3>
+                <div class="mt-3 space-y-3" data-history-list></div>
+            </section>
+        </div>
+        <footer class="flex justify-end gap-2 border-t border-slate-200 px-5 py-4 sm:px-6">
+            <button type="button" data-close-drawer class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Đóng</button>
+            <button type="button" data-drawer-pay class="hidden rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Thu tiền</button>
+        </footer>
+    </aside>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/glv/glv-hoc-phi.js" defer></script>

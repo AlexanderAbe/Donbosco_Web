@@ -5,7 +5,7 @@
 <div class="dashboard-container">
     <div class="page-header">
         <h1>Hệ điểm & Bài kiểm tra</h1>
-        <p>Thiết lập hệ số trọng số điểm số và danh mục bài kiểm tra trong năm học</p>
+        <p>Thiết lập hệ số, danh mục bài kiểm tra và mức học phí theo niên khóa</p>
     </div>
     <!-- ================= PHẦN 1: FORM NHẬP VÀ LƯU VÀO DB ================= -->
     <div class="section-card weight-card">
@@ -14,6 +14,10 @@
                 <div class="form-group">
                     <label>Niên khóa (VD: 2025-2026)</label>
                     <input type="text" name="nien_khoa" required placeholder="2025-2026">
+                </div>
+                <div class="form-group">
+                    <label>Mức học phí (VND)</label>
+                    <input type="number" name="muc_hoc_phi" min="0" step="0.01" required placeholder="VD: 300000">
                 </div>
                 <div class="form-group">
                     <label>Số lượng bài kiểm tra</label>

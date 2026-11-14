@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "../../src/views/**/*.ejs";
+@source "../js/glv/glv-hoc-phi.js";
 
 @font-face {
   font-family: "Roboto Local";
