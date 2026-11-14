@@ -68,6 +68,14 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         searchInput?.addEventListener('input', applyFilters);
+        searchInput?.addEventListener('focus', () => {
+            if (!window.matchMedia('(max-width: 1279px)').matches) return;
+            window.setTimeout(() => {
+                if (document.activeElement === searchInput) {
+                    searchInput.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }, 200);
+        });
         filterButtons.forEach(button => button.addEventListener('click', () => {
             currentFilter = button.dataset.statusFilter;
             filterButtons.forEach(item => {
