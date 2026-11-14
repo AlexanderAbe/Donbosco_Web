@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ? 'font-medium text-emerald-600'
             : 'font-semibold text-amber-700'}`;
         if (isSettled) {
-            element.textContent = 'Đã đóng';
+                element.textContent = 'Đã đóng đủ';
             return;
         }
         setMoney(element, value);
