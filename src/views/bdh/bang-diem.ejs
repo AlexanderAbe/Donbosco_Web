@@ -1,6 +1,3 @@
-<link rel="stylesheet" href="/css/reset.css">
-<link rel="stylesheet" href="/css/bdh/bdh-bang-diem.css">
-
 <div class="bang-diem-page">
     <div class="bang-diem-header">
         <div>
@@ -27,17 +24,17 @@
         <div class="empty-state">Chưa có niên khóa để hiển thị.</div>
     <% } else { %>
         <!-- NÚT TỔNG KẾT: Luôn hiển thị ở mọi niên khóa đã chọn để bạn có thể bấm -->
-        <div class="summary-meta" style="background: #fff; padding: 16px; border: 1px solid var(--score-line); border-radius: 8px; margin-bottom: 20px;">
+        <div class="summary-meta">
             <div>
                 <span><i class="fa-solid fa-calendar-check"></i> Niên khóa <strong><%= selectedYear.nien_khoa %></strong></span>
-                <span style="margin-left: 16px;"><i class="fa-solid fa-users"></i> <strong><%= studentCount %></strong> Thiếu nhi</span>
+                <span class="ml-4"><i class="fa-solid fa-users"></i> <strong><%= studentCount %></strong> Thiếu nhi</span>
             </div>
             
-            <div style="display: flex; gap: 10px; align-items: center;">
+            <div class="flex items-center gap-2.5">
                 <!-- Form gọi hàm tổng kết điểm -->
                 <form action="/bdh/bang-diem/tong-ket" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn tổng kết điểm cho toàn bộ niên khóa này không?');">
                     <input type="hidden" name="nien_khoa" value="<%= selectedYearId %>">
-                    <button type="submit" class="export-score-button" style="background-color: var(--score-red); color: white; border: none; cursor: pointer;">
+                    <button type="submit" class="export-score-button">
                         <i class="fa-solid fa-calculator"></i> Tổng kết điểm năm học
                     </button>
                 </form>

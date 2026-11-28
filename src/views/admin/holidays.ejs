@@ -1,0 +1,89 @@
+<section class="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+    <header class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="text-sm font-semibold uppercase tracking-wide text-blue-700">Quản trị viên</p>
+        <h1 class="mt-1 text-2xl font-bold text-slate-900">Ngày nghỉ điểm danh</h1>
+        <p class="mt-2 text-sm text-slate-600">
+            Ngày nghỉ áp dụng cho toàn đoàn. Có thể nghỉ tất cả buổi trong ngày hoặc chỉ một loại buổi.
+        </p>
+    </header>
+
+    <% if (success) { %>
+        <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800"><%= success %></div>
+    <% } %>
+    <% if (error) { %>
+        <div role="alert" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-800"><%= error %></div>
+    <% } %>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900">Thêm ngày nghỉ</h2>
+        <form action="/admin/holidays" method="POST" class="mt-4 grid gap-4 sm:grid-cols-2">
+            <label class="block text-sm font-semibold text-slate-700">
+                Ngày nghỉ
+                <input type="date" name="date" required
+                    class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal">
+            </label>
+            <label class="block text-sm font-semibold text-slate-700">
+                Phạm vi buổi
+                <select name="session_type"
+                    class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal">
+                    <option value="">Nghỉ cả ngày - tất cả buổi</option>
+                    <option value="Lễ Thứ 3">Chỉ nghỉ Lễ Thứ 3</option>
+                    <option value="Lễ Thứ 5">Chỉ nghỉ Lễ Thứ 5</option>
+                    <option value="Lễ Chúa Nhật">Chỉ nghỉ Lễ Chúa Nhật</option>
+                    <option value="Học Giáo Lý">Chỉ nghỉ Học Giáo Lý</option>
+                </select>
+            </label>
+            <label class="block text-sm font-semibold text-slate-700 sm:col-span-2">
+                Lý do (không bắt buộc)
+                <input type="text" name="reason" maxlength="250"
+                    class="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal"
+                    placeholder="Ví dụ: Nghỉ lễ, sinh hoạt chung...">
+            </label>
+            <div class="sm:col-span-2">
+                <button type="submit"
+                    class="rounded-lg bg-blue-700 px-5 py-2.5 font-semibold text-white hover:bg-blue-800">
+                    Thêm ngày nghỉ
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900">Danh sách ngày nghỉ</h2>
+        <div class="mt-4 overflow-x-auto">
+            <table class="w-full border-collapse text-left text-sm">
+                <thead>
+                    <tr class="border-b border-slate-200 text-slate-600">
+                        <th class="px-3 py-3 font-semibold">Ngày</th>
+                        <th class="px-3 py-3 font-semibold">Buổi nghỉ</th>
+                        <th class="px-3 py-3 font-semibold">Lý do</th>
+                        <th class="px-3 py-3 text-right font-semibold">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (holidays.length) { %>
+                        <% holidays.forEach(holiday => { %>
+                            <tr class="border-b border-slate-100">
+                                <td class="px-3 py-3 font-medium text-slate-900"><%= holiday.ngay_nghi_hien_thi %></td>
+                                <td class="px-3 py-3 text-slate-700"><%= holiday.loai_buoi || 'Cả ngày - tất cả buổi' %></td>
+                                <td class="px-3 py-3 text-slate-700"><%= holiday.ly_do || '—' %></td>
+                                <td class="px-3 py-3 text-right">
+                                    <form action="/admin/holidays/<%= holiday.id_ngay_nghi %>/delete" method="POST">
+                                        <button type="submit"
+                                            class="rounded-lg border border-red-200 px-3 py-2 font-semibold text-red-700 hover:bg-red-50">
+                                            Xóa
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="4" class="px-3 py-8 text-center text-slate-500">Chưa có ngày nghỉ nào được khai báo.</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>

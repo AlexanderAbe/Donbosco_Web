@@ -17,7 +17,7 @@
             <% if (logList && logList.length > 0) { %>
                 <% logList.forEach(log => { %>
                     <tr>
-                        <td data-label="Thời gian"><%= new Date(log.created_at).toLocaleString('vi-VN') %></td>
+                        <td data-label="Thời gian"><%= new Date(log.created_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) %></td>
                         <td data-label="Người thực hiện">
                             <b>
                                 <!-- Tận dụng cột ho_ten gộp sẵn từ view vw_tai_khoan_glv -->

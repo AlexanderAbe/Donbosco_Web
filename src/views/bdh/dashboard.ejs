@@ -1,35 +1,45 @@
-<link rel="stylesheet" href="/css/reset.css">
-<link rel="stylesheet" href="/css/bdh/bdh-dashboard.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="/css/bdh/dashboard-year-filter.css">
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <!-- Header & Bộ lọc niên khóa -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-        <h2><i class="fa-solid fa-chart-line me-2"></i> Tổng quan Ban Điều Hành</h2>
-        
-        <form id="formNienKhoa" method="GET" action="/bdh/dashboard" class="form-inline m-0 d-flex align-items-center gap-2">
-            <div class="input-group-nien-khoa">
-                <span class="input-group-text"><i class="fa-solid fa-calendar-days"></i></span>
-                <select name="nien_khoa" id="selectNienKhoa" class="form-control">
+<div class="dashboard-year-header">
+    <h2 class="dashboard-year-title">
+        <i class="fa-solid fa-chart-line me-2"></i> Tổng quan Ban Điều Hành
+    </h2>
+
+    <form id="formNienKhoa" method="GET" action="/bdh/dashboard"
+        class="dashboard-year-form">
+        <div class="dashboard-year-controls">
+            <div class="dashboard-year-select-wrap">
+                <div class="dashboard-year-calendar">
+                    <i class="fa-regular fa-calendar w-4 text-center" aria-hidden="true"></i>
+                </div>
+                <select name="nien_khoa" id="selectNienKhoa"
+                    class="dashboard-year-select">
                     <% nienKhoaList.forEach(nk => { %>
                         <option value="<%= nk.id_cau_hinh_nam_hoc %>" <%= nk.id_cau_hinh_nam_hoc == stats.currentId ? 'selected' : '' %>>
                             Niên khóa: <%= nk.nien_khoa %>
                         </option>
                     <% }) %>
                 </select>
+                <div class="dashboard-year-chevron">
+                    <i class="fa-solid fa-chevron-down w-3 text-center text-xs" aria-hidden="true"></i>
+                </div>
             </div>
-            <!-- Nút bấm mở Modal xác nhận -->
-            <button type="button" id="btnOpenModal" class="btn btn-primary btn-sm">
-                <i class="fa-solid fa-check me-1"></i> Áp dụng
+
+            <button type="button" id="btnOpenModal" class="dashboard-year-apply">
+                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                <span>Áp dụng</span>
             </button>
-        </form>
-    </div>
-    <% if (stats.currentId != stats.activeYearId) { %>
-        <div class="alert alert-warning py-2 mb-3 d-flex align-items-center" role="alert">
-            <i class="fa-solid fa-triangle-exclamation me-2 fs-5"></i>
-            <span>Khi đổi niên khóa sẽ thay đổi toàn bộ dữ liệu hiển thị của toàn đoàn </span>
         </div>
-    <% } %>
+
+        <div class="dashboard-year-note" role="note">
+            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+            <span>Đổi niên khóa sẽ cập nhật toàn bộ dữ liệu hiển thị của toàn đoàn.</span>
+        </div>
+    </form>
+</div>
     <!-- 1. Thẻ KPI Tổng quát -->
     <%- include('../partials/stat-grid-bdh') %>
 
@@ -37,97 +47,134 @@
     <div class="custom-row-split">
         <!-- Cột trái: Phân công Trưởng khối -->
         <div class="custom-col">
-            <div class="card p-3 mb-4 shadow-sm">
-                <h4><i class="fa-solid fa-user-tie me-2 text-primary"></i> Phân công Trưởng Khối</h4>
-                <div class="table-responsive">
-                    <table class="table table-striped align-middle mt-2">
-                        <thead>
-                            <tr>
-                                <th style="width: 30%;"><i class="fa-solid fa-layer-group me-1"></i> Khối</th>
-                                <th style="width: 45%;"><i class="fa-solid fa-user me-1"></i> Trưởng Khối</th>
-                                <th style="width: 25%;"><i class="fa-solid fa-phone me-1"></i> SĐT</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% stats.truongKhoiList.forEach(tk => { %>
-                                <tr>
-                                    <td class="fw-bold"><%= tk.ten_khoi %></td>
-                                    <td>
-                                        <% if (tk.danh_sach_ns && tk.danh_sach_ns.length > 0) { %>
-                                            <ul class="list-unstyled m-0">
-                                                <% tk.danh_sach_ns.forEach((ns, index) => { %>
-                                                    <li class="<%= index > 0 ? 'mt-1 pt-1 border-top' : '' %>">
-                                                        <i class="fa-solid fa-user-check text-success me-1"></i> 
-                                                        <%= ns.ho_ten %>
-                                                    </li>
-                                                <% }) %>
-                                            </ul>
-                                        <% } else { %>
-                                            <span class="text-muted"><i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> Chưa phân công</span>
-                                        <% } %>
-                                    </td>
-                                    <td>
-                                        <% if (tk.danh_sach_ns && tk.danh_sach_ns.length > 0) { %>
-                                            <ul class="list-unstyled m-0">
-                                                <% tk.danh_sach_ns.forEach((ns, index) => { %>
-                                                    <li class="<%= index > 0 ? 'mt-1 pt-1 border-top' : '' %>">
-                                                        <%= ns.sdt %>
-                                                    </li>
-                                                <% }) %>
-                                            </ul>
-                                        <% } else { %>
-                                            -
-                                        <% } %>
-                                    </td>
-                                </tr>
-                            <% }) %>
-                        </tbody>
-                    </table>
+            <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                <header class="flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3">
+                    <div class="flex min-w-0 items-center gap-2">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-[#C8232C]">
+                            <i class="fa-solid fa-user-tie text-sm" aria-hidden="true"></i>
+                        </span>
+                        <h3 class="text-sm! truncate font-bold text-slate-800 sm:text-base!">Danh sách Trưởng Khối</h3>
+                    </div>
+                    <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
+                        <%= stats.truongKhoiList.length %> Khối
+                    </span>
+                </header>
+
+                <div class="h-147.5 divide-y divide-slate-100 overflow-y-auto">
+                    <% stats.truongKhoiList.forEach(tk => {
+                        const leaders = Array.isArray(tk.danh_sach_ns) ? tk.danh_sach_ns : [];
+                    %>
+                        <div class="p-3.5 transition hover:bg-slate-50/60">
+                            <div class="mb-2.5 flex items-center justify-between gap-2">
+                                <span class="min-w-0 font-bold text-xs text-slate-800 sm:text-sm"><%= tk.ten_khoi %></span>
+                                <span class="shrink-0 text-[10px] font-semibold text-red-700">
+                                    <%= leaders.length %> Trưởng khối
+                                </span>
+                            </div>
+
+                            <% if (leaders.length) { %>
+                                <div class="space-y-1.5">
+                                    <% leaders.forEach(ns => { %>
+                                        <div class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-slate-50/90 px-3 py-2">
+                                            <div class="min-w-0">
+                                                <span class="min-w-0 truncate text-xs font-medium text-slate-700"><%= ns.ho_ten %></span>
+                                            </div>
+                                            <% if (ns.sdt) { %>
+                                                <a href="tel:<%= String(ns.sdt).replace(/[^\d+]/g, '') %>"
+                                                    aria-label="Gọi <%= ns.ho_ten %>, <%= ns.sdt %>"
+                                                    class="inline-flex w-28 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border border-slate-200/80 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600 transition hover:bg-red-50 hover:text-[#C8232C]">
+                                                    <span><%= ns.sdt %></span>
+                                                </a>
+                                            <% } else { %>
+                                                <span class="shrink-0 text-[11px] text-slate-500">Chưa có SĐT</span>
+                                            <% } %>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } else { %>
+                                <div class="rounded-xl border border-slate-200/70 bg-slate-50/90 px-3 py-2 text-xs text-slate-500">
+                                    Chưa phân công
+                                </div>
+                            <% } %>
+                        </div>
+                    <% }) %>
                 </div>
-            </div>
+            </section>
         </div>
 
         <!-- Cột phải: Thống kê số lượng GLV theo lớp -->
         <div class="custom-col">
-            <div class="card p-3 mb-4 shadow-sm">
-                <h4><i class="fa-solid fa-chalkboard me-2 text-success"></i> Nhân sự & Thiếu nhi theo Lớp</h4>
-                <div class="table-responsive">
-                    <table class="table table-striped mt-2">
-                        <thead>
-                            <tr>
-                                <th><i class="fa-solid fa-school me-1"></i> Lớp</th>
-                                <th class="text-center"><i class="fa-solid fa-child me-1"></i> Số Thiếu nhi</th>
-                                <th class="text-center"><i class="fa-solid fa-users me-1"></i> Số GLV</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% stats.thongKeLopList.forEach(lop => { %>
-                                <tr>
-                                    <td><%= lop.ten_lop %></td>
-                                    
-                                    <!-- Cột hiển thị số lượng thiếu nhi mới thêm vào -->
-                                    <td class="text-center">
-                                        <%= lop.so_luong_thieu_nhi || 0 %>
-                                    </td>
+            <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                <header class="space-y-2.5 border-b border-slate-100 bg-white px-4 py-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex min-w-0 items-center gap-2">
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-[#C8232C]">
+                                <i class="fa-solid fa-school text-sm" aria-hidden="true"></i>
+                            </span>
+                            <h3 class="text-sm! truncate font-bold text-slate-800 sm:text-base!">Nhân sự & Thiếu nhi theo Lớp</h3>
+                        </div>
+                        <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
+                            <%= stats.thongKeLopList.length %> Lớp
+                        </span>
+                    </div>
 
-                                    <!-- Cột hiển thị số lượng GLV -->
-                                    <td class="text-center">
-                                        <% if (lop.so_luong_glv < 2) { %>
-                                            <span class="badge bg-danger text-white rounded-pill px-3 py-2">
-                                                <i class="fa-solid fa-circle-exclamation me-1"></i> <%= lop.so_luong_glv %> (Ít)
-                                            </span>
-                                        <% } else { %>
-                                            <span class="badge bg-success text-white rounded-pill px-3 py-2">
-                                                <i class="fa-solid fa-check me-1"></i> <%= lop.so_luong_glv %>
-                                            </span>
-                                        <% } %>
-                                    </td>
-                                </tr>
-                            <% }) %>
-                        </tbody>
-                    </table>
+                    <label class="relative block">
+                        <span class="sr-only">Tìm theo tên lớp hoặc tên khối</span>
+                        <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400"
+                            aria-hidden="true"></i>
+                        <input id="dashboard-class-search" type="search"
+                            data-table-search="[data-dashboard-class-row]"
+                            data-search-empty="#dashboard-class-search-empty"
+                            placeholder="Tìm tên lớp hoặc khối..."
+                            autocomplete="off"
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs text-slate-700 transition focus:border-[#C8232C] focus:bg-white focus:outline-none">
+                    </label>
+                </header>
+
+                <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <span class="min-w-0 flex-1 truncate">Tên lớp / Khối</span>
+                    <div class="flex shrink-0 items-center gap-2">
+                        <span class="w-16 text-center">Thiếu nhi</span>
+                        <span class="w-14 text-center">GLV</span>
+                    </div>
                 </div>
-            </div>
+
+                <div class="max-h-130 divide-y divide-slate-100 overflow-y-auto">
+                    <% if (stats.thongKeLopList.length) { %>
+                        <% stats.thongKeLopList.forEach(lop => { %>
+                            <div data-dashboard-class-row
+                                data-search="<%= [lop.ten_lop, lop.ten_khoi].filter(Boolean).join(' ') %>"
+                                class="flex items-center justify-between gap-2 px-4 py-3 transition hover:bg-slate-50/70">
+                                <div class="min-w-0 flex-1">
+                                    <div class="truncate text-xs font-bold text-slate-800 sm:text-sm"><%= lop.ten_lop %></div>
+                                    <div class="mt-0.5 truncate text-[11px] text-slate-400"><%= lop.ten_khoi %></div>
+                                </div>
+
+                                <div class="flex shrink-0 items-center gap-2">
+                                    <div class="w-16 text-center">
+                                        <span class="text-xs font-bold text-slate-700 sm:text-sm"><%= lop.so_luong_thieu_nhi || 0 %></span>
+                                    </div>
+
+                                    <% if (lop.so_luong_glv < 2) { %>
+                                        <div class="w-14 text-center">
+                                            <span class="text-xs font-bold text-red-700 sm:text-sm"><%= lop.so_luong_glv %></span>
+                                        </div>
+                                    <% } else { %>
+                                        <div class="w-14 text-center">
+                                            <span class="text-xs font-bold text-slate-800 sm:text-sm"><%= lop.so_luong_glv %></span>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                        <% }) %>
+                        <div id="dashboard-class-search-empty" class="search-hidden px-4 py-6 text-center text-sm text-slate-500">
+                            Không tìm thấy lớp hoặc khối phù hợp.
+                        </div>
+                    <% } else { %>
+                        <div class="px-4 py-6 text-center text-sm text-slate-500">Chưa có lớp trong niên khóa này.</div>
+                    <% } %>
+                </div>
+            </section>
         </div>
     </div>
 <div class="modal fade" id="confirmNienKhoaModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
@@ -154,4 +201,5 @@
     </div>
 </div>
 
+<script src="/js/table-search.js" defer></script>
 <script src="/js/bdh/bdh-dashboard.js" defer></script>

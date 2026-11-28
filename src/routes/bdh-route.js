@@ -44,6 +44,10 @@ router.post('/khoi/create', KhoiController.postCreate);
 router.post('/khoi/update', KhoiController.postUpdate);
 router.post('/khoi/toggle', KhoiController.postToggle);
 router.post('/khoi/toggle-sacrament', KhoiController.postToggleSacrament);
+router.post('/khoi/nganh/create', KhoiController.postCreateNganh);
+router.post('/khoi/nganh/update', KhoiController.postUpdateNganh);
+router.post('/khoi/nganh/toggle', KhoiController.postToggleNganh);
+router.post('/khoi/assign-nganh', KhoiController.postAssignNganh);
 
 // Quản lý lớp học theo niên khóa
 router.get('/lop', LopController.getTrangQuanLy);

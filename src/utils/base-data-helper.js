@@ -7,13 +7,23 @@ const getAdminBaseData = (req, title) => ({
     user: req.session.user
 });
 
+const getBdhPageClass = (req) => {
+    const requestPath = req.path || '/';
+    const baseUrl = req.baseUrl || '';
+    const routePath = baseUrl && requestPath.startsWith(`${baseUrl}/`)
+        ? requestPath.slice(baseUrl.length)
+        : requestPath;
+    return routePath.split('/').filter(Boolean)[0] || 'dashboard';
+};
+
 /**
  * Hàm tạo dữ liệu cơ bản cho trang Ban Điều Hành (BDH)
  */
 const getBdhBaseData = (req, title) => ({
     title: `${title} - Xứ Đoàn Don Bosco`,
     layout: 'layouts/bdh-layout',
-    user: req.session.user
+    user: req.session.user,
+    bdhPageClass: getBdhPageClass(req)
 });
 
 /**

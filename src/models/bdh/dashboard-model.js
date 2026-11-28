@@ -72,9 +72,10 @@ const DashboardModel = {
                     );
                 `, [currentId]),
 
-                // Thống kê số lượng GLV và số lượng thiếu nhi theo lớp (Đã bỏ cột khối)
+                // Thống kê số lượng GLV và thiếu nhi theo lớp, kèm tên khối để hiển thị và tìm kiếm
                 pool.query(`
-                    SELECT l.ten_lop, 
+                    SELECT l.ten_lop,
+                           k.ten_khoi,
                            COUNT(DISTINCT pc.id_glv) AS so_luong_glv,
                            COUNT(DISTINCT tn.id_tn) AS so_luong_thieu_nhi
                     FROM LOP_HOC l
@@ -82,7 +83,7 @@ const DashboardModel = {
                     LEFT JOIN PHAN_CONG_GLV pc ON l.id_lop = pc.id_lop
                     LEFT JOIN PHAN_LOP tn ON l.id_lop = tn.id_lop AND tn.id_cau_hinh_nam_hoc = $1 AND tn.trang_thai = 'Đang học'
                     WHERE l.id_cau_hinh_nam_hoc = $1
-                    GROUP BY l.id_lop, l.ten_lop, k.stt
+                    GROUP BY l.id_lop, l.ten_lop, k.ten_khoi, k.stt
                     ORDER BY k.stt ASC, l.ten_lop ASC;
                 `, [currentId]),
 

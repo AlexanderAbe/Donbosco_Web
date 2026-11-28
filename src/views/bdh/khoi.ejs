@@ -1,12 +1,78 @@
-<link rel="stylesheet" href="/css/reset.css">
-<link rel="stylesheet" href="/css/bdh/bdh-khoi.css">
-
 <div class="container-fluid px-3 px-md-4 mt-3 mt-md-4">
     <!-- Tiêu đề và Nút Thêm Mới -->
     <div class="d-flex justify-content-between align-items-md-center mb-3 mb-md-4">
+        <button class="btn btn-outline-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemNganh">
+            <i class="fas fa-plus me-1"></i> Thêm Ngành
+        </button>
         <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemKhoi">
             <i class="fas fa-plus me-1"></i> Thêm Khối Mới
         </button>
+    </div>
+
+    <% if (error) { %>
+        <div class="alert alert-danger" role="alert"><%= error %></div>
+    <% } %>
+
+    <!-- QUẢN LÝ NGÀNH -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-layer-group me-2"></i> Quản lý Ngành</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-start w-[40%]">Tên Ngành</th>
+                            <th class="text-center w-[20%]">Số Khối</th>
+                            <th class="text-center w-[20%]">Trạng thái</th>
+                            <th class="text-center w-[20%]">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (nganhList && nganhList.length > 0) { %>
+                            <% nganhList.forEach(nganh => { %>
+                                <tr class="<%= nganh.is_active ? '' : 'text-muted' %>">
+                                    <td class="text-start">
+                                        <% if (nganh.is_active) { %>
+                                            <%= nganh.ten_nganh %>
+                                        <% } else { %>
+                                            <del><%= nganh.ten_nganh %></del>
+                                        <% } %>
+                                    </td>
+                                    <td class="text-center"><%= nganh.khoi_count %></td>
+                                    <td class="text-center"><%= nganh.is_active ? 'Đang hoạt động' : 'Tạm ngưng' %></td>
+                                    <td class="text-center action-buttons">
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-warning edit-nganh-btn"
+                                            title="Sửa tên ngành"
+                                            data-id="<%= nganh.id_nganh %>"
+                                            data-name="<%= nganh.ten_nganh %>">
+                                            <i class="fas fa-cog"></i>
+                                        </button>
+                                        <form action="/bdh/khoi/nganh/toggle" method="POST" class="d-inline-block m-0">
+                                            <input type="hidden" name="id_nganh" value="<%= nganh.id_nganh %>">
+                                            <input type="hidden" name="is_active" value="<%= nganh.is_active ? 'false' : 'true' %>">
+                                            <button
+                                                type="submit"
+                                                class="btn btn-sm <%= nganh.is_active ? 'btn-outline-secondary' : 'btn-outline-success' %>"
+                                                title="<%= nganh.is_active ? 'Tạm ngưng ngành' : 'Kích hoạt ngành' %>">
+                                                <i class="fas <%= nganh.is_active ? 'fa-lock' : 'fa-lock-open' %>"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">Chưa có ngành nào. Hãy thêm ngành để phân nhóm các khối.</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <!-- BẢNG 1: CÁC KHỐI ĐANG HOẠT ĐỘNG -->
@@ -19,9 +85,10 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="text-start" style="width: 15%;">STT</th>
-                            <th class="text-start" style="width: 65%;">Tên Khối</th>
-                            <th class="text-center" style="width: 20%;">Thao tác</th>
+                            <th class="text-start w-[10%]">STT</th>
+                            <th class="text-start w-[30%]">Tên Khối</th>
+                            <th class="text-start w-[35%]">Ngành</th>
+                            <th class="text-center w-[25%]">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -30,6 +97,20 @@
                                 <tr>
                                     <td class="text-start"><strong><%= item.stt %></strong></td>
                                     <td class="text-start"><%= item.ten_khoi %></td>
+                                    <td>
+                                        <form action="/bdh/khoi/assign-nganh" method="POST" class="khoi-nganh-form">
+                                            <input type="hidden" name="id_khoi" value="<%= item.id_khoi %>">
+                                            <select class="form-select form-select-sm" name="id_nganh" aria-label="Ngành của <%= item.ten_khoi %>">
+                                                <option value="" <%= item.id_nganh ? '' : 'selected' %>>Chưa gán ngành</option>
+                                                <% nganhList.filter(nganh => nganh.is_active || nganh.id_nganh === item.id_nganh).forEach(nganh => { %>
+                                                    <option value="<%= nganh.id_nganh %>" <%= nganh.id_nganh === item.id_nganh ? 'selected' : '' %>>
+                                                        <%= nganh.ten_nganh %><%= nganh.is_active ? '' : ' (Tạm ngưng)' %>
+                                                    </option>
+                                                <% }) %>
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
+                                        </form>
+                                    </td>
                                     <td class="text-center action-buttons">
                                         <!-- Nút Sửa (Bánh răng) -->
                                         <button class="btn btn-sm btn-outline-warning" 
@@ -58,7 +139,7 @@
                             <% }) %>
                         <% } else { %>
                             <tr>
-                                <td colspan="3" class="text-center text-muted py-3">Chưa có khối nào đang hoạt động.</td>
+                                <td colspan="4" class="text-center text-muted py-3">Chưa có khối nào đang hoạt động.</td>
                             </tr>
                         <% } %>
                     </tbody>
@@ -77,9 +158,10 @@
                 <table class="table table-hover align-middle text-muted mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="text-start" style="width: 15%;">STT</th>
-                            <th class="text-start" style="width: 65%;">Tên Khối</th>
-                            <th class="text-center" style="width: 20%;">Thao tác</th>
+                            <th class="text-start w-[10%]">STT</th>
+                            <th class="text-start w-[30%]">Tên Khối</th>
+                            <th class="text-start w-[35%]">Ngành</th>
+                            <th class="text-center w-[25%]">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -88,6 +170,20 @@
                                 <tr>
                                     <td class="text-start"><%= item.stt %></td>
                                     <td class="text-start"><del><%= item.ten_khoi %></del></td>
+                                    <td>
+                                        <form action="/bdh/khoi/assign-nganh" method="POST" class="khoi-nganh-form">
+                                            <input type="hidden" name="id_khoi" value="<%= item.id_khoi %>">
+                                            <select class="form-select form-select-sm" name="id_nganh" aria-label="Ngành của <%= item.ten_khoi %>">
+                                                <option value="" <%= item.id_nganh ? '' : 'selected' %>>Chưa gán ngành</option>
+                                                <% nganhList.filter(nganh => nganh.is_active || nganh.id_nganh === item.id_nganh).forEach(nganh => { %>
+                                                    <option value="<%= nganh.id_nganh %>" <%= nganh.id_nganh === item.id_nganh ? 'selected' : '' %>>
+                                                        <%= nganh.ten_nganh %><%= nganh.is_active ? '' : ' (Tạm ngưng)' %>
+                                                    </option>
+                                                <% }) %>
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
+                                        </form>
+                                    </td>
                                     <td class="text-center action-buttons">
                                         <form action="/bdh/khoi/toggle" method="POST" class="d-inline-block m-0">
                                             <input type="hidden" name="id" value="<%= item.id_khoi %>">
@@ -109,12 +205,59 @@
                             <% }) %>
                         <% } else { %>
                             <tr>
-                                <td colspan="3" class="text-center text-muted py-3">Không có khối nào đang tạm ngưng.</td>
+                                <td colspan="4" class="text-center text-muted py-3">Không có khối nào đang tạm ngưng.</td>
                             </tr>
                         <% } %>
                     </tbody>
                 </table>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL THÊM NGÀNH -->
+<div class="modal fade" id="modalThemNganh" tabindex="-1" aria-labelledby="modalThemNganhLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="/bdh/khoi/nganh/create" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalThemNganhLabel"><i class="fas fa-layer-group me-2 text-primary"></i> Thêm Ngành</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="ten_nganh_moi" class="form-label">Tên Ngành</label>
+                        <input type="text" class="form-control" id="ten_nganh_moi" name="ten_nganh" maxlength="100" required placeholder="Nhập tên ngành...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu ngành</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SỬA NGÀNH -->
+<div class="modal fade" id="modalSuaNganh" tabindex="-1" aria-labelledby="modalSuaNganhLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form action="/bdh/khoi/nganh/update" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalSuaNganhLabel"><i class="fas fa-cog me-2"></i> Chỉnh sửa Ngành</h5>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="id_nganh" id="edit_id_nganh">
+                    <div class="mb-3">
+                        <label for="edit_ten_nganh" class="form-label">Tên Ngành</label>
+                        <input type="text" class="form-control" id="edit_ten_nganh" name="ten_nganh" maxlength="100" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -130,7 +273,7 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">STT Khối</label>
-                        <input type="number" class="form-control" name="stt" value="<%= nextStt %>" readonly style="background-color: #f8fafc; cursor: not-allowed;">
+                        <input type="number" class="form-control bg-slate-50 cursor-not-allowed" name="stt" value="<%= nextStt %>" readonly>
                         <div class="form-text">Số thứ tự được hệ thống tự động tăng dần.</div>
                     </div>
                     <div class="mb-3">

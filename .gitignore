@@ -6,6 +6,7 @@ npm-debug.log
 database/
 docker
 service-account-key.json
+migrations/
 
 # Playwright
 /test-results/

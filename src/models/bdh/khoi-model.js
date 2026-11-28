@@ -5,13 +5,42 @@ const Khoi = {
     // 1. Lấy danh sách khối theo trạng thái is_active (true hoặc false)
     async getByStatus(isActive) {
         const query = `
-            SELECT id_khoi, stt, ten_khoi, is_active, is_bi_tich
-            FROM KHOI 
-            WHERE is_active = $1 
-            ORDER BY stt ASC
+            SELECT
+                k.id_khoi,
+                k.stt,
+                k.ten_khoi,
+                k.is_active,
+                k.is_bi_tich,
+                k.id_nganh,
+                n.ten_nganh,
+                n.is_active AS nganh_is_active
+            FROM KHOI k
+            LEFT JOIN NGANH n ON n.id_nganh = k.id_nganh
+            WHERE k.is_active = $1
+            ORDER BY k.stt ASC
         `;
         const { rows } = await pool.query(query, [isActive]);
         return rows;
+    },
+
+    async assignNganh(idKhoi, idNganh) {
+        const query = `
+            UPDATE KHOI k
+            SET id_nganh = $2
+            WHERE k.id_khoi = $1
+              AND (
+                  $2::INT IS NULL
+                  OR EXISTS (
+                      SELECT 1
+                      FROM NGANH n
+                      WHERE n.id_nganh = $2
+                        AND (n.is_active = TRUE OR n.id_nganh = k.id_nganh)
+                  )
+              )
+            RETURNING k.id_khoi
+        `;
+        const { rows } = await pool.query(query, [idKhoi, idNganh]);
+        return rows[0];
     },
 
     // 2. Thêm mới khối

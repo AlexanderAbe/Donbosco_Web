@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./bdh/components.css";
 @source "../../src/views/**/*.ejs";
 @source "../js/glv/glv-hoc-phi.js";
 

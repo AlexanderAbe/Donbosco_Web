@@ -1,10 +1,6 @@
-<link rel="stylesheet" href="/css/reset.css">
-<link rel="stylesheet" href="/css/bdh/bdh-thieu-nhi.css">
-<link rel="stylesheet" href="/css/student-profile-modal.css">
-
 <div class="tn-page" data-year-id="<%= selectedYearId %>">
     <div class="page-toolbar">
-        <div class="page-heading-wrapper" style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px;">
+        <div class="page-heading-wrapper flex items-center justify-between w-full mb-3.75">
             <div class="page-heading">
                 <h1>Danh sách Thiếu Nhi</h1>
                 <p>Tra cứu theo niên khóa, khối, lớp và thông tin cơ bản.</p>
@@ -228,29 +224,29 @@
         </div>
         <form id="formImportExcel" enctype="multipart/form-data">
             <div class="modal-body">
-                <div class="field-group" style="margin-bottom: 15px; width: 100%;">
-                    <label for="import-year" style="display: block; margin-bottom: 5px; font-weight: 600;">Chọn niên khóa</label>
-                    <select name="nien_khoa" id="import-year" required class="form-control" style="width: 100%;">
+                <div class="field-group mb-3.75 w-full">
+                    <label for="import-year" class="block mb-1.25 font-semibold">Chọn niên khóa</label>
+                    <select name="nien_khoa" id="import-year" required class="form-control w-full">
                         <option value="">Chọn niên khóa</option>
                         <% years.forEach(year => { %>
                             <option value="<%= year.id_cau_hinh_nam_hoc %>" <%= year.id_cau_hinh_nam_hoc === selectedYearId ? 'selected' : '' %>><%= year.nien_khoa %></option>
                         <% }) %>
                     </select>
                 </div>
-                <div class="field-group" style="margin-bottom: 15px; width: 100%;">
-                    <label for="import-lop" style="display: block; margin-bottom: 5px; font-weight: 600;">Chọn lớp</label>
-                    <select name="id_lop" id="import-lop" required class="form-control" style="width: 100%;">
+                <div class="field-group mb-3.75 w-full">
+                    <label for="import-lop" class="block mb-1.25 font-semibold">Chọn lớp</label>
+                    <select name="id_lop" id="import-lop" required class="form-control w-full">
                         <option value="">Chọn lớp</option>
                         <% lopList.forEach(lop => { %>
                             <option value="<%= lop.id_lop %>"><%= lop.ten_khoi %> - <%= lop.ten_lop %></option>
                         <% }) %>
                     </select>
                 </div>
-                <div class="field-group" style="margin-bottom: 15px; width: 100%;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: 600;">Chọn file Excel (.xlsx, .xls)</label>
-                    <input type="file" name="file" id="fileExcel" accept=".xlsx, .xls" required class="form-control" style="width: 100%;">
+                <div class="field-group mb-3.75 w-full">
+                    <label class="block mb-1.25 font-semibold">Chọn file Excel (.xlsx, .xls)</label>
+                    <input type="file" name="file" id="fileExcel" accept=".xlsx, .xls" required class="form-control w-full">
                 </div>
-                <div style="font-size: 0.85rem; color: #666; line-height: 1.5;">
+                <div class="text-[0.85rem] text-[#666] leading-relaxed">
                     <p><strong>Cấu trúc mỗi dòng:</strong> 1 thiếu nhi, từ 1 đến 2 phụ huynh và từ 0 đến 3 bí tích.</p>
                     <p><strong>Cột bắt buộc:</strong> TÊN THÁNH, HỌ VÀ TÊN LÓT, TÊN, GIỚI TÍNH (Nam/Nữ), NGÀY SINH, TÊN PHỤ HUYNH 1, SĐT PHỤ HUYNH 1.</p>
                     <p>Niên khóa và lớp được lấy từ lựa chọn phía trên, không cần tạo cột <strong>ID_LOP</strong> trong Excel.</p>
@@ -258,7 +254,7 @@
                     <p><strong>Bí tích:</strong> NGÀY RỬA TỘI, NGÀY XƯNG TỘI RƯỚC LỄ, NGÀY THÊM SỨC. Ngày dùng dạng <strong>dd/mm/yyyy</strong> hoặc ô ngày Excel.</p>
                 </div>
             </div>
-            <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px;">
+            <div class="modal-footer flex justify-end gap-2.5">
                 <button type="button" class="btn btn-secondary modal-close-import">Hủy</button>
                 <button type="submit" class="btn btn-primary" id="btnSubmitImport">Tải lên</button>
             </div>

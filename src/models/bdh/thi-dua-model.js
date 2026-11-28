@@ -10,6 +10,17 @@ const ThiDuaModel = {
         return rows;
     },
 
+    async isMonthClosed(yearId, thang) {
+        const { rows } = await pool.query(`
+            SELECT EXISTS (
+                SELECT 1
+                FROM CHUYEN_CAN_THANG_DA_CHOT
+                WHERE id_cau_hinh_nam_hoc = $1 AND thang = $2
+            ) AS is_closed
+        `, [yearId, thang]);
+        return rows[0].is_closed;
+    },
+
     async getThiDuaTheoThang(yearId, thang) {
         const query = `
             WITH LopSiSo AS (
@@ -21,14 +32,18 @@ const ThiDuaModel = {
             DiemKL AS (
                 SELECT pl.id_lop, SUM(dk.diem) AS diem_kl
                 FROM DIEM_KY_LUAT dk
-                JOIN PHAN_LOP pl ON dk.id_tn = pl.id_tn AND pl.id_cau_hinh_nam_hoc = $1
+                JOIN PHAN_LOP pl ON dk.id_tn = pl.id_tn
+                    AND pl.id_cau_hinh_nam_hoc = $1
+                    AND pl.trang_thai = 'Đang học'
                 WHERE dk.thang = $2 AND dk.id_cau_hinh_nam_hoc = $1
                 GROUP BY pl.id_lop
             ),
             DiemCC AS (
                 SELECT pl.id_lop, SUM(dc.diem_chuyen_can) AS diem_cc
                 FROM DIEM_CHUYEN_CAN dc
-                JOIN PHAN_LOP pl ON dc.id_tn = pl.id_tn AND pl.id_cau_hinh_nam_hoc = $1
+                JOIN PHAN_LOP pl ON dc.id_tn = pl.id_tn
+                    AND pl.id_cau_hinh_nam_hoc = $1
+                    AND pl.trang_thai = 'Đang học'
                 WHERE dc.thang = $2 AND dc.id_cau_hinh_nam_hoc = $1
                 GROUP BY pl.id_lop
             ),
@@ -37,6 +52,10 @@ const ThiDuaModel = {
                 SELECT dd.id_lop, COUNT(dd.id_diem_danh) AS diem_a
                 FROM DIEM_DANH dd
                 JOIN LOP_HOC l ON l.id_lop = dd.id_lop
+                JOIN PHAN_LOP pl ON pl.id_tn = dd.id_tn
+                    AND pl.id_lop = dd.id_lop
+                    AND pl.id_cau_hinh_nam_hoc = $1
+                    AND pl.trang_thai = 'Đang học'
                 WHERE EXTRACT(MONTH FROM dd.ngay_diem_danh) = $2
                   AND l.id_cau_hinh_nam_hoc = $1
                   AND dd.loai_buoi = 'Lễ Chúa Nhật'

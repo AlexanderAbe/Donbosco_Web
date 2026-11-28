@@ -7,6 +7,7 @@ const dashboardController = require('../controllers/admin/dashboard-controller')
 const userController = require('../controllers/admin/user-controller');
 const roleController = require('../controllers/admin/role-controller');
 const scoreImportController = require('../controllers/admin/score-import-controller');
+const holidayController = require('../controllers/admin/holiday-controller');
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -52,5 +53,10 @@ router.post('/roles/update/:id_glv', roleController.updateUserRoles);
 router.get('/score-import', scoreImportController.getPage);
 router.get('/score-import/template', scoreImportController.downloadTemplate);
 router.post('/score-import', uploadScoreWorkbook, scoreImportController.importWorkbook);
+
+// Route quản lý ngày nghỉ điểm danh
+router.get('/holidays', holidayController.getHolidays);
+router.post('/holidays', holidayController.createHoliday);
+router.post('/holidays/:id/delete', holidayController.deleteHoliday);
 
 module.exports = router;

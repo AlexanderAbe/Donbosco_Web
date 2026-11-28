@@ -24,4 +24,21 @@ function openEditModal(id, stt, tenKhoi) {
                 sessionStorage.setItem("scrollPosition", window.scrollY);
             });
         });
+
+        document.querySelectorAll('.edit-nganh-btn').forEach(button => {
+            button.addEventListener('click', function () {
+                document.getElementById('edit_id_nganh').value = this.dataset.id;
+                document.getElementById('edit_ten_nganh').value = this.dataset.name;
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSuaNganh')).show();
+            });
+        });
+
+        const industryForms = document.querySelectorAll(
+            'form[action="/bdh/khoi/nganh/toggle"], .khoi-nganh-form'
+        );
+        industryForms.forEach(form => {
+            form.addEventListener("submit", function () {
+                sessionStorage.setItem("scrollPosition", window.scrollY);
+            });
+        });
     });

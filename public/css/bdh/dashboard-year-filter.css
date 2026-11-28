@@ -1,0 +1,152 @@
+.dashboard-year-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.dashboard-year-title {
+    margin: 0;
+    color: #1e293b;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.dashboard-year-form {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+
+body.bdh-page-dashboard #formNienKhoa.dashboard-year-form {
+    display: block;
+    width: 100%;
+    margin-bottom: 0;
+}
+
+body.bdh-page-dashboard #formNienKhoa #btnOpenModal.dashboard-year-apply {
+    width: auto;
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.dashboard-year-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.dashboard-year-select-wrap {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+}
+
+.dashboard-year-calendar,
+.dashboard-year-chevron {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+.dashboard-year-calendar {
+    left: 0.625rem;
+    color: #c8232c;
+}
+
+.dashboard-year-select {
+    box-sizing: border-box;
+    width: 100%;
+    appearance: none;
+    padding: 0.5rem 2rem 0.5rem 2rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background: #f8fafc;
+    color: #1e293b;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dashboard-year-select:focus {
+    border-color: #c8232c;
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(200 35 44 / 0.2);
+}
+
+.dashboard-year-chevron {
+    right: 0.5rem;
+    color: #94a3b8;
+}
+
+.dashboard-year-apply {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 0.875rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: #e03e3e;
+    color: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.dashboard-year-apply:hover {
+    background: #c8232c;
+}
+
+.dashboard-year-apply:active {
+    transform: scale(0.95);
+}
+
+.dashboard-year-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid rgb(253 230 138 / 0.6);
+    border-radius: 0.5rem;
+    background: rgb(255 251 235 / 0.8);
+    color: #b45309;
+    font-size: 11px;
+}
+
+.dashboard-year-note i {
+    flex: 0 0 auto;
+    margin-top: 0.125rem;
+    color: #d97706;
+}
+
+@media (min-width: 640px) {
+    .dashboard-year-select,
+    .dashboard-year-apply {
+        font-size: 0.875rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-year-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    body.bdh-page-dashboard #formNienKhoa #btnOpenModal.dashboard-year-apply {
+        width: 100%;
+        justify-content: center;
+    }
+}

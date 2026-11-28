@@ -31,9 +31,14 @@ const ThiDuaController = {
                 : 0;
 
             let danhSachThiDua = [];
+            let selectedMonthClosed = false;
             
             if (selectedYearId) {
-                const rawData = await ThiDuaModel.getThiDuaTheoThang(selectedYearId, selectedMonth);
+                const [rawData, isMonthClosed] = await Promise.all([
+                    ThiDuaModel.getThiDuaTheoThang(selectedYearId, selectedMonth),
+                    ThiDuaModel.isMonthClosed(selectedYearId, selectedMonth)
+                ]);
+                selectedMonthClosed = isMonthClosed;
                 
                 danhSachThiDua = rawData.map(lop => {
                     const slg = parseInt(lop.so_luong_tn) || 0;
@@ -76,6 +81,7 @@ const ThiDuaController = {
                 academicYears,
                 selectedYearId,
                 selectedMonth,
+                selectedMonthClosed,
                 danhSachThiDua
             });
         } catch (error) {

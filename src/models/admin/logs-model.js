@@ -5,7 +5,7 @@ const LogModel = {
     async getRecentLogs(limit = 5) {
         const query = `
             SELECT l.id_log, l.action, l.status,
-                   (l.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Ho_Chi_Minh') AS created_at,
+                   l.created_at,
                    v.ho_ten, v.username
             FROM audit_logs l
             LEFT JOIN vw_tai_khoan_glv v ON l.id_tk = v.id_tk
@@ -26,13 +26,13 @@ const LogModel = {
         let paramIndex = 1;
 
         if (fromDate) {
-            filters.push(` AND (l.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Ho_Chi_Minh')::date >= $${paramIndex}`);
+            filters.push(` AND (l.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date >= $${paramIndex}`);
             params.push(fromDate);
             paramIndex += 1;
         }
 
         if (toDate) {
-            filters.push(` AND (l.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Ho_Chi_Minh')::date <= $${paramIndex}`);
+            filters.push(` AND (l.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date <= $${paramIndex}`);
             params.push(toDate);
             paramIndex += 1;
         }
@@ -54,7 +54,7 @@ const LogModel = {
         const offset = (currentPage - 1) * limit;
         const query = `
             SELECT l.id_log, l.action, l.status,
-                   (l.created_at AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Ho_Chi_Minh') AS created_at,
+                   l.created_at,
                    v.ho_ten, v.username
             ${baseFrom}${whereClause}
             ORDER BY l.created_at DESC, l.id_log DESC
