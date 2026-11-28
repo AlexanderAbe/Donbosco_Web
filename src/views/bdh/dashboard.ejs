@@ -53,7 +53,7 @@
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-[#C8232C]">
                             <i class="fa-solid fa-user-tie text-sm" aria-hidden="true"></i>
                         </span>
-                        <h3 class="text-sm! truncate font-bold text-slate-800 sm:text-base!">Danh sách Trưởng Khối</h3>
+                        <h3 class="text-sm! truncate font-bold text-slate-800 sm:text-base!">Danh sách trưởng khối</h3>
                     </div>
                     <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
                         <%= stats.truongKhoiList.length %> Khối
@@ -76,8 +76,8 @@
                                 <div class="space-y-1.5">
                                     <% leaders.forEach(ns => { %>
                                         <div class="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-slate-50/90 px-3 py-2">
-                                            <div class="min-w-0">
-                                                <span class="min-w-0 truncate text-xs font-medium text-slate-700"><%= ns.ho_ten %></span>
+                                            <div class="dashboard-leader-details min-w-0">
+                                                <span class="dashboard-leader-name text-xs font-medium text-slate-700"><%= ns.ho_ten %></span>
                                             </div>
                                             <% if (ns.sdt) { %>
                                                 <a href="tel:<%= String(ns.sdt).replace(/[^\d+]/g, '') %>"
@@ -111,7 +111,7 @@
                             <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-[#C8232C]">
                                 <i class="fa-solid fa-school text-sm" aria-hidden="true"></i>
                             </span>
-                            <h3 class="text-sm! truncate font-bold text-slate-800 sm:text-base!">Nhân sự & Thiếu nhi theo Lớp</h3>
+                            <h3 class="text-sm! truncate font-bold text-slate-800 sm:text-base!">Danh sách lớp</h3>
                         </div>
                         <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">
                             <%= stats.thongKeLopList.length %> Lớp

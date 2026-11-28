@@ -8,7 +8,7 @@
 .dashboard-year-title {
     margin: 0;
     color: #1e293b;
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     font-weight: 700;
 }
 
@@ -71,7 +71,7 @@ body.bdh-page-dashboard #formNienKhoa #btnOpenModal.dashboard-year-apply {
     background: #f8fafc;
     color: #1e293b;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
 }
@@ -99,7 +99,7 @@ body.bdh-page-dashboard #formNienKhoa #btnOpenModal.dashboard-year-apply {
     color: #fff;
     box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
     font: inherit;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 150ms ease, transform 150ms ease;
@@ -123,7 +123,7 @@ body.bdh-page-dashboard #formNienKhoa #btnOpenModal.dashboard-year-apply {
     border-radius: 0.5rem;
     background: rgb(255 251 235 / 0.8);
     color: #b45309;
-    font-size: 11px;
+    font-size: 0.8125rem;
 }
 
 .dashboard-year-note i {
@@ -132,10 +132,49 @@ body.bdh-page-dashboard #formNienKhoa #btnOpenModal.dashboard-year-apply {
     color: #d97706;
 }
 
+body.bdh-page-dashboard .stats-grid .stat-info h6 {
+    font-size: 0.9rem;
+}
+
+body.bdh-page-dashboard .stats-grid .stat-info h4 {
+    font-size: 1.75rem;
+}
+
+body.bdh-page-dashboard .custom-row-split h3 {
+    font-size: 1.125rem !important;
+}
+
+body.bdh-page-dashboard .custom-row-split [class~="text-xs"] {
+    font-size: 0.9375rem !important;
+}
+
+body.bdh-page-dashboard .custom-row-split [class~="text-[11px]"],
+body.bdh-page-dashboard .custom-row-split [class~="text-[10px]"] {
+    font-size: 0.8125rem !important;
+}
+
+body.bdh-page-dashboard .dashboard-leader-details {
+    flex: 1 1 0%;
+}
+
+body.bdh-page-dashboard .dashboard-leader-name {
+    display: block;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+body.bdh-page-dashboard .modal-title {
+    font-size: 1.25rem;
+}
+
+body.bdh-page-dashboard .modal-body {
+    font-size: 1.125rem;
+}
+
 @media (min-width: 640px) {
     .dashboard-year-select,
     .dashboard-year-apply {
-        font-size: 0.875rem;
+        font-size: 1rem;
     }
 }
 
