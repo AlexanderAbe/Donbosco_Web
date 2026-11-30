@@ -1,335 +1,217 @@
-<div class="container-fluid px-3 px-md-4 mt-3 mt-md-4">
-    <!-- Tiêu đề và Nút Thêm Mới -->
-    <div class="d-flex justify-content-between align-items-md-center mb-3 mb-md-4">
-        <button class="btn btn-outline-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemNganh">
-            <i class="fas fa-plus me-1"></i> Thêm Ngành
-        </button>
-        <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#modalThemKhoi">
-            <i class="fas fa-plus me-1"></i> Thêm Khối Mới
-        </button>
-    </div>
+<link rel="stylesheet" href="/css/bdh/khoi.css">
 
-    <% if (error) { %>
-        <div class="alert alert-danger" role="alert"><%= error %></div>
-    <% } %>
+<div id="khoi-nganh-page" class="min-h-screen bg-slate-50 px-4 py-4 text-slate-800 md:px-6 md:py-6 lg:px-8">
+  <main class="mx-auto max-w-5xl space-y-6">
+    <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+      <div class="flex flex-col gap-3 rounded-t-2xl border-b border-rose-100 bg-rose-50/80 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="grid size-9 shrink-0 place-items-center rounded-full bg-rose-100 text-rose-700"><i class="fa-solid fa-circle-check"></i></span>
+          <h2 class="text-base font-bold text-rose-900">Các Khối Đang Hoạt Động</h2>
+          <span id="activeCount" class="rounded-full border border-rose-200 bg-white px-2.5 py-1 text-xs font-bold text-rose-700"><%= activeList.length %></span>
+        </div>
 
-    <!-- QUẢN LÝ NGÀNH -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-success text-white">
-            <h5 class="mb-0"><i class="fas fa-layer-group me-2"></i> Quản lý Ngành</h5>
-        </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="text-start w-[40%]">Tên Ngành</th>
-                            <th class="text-center w-[20%]">Số Khối</th>
-                            <th class="text-center w-[20%]">Trạng thái</th>
-                            <th class="text-center w-[20%]">Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% if (nganhList && nganhList.length > 0) { %>
-                            <% nganhList.forEach(nganh => { %>
-                                <tr class="<%= nganh.is_active ? '' : 'text-muted' %>">
-                                    <td class="text-start">
-                                        <% if (nganh.is_active) { %>
-                                            <%= nganh.ten_nganh %>
-                                        <% } else { %>
-                                            <del><%= nganh.ten_nganh %></del>
-                                        <% } %>
-                                    </td>
-                                    <td class="text-center"><%= nganh.khoi_count %></td>
-                                    <td class="text-center"><%= nganh.is_active ? 'Đang hoạt động' : 'Tạm ngưng' %></td>
-                                    <td class="text-center action-buttons">
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-outline-warning edit-nganh-btn"
-                                            title="Sửa tên ngành"
-                                            data-id="<%= nganh.id_nganh %>"
-                                            data-name="<%= nganh.ten_nganh %>">
-                                            <i class="fas fa-cog"></i>
-                                        </button>
-                                        <form action="/bdh/khoi/nganh/toggle" method="POST" class="d-inline-block m-0">
-                                            <input type="hidden" name="id_nganh" value="<%= nganh.id_nganh %>">
-                                            <input type="hidden" name="is_active" value="<%= nganh.is_active ? 'false' : 'true' %>">
-                                            <button
-                                                type="submit"
-                                                class="btn btn-sm <%= nganh.is_active ? 'btn-outline-secondary' : 'btn-outline-success' %>"
-                                                title="<%= nganh.is_active ? 'Tạm ngưng ngành' : 'Kích hoạt ngành' %>">
-                                                <i class="fas <%= nganh.is_active ? 'fa-lock' : 'fa-lock-open' %>"></i>
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            <% }) %>
-                        <% } else { %>
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-3">Chưa có ngành nào. Hãy thêm ngành để phân nhóm các khối.</td>
-                            </tr>
-                        <% } %>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- BẢNG 1: CÁC KHỐI ĐANG HOẠT ĐỘNG -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-success text-white">
-            <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i> Các Khối Đang Hoạt Động </h5>
-        </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="text-start w-[10%]">STT</th>
-                            <th class="text-start w-[30%]">Tên Khối</th>
-                            <th class="text-start w-[35%]">Ngành</th>
-                            <th class="text-center w-[25%]">Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% if (activeList && activeList.length > 0) { %>
-                            <% activeList.forEach(item => { %>
-                                <tr>
-                                    <td class="text-start"><strong><%= item.stt %></strong></td>
-                                    <td class="text-start"><%= item.ten_khoi %></td>
-                                    <td>
-                                        <form action="/bdh/khoi/assign-nganh" method="POST" class="khoi-nganh-form">
-                                            <input type="hidden" name="id_khoi" value="<%= item.id_khoi %>">
-                                            <select class="form-select form-select-sm" name="id_nganh" aria-label="Ngành của <%= item.ten_khoi %>">
-                                                <option value="" <%= item.id_nganh ? '' : 'selected' %>>Chưa gán ngành</option>
-                                                <% nganhList.filter(nganh => nganh.is_active || nganh.id_nganh === item.id_nganh).forEach(nganh => { %>
-                                                    <option value="<%= nganh.id_nganh %>" <%= nganh.id_nganh === item.id_nganh ? 'selected' : '' %>>
-                                                        <%= nganh.ten_nganh %><%= nganh.is_active ? '' : ' (Tạm ngưng)' %>
-                                                    </option>
-                                                <% }) %>
-                                            </select>
-                                            <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
-                                        </form>
-                                    </td>
-                                    <td class="text-center action-buttons">
-                                        <!-- Nút Sửa (Bánh răng) -->
-                                        <button class="btn btn-sm btn-outline-warning" 
-                                                title="Điều chỉnh tên khối"
-                                                onclick="openEditModal('<%= item.id_khoi %>', '<%= item.stt %>', '<%= item.ten_khoi %>')">
-                                            <i class="fas fa-cog"></i>
-                                        </button>
-                                        <form action="/bdh/khoi/toggle" method="POST" class="d-inline-block m-0">
-                                            <input type="hidden" name="id" value="<%= item.id_khoi %>">
-                                            <input type="hidden" name="is_active" value="false">
-                                            <button type="submit" class="btn btn-sm btn-outline-secondary" 
-                                                    title="Khóa (Tạm ngưng) khối này">
-                                                <i class="fas fa-lock"></i>
-                                            </button>
-                                        </form>
-                                        <form action="/bdh/khoi/toggle-sacrament" method="POST" class="d-inline-block m-0">
-                                            <input type="hidden" name="id" value="<%= item.id_khoi %>">
-                                            <input type="hidden" name="is_bi_tich" value="<%= item.is_bi_tich ? 'false' : 'true' %>">
-                                            <button type="submit" class="btn btn-sm <%= item.is_bi_tich ? 'btn-warning' : 'btn-outline-info' %>"
-                                                    title="<%= item.is_bi_tich ? 'Tắt khối bí tích' : 'Đánh dấu là khối bí tích' %>">
-                                                <i class="fas fa-cross"></i> <%= item.is_bi_tich ? 'Khối bí tích' : 'Bí tích' %>
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            <% }) %>
-                        <% } else { %>
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-3">Chưa có khối nào đang hoạt động.</td>
-                            </tr>
-                        <% } %>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- BẢNG 2: CÁC KHỐI ĐÃ TẠM NGƯNG -->
-    <div class="card shadow-sm">
-        <div class="card-header bg-secondary text-white">
-            <h5 class="mb-0"><i class="fas fa-pause-circle me-2"></i> Các Khối Đã Tạm Ngưng </h5>
-        </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle text-muted mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="text-start w-[10%]">STT</th>
-                            <th class="text-start w-[30%]">Tên Khối</th>
-                            <th class="text-start w-[35%]">Ngành</th>
-                            <th class="text-center w-[25%]">Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% if (inactiveList && inactiveList.length > 0) { %>
-                            <% inactiveList.forEach(item => { %>
-                                <tr>
-                                    <td class="text-start"><%= item.stt %></td>
-                                    <td class="text-start"><del><%= item.ten_khoi %></del></td>
-                                    <td>
-                                        <form action="/bdh/khoi/assign-nganh" method="POST" class="khoi-nganh-form">
-                                            <input type="hidden" name="id_khoi" value="<%= item.id_khoi %>">
-                                            <select class="form-select form-select-sm" name="id_nganh" aria-label="Ngành của <%= item.ten_khoi %>">
-                                                <option value="" <%= item.id_nganh ? '' : 'selected' %>>Chưa gán ngành</option>
-                                                <% nganhList.filter(nganh => nganh.is_active || nganh.id_nganh === item.id_nganh).forEach(nganh => { %>
-                                                    <option value="<%= nganh.id_nganh %>" <%= nganh.id_nganh === item.id_nganh ? 'selected' : '' %>>
-                                                        <%= nganh.ten_nganh %><%= nganh.is_active ? '' : ' (Tạm ngưng)' %>
-                                                    </option>
-                                                <% }) %>
-                                            </select>
-                                            <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
-                                        </form>
-                                    </td>
-                                    <td class="text-center action-buttons">
-                                        <form action="/bdh/khoi/toggle" method="POST" class="d-inline-block m-0">
-                                            <input type="hidden" name="id" value="<%= item.id_khoi %>">
-                                            <input type="hidden" name="is_active" value="true">
-                                            <button type="submit" class="btn btn-sm btn-outline-success"
-                                                    title="Mở khóa (Kích hoạt lại) khối này">
-                                                <i class="fas fa-lock-open"></i>
-                                            </button>
-                                        </form>
-                                        <form action="/bdh/khoi/toggle-sacrament" method="POST" class="d-inline-block m-0">
-                                            <input type="hidden" name="id" value="<%= item.id_khoi %>">
-                                            <input type="hidden" name="is_bi_tich" value="<%= item.is_bi_tich ? 'false' : 'true' %>">
-                                            <button type="submit" class="btn btn-sm <%= item.is_bi_tich ? 'btn-warning' : 'btn-outline-info' %>" title="Bật/tắt khối bí tích">
-                                                <i class="fas fa-cross"></i> <%= item.is_bi_tich ? 'Khối bí tích' : 'Bí tích' %>
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            <% }) %>
-                        <% } else { %>
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-3">Không có khối nào đang tạm ngưng.</td>
-                            </tr>
-                        <% } %>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL THÊM NGÀNH -->
-<div class="modal fade" id="modalThemNganh" tabindex="-1" aria-labelledby="modalThemNganhLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form action="/bdh/khoi/nganh/create" method="POST">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalThemNganhLabel"><i class="fas fa-layer-group me-2 text-primary"></i> Thêm Ngành</h5>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="ten_nganh_moi" class="form-label">Tên Ngành</label>
-                        <input type="text" class="form-control" id="ten_nganh_moi" name="ten_nganh" maxlength="100" required placeholder="Nhập tên ngành...">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Lưu ngành</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL SỬA NGÀNH -->
-<div class="modal fade" id="modalSuaNganh" tabindex="-1" aria-labelledby="modalSuaNganhLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <form action="/bdh/khoi/nganh/update" method="POST">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalSuaNganhLabel"><i class="fas fa-cog me-2"></i> Chỉnh sửa Ngành</h5>
-                </div>
-                <div class="modal-body">
-                    <input type="hidden" name="id_nganh" id="edit_id_nganh">
-                    <div class="mb-3">
-                        <label for="edit_ten_nganh" class="form-label">Tên Ngành</label>
-                        <input type="text" class="form-control" id="edit_ten_nganh" name="ten_nganh" maxlength="100" required>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Cập nhật</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- MODAL THÊM MỚI KHỐI -->
-<div class="modal fade" id="modalThemKhoi" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
+        <div id="modalThemKhoi" class="khoi-modal" role="dialog" aria-modal="true" aria-labelledby="themKhoiTitle">
+          <div class="khoi-modal-panel">
             <form action="/bdh/khoi/create" method="POST">
-                <div class="modal-header">
-                    <h5 class="modal-title fs-5"><i class="fas fa-plus-circle me-1 text-primary"></i> Thêm Khối Mới</h5>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">STT Khối</label>
-                        <input type="number" class="form-control bg-slate-50 cursor-not-allowed" name="stt" value="<%= nextStt %>" readonly>
-                        <div class="form-text">Số thứ tự được hệ thống tự động tăng dần.</div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Tên Khối</label>
-                        <input type="text" class="form-control" name="ten_khoi" maxlength="255" required placeholder="Nhập tên khối...">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Lưu lại</button>
-                </div>
+              <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <h3 id="themKhoiTitle" class="font-bold text-rose-900"><i class="fa-solid fa-plus mr-2"></i>Thêm Khối Mới</h3>
+                <button type="button" data-close-modal class="text-slate-400 hover:text-slate-700" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div class="space-y-4 px-5 py-5">
+                <div><label class="mb-1.5 block text-sm font-semibold text-slate-700">STT Khối</label><input type="number" name="stt" value="<%= nextStt %>" readonly class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-slate-500"></div>
+                <div><label for="newKhoiName" class="mb-1.5 block text-sm font-semibold text-slate-700">Tên Khối</label><input id="newKhoiName" type="text" name="ten_khoi" maxlength="255" required placeholder="Nhập tên khối..." class="h-11 w-full rounded-xl border border-slate-200 px-3 focus:border-rose-400 focus:outline-none"></div>
+              </div>
+              <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-4"><button type="button" data-close-modal class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600">Hủy</button><button type="submit" class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Thêm Khối</button></div>
             </form>
+          </div>
         </div>
-    </div>
-</div>
 
-<!-- MODAL CHỈNH SỬA TÊN KHỐI -->
-<div class="modal fade" id="modalSuaKhoi" tabindex="-1" aria-labelledby="modalSuaKhoiLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
+        <div id="modalSuaKhoi" class="khoi-modal" role="dialog" aria-modal="true" aria-labelledby="suaKhoiTitle">
+          <div class="khoi-modal-panel">
             <form action="/bdh/khoi/update" method="POST">
-                <!-- Header của Modal -->
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalSuaKhoiLabel">
-                        <i class="fas fa-cog me-2"></i> Chỉnh Sửa Tên Khối 
-                    </h5>
-                </div>
-
-                <!-- Body chứa Form nhập liệu -->
-                <div class="modal-body">
-                    <input type="hidden" name="id" id="edit_id_khoi">
-                    
-                    <!-- Trường 1 -->
-                    <div class="mb-3">
-                        <label for="edit_stt" class="form-label">STT Khối</label>
-                        <input type="text" class="form-control w-100" id="edit_stt" disabled>
-                        <div class="form-text">Thứ tự hiển thị không thể thay đổi tại đây.</div>
-                    </div>
-
-                    <!-- Trường 2 -->
-                    <div class="mb-3">
-                        <label for="edit_ten_khoi" class="form-label">Tên Khối</label>
-                        <input type="text" class="form-control w-100" name="ten_khoi" id="edit_ten_khoi" required placeholder="Nhập tên khối...">
-                    </div>
-                </div>
-
-                <!-- Footer chứa các nút bấm -->
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary m-0">Cập nhật</button>
-                </div>
+              <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <h3 id="suaKhoiTitle" class="font-bold text-rose-900"><i class="fa-solid fa-gear mr-2"></i>Cài đặt Khối</h3>
+                <button type="button" data-close-modal class="text-slate-400 hover:text-slate-700" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+              <div class="space-y-4 px-5 py-5">
+                <input type="hidden" name="id" id="edit_id_khoi">
+                <div><label class="mb-1.5 block text-sm font-semibold text-slate-700">STT Khối</label><input type="text" id="edit_stt" readonly class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-slate-500"></div>
+                <div><label for="edit_ten_khoi" class="mb-1.5 block text-sm font-semibold text-slate-700">Tên khối</label><input type="text" name="ten_khoi" id="edit_ten_khoi" maxlength="255" required class="h-11 w-full rounded-xl border border-slate-200 px-3 focus:border-rose-400 focus:outline-none"></div>
+                <div><label for="edit_id_nganh" class="mb-1.5 block text-sm font-semibold text-slate-700">Thuộc Ngành</label><select name="id_nganh" id="edit_id_nganh" class="h-11 w-full rounded-xl border border-slate-200 px-3"><option value="">Chưa gán ngành</option><% nganhList.filter(n => n.is_active).forEach(n => { %><option value="<%= n.id_nganh %>"><%= n.ten_nganh %></option><% }) %></select></div>
+                <div class="flex items-center justify-between rounded-xl border border-amber-200/80 bg-amber-50/60 px-4 py-3"><span class="font-semibold text-slate-800">Khối Bí Tích</span><label class="khoi-toggle khoi-toggle-sacrament"><input type="checkbox" name="is_bi_tich" id="edit_is_bi_tich" value="true"><span class="khoi-toggle-track"></span></label></div>
+                <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3"><span class="font-semibold text-slate-800">Tạm ngưng hoạt động</span><label class="khoi-toggle"><input type="checkbox" id="edit_is_paused"><span class="khoi-toggle-track"></span><input type="hidden" name="is_active" id="edit_is_active" value="true"></label></div>
+              </div>
+              <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-4"><button type="button" data-close-modal class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600">Hủy</button><button type="submit" class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Lưu Thay Đổi</button></div>
             </form>
+          </div>
         </div>
-    </div>
+
+        <div id="modalThemNganh" class="khoi-modal" role="dialog" aria-modal="true" aria-labelledby="themNganhTitle">
+          <div class="khoi-modal-panel">
+            <form action="/bdh/khoi/nganh/create" method="POST">
+              <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h3 id="themNganhTitle" class="font-bold text-rose-900"><i class="fa-solid fa-plus mr-2"></i>Thêm Ngành</h3><button type="button" data-close-modal class="text-slate-400 hover:text-slate-700" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
+              <div class="px-5 py-5"><label for="ten_nganh_moi" class="mb-1.5 block text-sm font-semibold text-slate-700">Tên Ngành</label><input type="text" id="ten_nganh_moi" name="ten_nganh" maxlength="100" required placeholder="Nhập tên ngành..." class="h-11 w-full rounded-xl border border-slate-200 px-3 focus:border-rose-400 focus:outline-none"></div>
+              <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-4"><button type="button" data-close-modal class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600">Hủy</button><button type="submit" class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Thêm Ngành</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div id="modalSuaNganh" class="khoi-modal" role="dialog" aria-modal="true" aria-labelledby="suaNganhTitle">
+          <div class="khoi-modal-panel">
+            <form action="/bdh/khoi/nganh/update" method="POST">
+              <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4"><h3 id="suaNganhTitle" class="font-bold text-rose-900"><i class="fa-solid fa-gear mr-2"></i>Cài đặt Ngành</h3><button type="button" data-close-modal class="text-slate-400 hover:text-slate-700" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
+              <div class="space-y-4 px-5 py-5">
+                <input type="hidden" name="id_nganh" id="edit_id_nganh_modal">
+                <div><label for="edit_ten_nganh" class="mb-1.5 block text-sm font-semibold text-slate-700">Tên Ngành</label><input type="text" name="ten_nganh" id="edit_ten_nganh" maxlength="100" required class="h-11 w-full rounded-xl border border-slate-200 px-3 focus:border-rose-400 focus:outline-none"></div>
+                <div class="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3"><span class="font-semibold text-slate-800">Khóa ngành này</span><label class="khoi-toggle"><input type="checkbox" id="edit_nganh_locked"><span class="khoi-toggle-track"></span><input type="hidden" name="is_active" id="edit_nganh_active" value="true"></label></div>
+              </div>
+              <div class="flex justify-end gap-2 border-t border-slate-100 px-5 py-4"><button type="button" data-close-modal class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600">Hủy</button><button type="submit" class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Lưu Thay Đổi</button></div>
+            </form>
+          </div>
+        </div>
+        <button type="button" data-open-modal="modalThemKhoi" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-rose-700">
+          <i class="fa-solid fa-plus text-xs"></i> Thêm Khối Mới
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-2 border-b border-slate-100 bg-white px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <span class="text-xs font-medium text-slate-500">Lọc theo ngành:</span>
+        <select id="industryFilter" class="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700 sm:w-56" aria-label="Lọc khối theo ngành">
+          <option value="all">Tất cả ngành (<%= activeList.length %>)</option>
+          <% nganhList.forEach(nganh => { const count = activeList.filter(item => item.id_nganh === nganh.id_nganh).length; %>
+            <option value="<%= nganh.id_nganh %>"><%= nganh.ten_nganh %> (<%= count %>)</option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="hidden md:block">
+        <table class="w-full table-fixed border-collapse">
+          <thead class="bg-rose-50/30 text-[11px] font-bold uppercase text-rose-800">
+            <tr>
+              <th class="w-[8.333%] px-4 py-3 text-left">STT</th>
+              <th class="w-[50%] px-4 py-3 text-left">Tên Khối &amp; Phân Loại</th>
+              <th class="w-[25%] px-4 py-3 text-left">Ngành</th>
+              <th class="w-[16.667%] px-4 py-3 text-right">Cài đặt</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% activeList.forEach(item => { %>
+              <tr class="active-khoi-row hover:bg-slate-50/60" data-industry="<%= item.id_nganh || '' %>">
+                <td class="px-4 py-3 text-sm font-bold text-slate-500">#<%= item.stt %></td>
+                <td class="px-4 py-3">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-semibold text-slate-900"><%= item.ten_khoi %></span>
+                    <% if (item.is_bi_tich) { %><span class="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800"><i class="fa-solid fa-cross text-[10px]"></i>Khối bí tích</span><% } %>
+                  </div>
+                </td>
+                <td class="px-4 py-3 text-sm font-medium text-slate-700"><%= item.ten_nganh || 'Chưa gán ngành' %></td>
+                <td class="px-4 py-3 text-right">
+                  <button type="button" class="khoi-settings inline-flex items-center gap-2 rounded-xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+                    data-id="<%= item.id_khoi %>" data-stt="<%= item.stt %>" data-name="<%= item.ten_khoi %>" data-industry="<%= item.id_nganh || '' %>" data-sacrament="<%= item.is_bi_tich %>" data-active="<%= item.is_active %>">
+                    <i class="fa-solid fa-gear"></i><span>Cài đặt</span>
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+            <% if (!activeList.length) { %><tr><td colspan="4" class="py-8 text-center text-sm text-slate-500">Chưa có khối nào đang hoạt động.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="divide-y divide-slate-100 md:hidden">
+        <% activeList.forEach(item => { %>
+          <article class="active-khoi-row flex items-center justify-between gap-3 p-4" data-industry="<%= item.id_nganh || '' %>">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-bold text-slate-500">#<%= item.stt %></span>
+                <span class="text-base font-semibold text-slate-900"><%= item.ten_khoi %></span>
+                <% if (item.is_bi_tich) { %><span class="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800"><i class="fa-solid fa-cross text-[9px]"></i>Khối bí tích</span><% } %>
+              </div>
+              <p class="mt-1.5 text-xs text-slate-500">Ngành: <span class="font-medium text-slate-700"><%= item.ten_nganh || 'Chưa gán ngành' %></span></p>
+            </div>
+            <button type="button" class="khoi-settings shrink-0 rounded-xl border border-rose-200/60 bg-rose-50 p-2.5 text-rose-700"
+              data-id="<%= item.id_khoi %>" data-stt="<%= item.stt %>" data-name="<%= item.ten_khoi %>" data-industry="<%= item.id_nganh || '' %>" data-sacrament="<%= item.is_bi_tich %>" data-active="<%= item.is_active %>" aria-label="Cài đặt <%= item.ten_khoi %>">
+              <i class="fa-solid fa-gear"></i>
+            </button>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+      <div class="flex items-center justify-between gap-3 rounded-t-2xl border-b border-rose-100 bg-rose-50/80 px-5 py-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-rose-100 text-rose-700"><i class="fa-solid fa-layer-group"></i></span>
+          <h2 class="text-base font-bold text-rose-900">Quản Lý Ngành</h2>
+          <span class="rounded-full border border-rose-200 bg-white px-2.5 py-1 text-xs font-bold text-rose-700"><%= nganhList.length %></span>
+        </div>
+        <button type="button" data-open-modal="modalThemNganh" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50">
+          <i class="fa-solid fa-plus text-xs"></i> Thêm Ngành
+        </button>
+      </div>
+
+      <div class="hidden md:block">
+        <table class="w-full table-fixed border-collapse">
+          <thead class="bg-rose-50/30 text-[11px] font-bold uppercase text-rose-800">
+            <tr><th class="w-1/3 px-4 py-3 text-left">Tên Ngành</th><th class="w-1/4 px-4 py-3 text-center">Số Khối</th><th class="w-1/4 px-4 py-3 text-center">Trạng thái</th><th class="w-1/6 px-4 py-3 text-right">Cài đặt</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% nganhList.forEach(nganh => { %>
+              <tr class="hover:bg-slate-50/60">
+                <td class="px-4 py-3 font-semibold text-slate-900"><%= nganh.ten_nganh %></td>
+                <td class="px-4 py-3 text-center text-sm font-semibold text-slate-700"><%= nganh.khoi_count %></td>
+                <td class="px-4 py-3 text-center">
+                  <% if (nganh.is_active) { %><span class="text-xs font-semibold text-emerald-700">Đang hoạt động</span>
+                  <% } else { %><span class="text-xs font-semibold text-slate-600">Đã khóa</span><% } %>
+                </td>
+                <td class="px-4 py-3 text-right"><button type="button" class="nganh-settings rounded-xl bg-rose-50 p-2.5 text-rose-700 hover:bg-rose-100" data-id="<%= nganh.id_nganh %>" data-name="<%= nganh.ten_nganh %>" data-active="<%= nganh.is_active %>" aria-label="Cài đặt <%= nganh.ten_nganh %>"><i class="fa-solid fa-gear"></i></button></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="divide-y divide-slate-100 md:hidden">
+        <% nganhList.forEach(nganh => { %>
+          <article class="p-4">
+            <div class="flex items-start justify-between gap-3">
+              <strong class="text-slate-900"><%= nganh.ten_nganh %></strong>
+              <% if (nganh.is_active) { %><span class="shrink-0 text-xs font-semibold text-emerald-700">Đang hoạt động</span>
+              <% } else { %><span class="shrink-0 text-xs font-semibold text-slate-600">Đã khóa</span><% } %>
+            </div>
+            <div class="mt-3 flex items-center justify-between">
+              <span class="text-sm text-slate-500">Số khối: <strong class="font-semibold text-slate-700"><%= nganh.khoi_count %></strong></span>
+              <button type="button" class="nganh-settings inline-flex items-center gap-2 rounded-xl border border-rose-200/60 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700" data-id="<%= nganh.id_nganh %>" data-name="<%= nganh.ten_nganh %>" data-active="<%= nganh.is_active %>"><i class="fa-solid fa-gear"></i>Cài đặt</button>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+
+    <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+      <button id="inactiveToggle" type="button" aria-expanded="false" class="flex w-full items-center justify-between gap-3 bg-slate-50 px-5 py-4 text-left hover:bg-slate-100/80">
+        <span class="flex items-center gap-2.5"><span class="grid size-9 shrink-0 place-items-center rounded-lg bg-slate-200 text-slate-600"><i class="fa-solid fa-pause"></i></span><span class="text-base font-bold text-slate-800">Các Khối Đã Tạm Ngưng</span><span class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-600"><%= inactiveList.length %></span></span>
+        <i id="inactiveChevron" class="fa-solid fa-chevron-down text-slate-500 transition-transform"></i>
+      </button>
+      <div id="inactiveKhoi" class="hidden border-t border-slate-100">
+        <% if (inactiveList.length) { %>
+          <div class="divide-y divide-slate-100">
+            <% inactiveList.forEach(item => { %>
+              <article class="flex items-center justify-between gap-3 p-4">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2"><span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-bold text-slate-500">#<%= item.stt %></span><strong class="text-slate-800"><%= item.ten_khoi %></strong><% if (item.is_bi_tich) { %><span class="rounded-full border border-amber-200/80 bg-amber-50 px-2 py-1 text-xs font-bold text-amber-800">Khối bí tích</span><% } %></div>
+                  <p class="mt-1.5 text-xs text-slate-500">Ngành: <span class="font-medium text-slate-700"><%= item.ten_nganh || 'Chưa gán ngành' %></span></p>
+                </div>
+                <button type="button" class="khoi-settings shrink-0 rounded-xl border border-rose-200/60 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700" data-id="<%= item.id_khoi %>" data-stt="<%= item.stt %>" data-name="<%= item.ten_khoi %>" data-industry="<%= item.id_nganh || '' %>" data-sacrament="<%= item.is_bi_tich %>" data-active="<%= item.is_active %>"><i class="fa-solid fa-gear md:mr-1"></i><span class="hidden md:inline">Cài đặt</span></button>
+              </article>
+            <% }) %>
+          </div>
+        <% } else { %><p class="py-8 text-center text-sm text-slate-500">Không có khối nào đang tạm ngưng.</p><% } %>
+      </div>
+    </section>
+  </main>
+
+  <% if (success) { %><div id="khoiSuccessToast" class="khoi-toast"><i class="fa-solid fa-circle-check mr-2 text-emerald-400"></i><%= success %></div><% } %>
 </div>
 
-<!-- Thư viện Bootstrap 5 JS Bundle (Đã bao gồm Popper và Modal logic) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script src="/js/bdh/bdh-khoi.js" defer></script>
+<script src="/js/bdh/bdh-khoi.js"></script>

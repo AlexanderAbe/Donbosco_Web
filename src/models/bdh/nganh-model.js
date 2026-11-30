@@ -7,7 +7,7 @@ const NganhModel = {
                 n.id_nganh,
                 n.ten_nganh,
                 n.is_active,
-                COUNT(k.id_khoi)::INT AS khoi_count
+                COUNT(k.id_khoi) FILTER (WHERE k.is_active = TRUE)::INT AS khoi_count
             FROM NGANH n
             LEFT JOIN KHOI k ON k.id_nganh = n.id_nganh
             GROUP BY n.id_nganh

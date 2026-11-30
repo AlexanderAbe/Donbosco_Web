@@ -66,6 +66,32 @@ const Khoi = {
         return rows[0];
     },
 
+    async updateSettings(id, tenKhoi, idNganh, isSacrament, isActive) {
+        const query = `
+            UPDATE KHOI k
+            SET ten_khoi = $2,
+                id_nganh = CASE
+                    WHEN $3::INT IS NULL THEN NULL
+                    ELSE $3
+                END,
+                is_bi_tich = $4,
+                is_active = $5
+            WHERE k.id_khoi = $1
+              AND (
+                  $3::INT IS NULL
+                  OR EXISTS (
+                      SELECT 1
+                      FROM NGANH n
+                      WHERE n.id_nganh = $3
+                        AND (n.is_active = TRUE OR n.id_nganh = k.id_nganh)
+                  )
+              )
+            RETURNING k.*
+        `;
+        const { rows } = await pool.query(query, [id, tenKhoi, idNganh, isSacrament, isActive]);
+        return rows[0];
+    },
+
     // 4. Bật/Tắt trạng thái (Chuyển qua lại giữa hoạt động và không hoạt động)
     async toggleActive(id, isActive) {
         const query = `

@@ -1,44 +1,124 @@
-function openEditModal(id, stt, tenKhoi) {
-        document.getElementById('edit_id_khoi').value = id;
-        document.getElementById('edit_stt').value = stt;
-        document.getElementById('edit_ten_khoi').value = tenKhoi;
-        
-        var editModal = new bootstrap.Modal(document.getElementById('modalSuaKhoi'));
-        editModal.show();
+(function () {
+  function openModal(id) {
+    const modal = document.getElementById(id);
+    if (!modal) return;
+    modal.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal(modal) {
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    if (!document.querySelector(".khoi-modal.is-open")) {
+      document.body.style.overflow = "";
+    }
+  }
+
+  function initKhoiPage() {
+    const page = document.getElementById("khoi-nganh-page");
+    if (!page || page.dataset.initialized === "true") return;
+    page.dataset.initialized = "true";
+
+    document.addEventListener("click", function (event) {
+      const openButton = event.target.closest("[data-open-modal]");
+      if (openButton) {
+        openModal(openButton.dataset.openModal);
+        return;
+      }
+
+      const closeButton = event.target.closest("[data-close-modal]");
+      if (closeButton) {
+        closeModal(closeButton.closest(".khoi-modal"));
+        return;
+      }
+
+      const khoiButton = event.target.closest(".khoi-settings");
+      if (khoiButton) {
+        document.getElementById("edit_id_khoi").value = khoiButton.dataset.id;
+        document.getElementById("edit_stt").value = khoiButton.dataset.stt;
+        document.getElementById("edit_ten_khoi").value = khoiButton.dataset.name;
+        document.getElementById("edit_id_nganh").value = khoiButton.dataset.industry || "";
+        document.getElementById("edit_is_bi_tich").checked = khoiButton.dataset.sacrament === "true";
+        document.getElementById("edit_is_paused").checked = khoiButton.dataset.active !== "true";
+        document.getElementById("edit_is_active").value = khoiButton.dataset.active === "true" ? "true" : "false";
+        openModal("modalSuaKhoi");
+        return;
+      }
+
+      const nganhButton = event.target.closest(".nganh-settings");
+      if (nganhButton) {
+        document.getElementById("edit_id_nganh_modal").value = nganhButton.dataset.id;
+        document.getElementById("edit_ten_nganh").value = nganhButton.dataset.name;
+        document.getElementById("edit_nganh_locked").checked = nganhButton.dataset.active !== "true";
+        document.getElementById("edit_nganh_active").value = nganhButton.dataset.active === "true" ? "true" : "false";
+        openModal("modalSuaNganh");
+      }
+    });
+
+    document.querySelectorAll(".khoi-modal").forEach((modal) => {
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) closeModal(modal);
+      });
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        document.querySelectorAll(".khoi-modal.is-open").forEach(closeModal);
+      }
+    });
+
+    const industryFilter = document.getElementById("industryFilter");
+    industryFilter?.addEventListener("change", function () {
+      let visibleCount = 0;
+      page.querySelectorAll(".active-khoi-row").forEach((row) => {
+        const visible = this.value === "all" || row.dataset.industry === this.value;
+        row.classList.toggle("hidden", !visible);
+        if (visible) visibleCount += 1;
+      });
+      document.getElementById("activeCount").textContent = visibleCount;
+    });
+
+    const inactiveToggle = document.getElementById("inactiveToggle");
+    const inactiveKhoi = document.getElementById("inactiveKhoi");
+    const inactiveChevron = document.getElementById("inactiveChevron");
+    inactiveToggle?.addEventListener("click", function () {
+      const opening = inactiveKhoi.classList.contains("hidden");
+      inactiveKhoi.classList.toggle("hidden", !opening);
+      inactiveToggle.setAttribute("aria-expanded", opening ? "true" : "false");
+      inactiveChevron?.classList.toggle("rotate-180", opening);
+    });
+
+    page.querySelectorAll("form").forEach((form) => {
+      form.addEventListener("submit", function () {
+        const paused = document.getElementById("edit_is_paused");
+        if (paused) {
+          document.getElementById("edit_is_active").value = paused.checked ? "false" : "true";
+        }
+        const locked = document.getElementById("edit_nganh_locked");
+        if (locked) {
+          document.getElementById("edit_nganh_active").value = locked.checked ? "false" : "true";
+        }
+        sessionStorage.setItem("khoiScrollPosition", window.scrollY);
+      });
+    });
+
+    const scrollPosition = sessionStorage.getItem("khoiScrollPosition");
+    if (scrollPosition) {
+      window.scrollTo(0, Number(scrollPosition));
+      sessionStorage.removeItem("khoiScrollPosition");
     }
 
-    // Lưu lại vị trí cuộn trước khi submit form
-    document.addEventListener("DOMContentLoaded", function () {
-        // Khôi phục lại vị trí cuộn cũ nếu có lưu trước đó
-        const scrollPosition = sessionStorage.getItem("scrollPosition");
-        if (scrollPosition) {
-            window.scrollTo(0, parseInt(scrollPosition));
-            sessionStorage.removeItem("scrollPosition"); // Xóa sau khi dùng xong
-        }
+    const successToast = document.getElementById("khoiSuccessToast");
+    if (successToast) {
+      setTimeout(function () {
+        successToast.classList.add("is-hidden");
+      }, 3000);
+    }
+  }
 
-        // Bắt sự kiện khi submit các form đổi trạng thái khóa/mở khóa
-        const forms = document.querySelectorAll('form[action="/bdh/khoi/toggle"]');
-        forms.forEach(form => {
-            form.addEventListener("submit", function () {
-                // Lưu tọa độ cuộn hiện tại vào bộ nhớ trình duyệt
-                sessionStorage.setItem("scrollPosition", window.scrollY);
-            });
-        });
-
-        document.querySelectorAll('.edit-nganh-btn').forEach(button => {
-            button.addEventListener('click', function () {
-                document.getElementById('edit_id_nganh').value = this.dataset.id;
-                document.getElementById('edit_ten_nganh').value = this.dataset.name;
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalSuaNganh')).show();
-            });
-        });
-
-        const industryForms = document.querySelectorAll(
-            'form[action="/bdh/khoi/nganh/toggle"], .khoi-nganh-form'
-        );
-        industryForms.forEach(form => {
-            form.addEventListener("submit", function () {
-                sessionStorage.setItem("scrollPosition", window.scrollY);
-            });
-        });
-    });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initKhoiPage);
+  } else {
+    initKhoiPage();
+  }
+})();

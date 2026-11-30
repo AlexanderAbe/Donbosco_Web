@@ -34,7 +34,8 @@ const KhoiController = {
                 inactiveList,
                 nganhList,
                 nextStt,
-                error: req.query.error || null
+                error: req.query.error || null,
+                success: req.query.success || null
             });
         } catch (error) {
             console.error(error);
@@ -49,7 +50,7 @@ const KhoiController = {
             await Khoi.create(stt, ten_khoi);
             
             await logAction(req, `Thêm khối mới thành công (${ten_khoi})`, 'Thành công');
-            res.redirect('/bdh/khoi');
+            res.redirect('/bdh/khoi?success=' + encodeURIComponent('Đã thêm khối mới.'));
         } catch (error) {
             console.error(error);
             await logAction(req, `Thêm khối mới thất bại (${ten_khoi})`, 'Thất bại');
@@ -57,14 +58,28 @@ const KhoiController = {
         }
     },
 
-    // 3. Xử lý Cập nhật (Chỉ sửa tên khối, giữ nguyên STT)
+    // 3. Cập nhật toàn bộ cài đặt khối trong một lần lưu
     async postUpdate(req, res) {
-        const { id, ten_khoi } = req.body;
+        const { id, ten_khoi, id_nganh, is_bi_tich, is_active } = req.body;
         try {
-            await Khoi.update(id, ten_khoi);
-            
-            await logAction(req, `Cập nhật tên khối thành công (ID: ${id} -> ${ten_khoi})`, 'Thành công');
-            res.redirect('/bdh/khoi');
+            const khoiId = Number(id);
+            const tenKhoi = String(ten_khoi || '').trim();
+            const rawNganhId = String(id_nganh || '').trim();
+            const nganhId = rawNganhId === '' ? null : Number(rawNganhId);
+            if (!Number.isInteger(khoiId) || khoiId <= 0 || !tenKhoi || tenKhoi.length > 255) {
+                return redirectWithError(res, 'Thông tin khối không hợp lệ.');
+            }
+            if (nganhId !== null && (!Number.isInteger(nganhId) || nganhId <= 0)) {
+                return redirectWithError(res, 'Ngành được chọn không hợp lệ.');
+            }
+            const isSacrament = String(is_bi_tich) === 'true';
+            const isActive = String(is_active) === 'true';
+            const updated = await Khoi.updateSettings(khoiId, tenKhoi, nganhId, isSacrament, isActive);
+            if (!updated) {
+                return redirectWithError(res, 'Không tìm thấy khối hoặc ngành không hoạt động.');
+            }
+            await logAction(req, `Cập nhật cài đặt khối thành công (ID: ${khoiId})`, 'Thành công');
+            res.redirect('/bdh/khoi?success=' + encodeURIComponent('Đã lưu cài đặt khối.'));
         } catch (error) {
             console.error(error);
             await logAction(req, `Cập nhật tên khối thất bại (ID: ${id})`, 'Thất bại');
@@ -112,7 +127,7 @@ const KhoiController = {
         try {
             await NganhModel.create(tenNganh);
             await logAction(req, `Thêm ngành mới thành công (${tenNganh})`, 'Thành công');
-            res.redirect('/bdh/khoi');
+            res.redirect('/bdh/khoi?success=' + encodeURIComponent('Đã thêm ngành mới.'));
         } catch (error) {
             console.error('Lỗi thêm ngành:', error);
             const message = error.code === '23505'
@@ -126,6 +141,7 @@ const KhoiController = {
     async postUpdateNganh(req, res) {
         const idNganh = Number(req.body.id_nganh);
         const tenNganh = String(req.body.ten_nganh || '').trim();
+        const isActiveValue = req.body.is_active;
         if (!Number.isInteger(idNganh) || idNganh <= 0 || !tenNganh || tenNganh.length > 100) {
             await logAction(req, 'Cập nhật ngành thất bại: Thông tin không hợp lệ', 'Thất bại');
             return redirectWithError(res, 'Thông tin ngành không hợp lệ.');
@@ -137,9 +153,12 @@ const KhoiController = {
                 await logAction(req, `Cập nhật ngành thất bại (ID: ${idNganh}): Không tìm thấy ngành`, 'Thất bại');
                 return redirectWithError(res, 'Không tìm thấy ngành cần cập nhật.');
             }
+            if (isActiveValue === 'true' || isActiveValue === 'false') {
+                await NganhModel.toggleActive(idNganh, isActiveValue === 'true');
+            }
 
             await logAction(req, `Cập nhật tên ngành thành công (ID: ${idNganh} -> ${tenNganh})`, 'Thành công');
-            res.redirect('/bdh/khoi');
+            res.redirect('/bdh/khoi?success=' + encodeURIComponent('Đã lưu cài đặt ngành.'));
         } catch (error) {
             console.error('Lỗi cập nhật ngành:', error);
             const message = error.code === '23505'

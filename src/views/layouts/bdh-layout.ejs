@@ -198,8 +198,10 @@
       <%- body %>
     </main>
 
-    <!-- Footer -->
-    <%- include('../partials/footer') %>
+    <% if (bdhPageClass !== 'khoi') { %>
+      <!-- Footer -->
+      <%- include('../partials/footer') %>
+    <% } %>
 
     <!-- JavaScript -->
     <script src="/js/layouts/sidebar-navigation.js" defer></script>
