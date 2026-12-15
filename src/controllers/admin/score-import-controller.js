@@ -4,6 +4,7 @@ const { getAdminBaseData } = require('../../utils/base-data-helper');
 const { logAction } = require('../../utils/logger');
 const { parseWorkbook, SCORE_SHEETS } = require('../../utils/score-import-parser');
 const { broadcastBangDiemRefresh } = require('../../utils/bang-diem-realtime');
+const { getAcademicMonths } = require('../../utils/academic-months');
 
 const getId = value => {
     const id = Number.parseInt(value, 10);
@@ -81,7 +82,7 @@ const buildTemplate = data => {
         if (row.ngay_kiem_tra) examDates.set(row.stt_bai_ktra, row.ngay_kiem_tra);
     }
     const examSheet = [
-        ['STT', 'Mã số', 'Tên thánh', 'Họ và tên lót', 'Tên', ...Array.from({ length: examCount }, (_, index) => examDates.get(index + 1) || '')],
+        ['STT', 'MSTN', 'Tên thánh', 'Họ và tên lót', 'Tên', ...Array.from({ length: examCount }, (_, index) => examDates.get(index + 1) || '')],
         ['', '', '', '', '', ...Array.from({ length: examCount }, (_, index) => `Bài ${index + 1}`)]
     ];
     data.students.forEach((student, index) => {
@@ -131,8 +132,10 @@ const buildTemplate = data => {
         `${row.id_tn}|${row.thang}`,
         row.diem
     ]));
+    const disciplineMonths = getAcademicMonths(data.year.nien_khoa);
     const disciplineSheet = [
-        ['STT', 'Mã số', 'Tên thánh', 'Họ và tên lót', 'Tên', ...Array.from({ length: 12 }, (_, index) => `Tháng ${index + 1}`)]
+        ['STT', 'MSTN', 'Tên thánh', 'Họ và tên lót', 'Tên',
+            ...disciplineMonths.map(({ month, year }) => `Tháng ${month} - ${year}`)]
     ];
     data.students.forEach((student, index) => {
         disciplineSheet.push([
@@ -141,7 +144,7 @@ const buildTemplate = data => {
             student.ten_thanh || '',
             student.ho_va_ten_lot || '',
             student.ten || '',
-            ...Array.from({ length: 12 }, (_, monthIndex) => existingDiscipline.get(`${student.id_tn}|${monthIndex + 1}`) ?? '')
+            ...disciplineMonths.map(({ month }) => existingDiscipline.get(`${student.id_tn}|${month}`) ?? '')
         ]);
     });
     xlsx.utils.book_append_sheet(workbook, xlsx.utils.aoa_to_sheet(disciplineSheet), SCORE_SHEETS.discipline);
@@ -216,6 +219,8 @@ const ScoreImportController = {
                 }
                 for (const column of parsedWorkbook.discipline.columns) {
                     io.to(`class_${classId}_month_${column.month}`).emit('score_import_completed');
+                    io.to(`discipline_${yearId}_${classId}_${column.month}`)
+                        .emit('score_import_completed_scoped');
                 }
             }
             await logAction(

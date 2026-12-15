@@ -1,233 +1,4 @@
-<style>
-    #score-subheader {
-        position: sticky;
-        top: 76px;
-        z-index: 20;
-        margin-top: -3rem;
-        margin-right: 0;
-        margin-left: 0;
-        margin-bottom: 1rem;
-        border-radius: 0.75rem;
-        box-shadow: none;
-        transition: margin 180ms ease, border-radius 180ms ease, box-shadow 180ms ease;
-    }
-    #score-subheader.is-toolbar-collapsed {
-        margin-right: 0.5rem;
-        margin-left: 0.5rem;
-        border-radius: 9999px;
-        box-shadow: 0 10px 24px rgb(15 23 42 / 10%);
-    }
-    #score-toolbar-actions {
-        max-height: 2.5rem;
-        overflow: hidden;
-        opacity: 1;
-        transition: max-height 180ms ease, margin 180ms ease, opacity 180ms ease;
-    }
-    #score-subheader.is-toolbar-collapsed #score-toolbar-actions {
-        max-height: 0;
-        opacity: 0;
-    }
-    #score-filter-row {
-        margin-top: 0.75rem;
-        border-top: 1px solid #f1f5f9;
-        padding-top: 0.75rem;
-        transition: margin 180ms ease, border-width 180ms ease, padding 180ms ease;
-    }
-    #score-subheader.is-toolbar-collapsed #score-filter-row {
-        margin-top: 0;
-        border-top-width: 0;
-        padding-top: 0;
-    }
-    @media (min-width: 640px) { #score-subheader { margin-top: -3.5rem; } }
-    @media (min-width: 1025px) {
-        #score-subheader {
-            top: 106px;
-            margin-top: -3.5rem;
-        }
-    }
-    #score-page .score-mobile-card { display: none; }
-    @media (max-width: 800px) {
-        #score-page .class-list {
-            width: 100%;
-            min-width: 0;
-            gap: 0.5rem;
-            margin-inline: 0;
-        }
-        #score-page .class-card {
-            width: 100%;
-            min-width: 0;
-            overflow: visible;
-            border: 0;
-            border-radius: 0;
-            background: transparent;
-            box-shadow: none;
-        }
-        #score-page .table-wrap {
-            width: 100%;
-            min-width: 0;
-            overflow: visible;
-            border: 0;
-            background: transparent;
-            box-shadow: none;
-        }
-        #score-page .score-table { display: block; min-width: 0; }
-        #score-page .score-table thead { display: none; }
-        #score-page .score-table tbody {
-            display: grid;
-            width: 100%;
-            min-width: 0;
-            gap: 0.5rem;
-        }
-        #score-page .score-table tr {
-            display: block;
-            width: 100%;
-            min-width: 0;
-            box-sizing: border-box;
-            margin: 0;
-            border: 1px solid #e2e8f0;
-            border-radius: 0.75rem;
-            background: #fff;
-            padding: 0;
-            transition: background-color 150ms ease;
-        }
-        #score-page .score-table tr:hover { background: #f8fafc; }
-        #score-page .score-table td.score-desktop-cell { display: none; }
-        #score-page .score-table td.score-mobile-card {
-            display: block;
-            width: 100%;
-            box-sizing: border-box;
-            border: 0;
-            padding: 0.5rem 0.75rem;
-            white-space: normal;
-        }
-        #score-page .score-mobile-header {
-            margin-bottom: 0.75rem;
-        }
-        #score-page .score-mobile-identity { min-width: 0; }
-        #score-page .score-mobile-meta {
-            display: flex;
-            flex-wrap: nowrap;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 0.25rem;
-        }
-        #score-page .score-mobile-number {
-            display: inline-flex;
-            width: 1.5rem;
-            height: 1.5rem;
-            align-items: center;
-            justify-content: center;
-            border-radius: 9999px;
-            background: #f1f5f9;
-            color: #64748b;
-            font-size: 0.75rem;
-            font-weight: 700;
-        }
-        #score-page .score-mobile-mstn {
-            min-width: 0;
-            overflow: hidden;
-            color: #64748b;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        #score-page .score-mobile-status {
-            flex: 0 0 auto;
-            margin-left: auto;
-            border-radius: 9999px;
-            background: #ecfdf5;
-            padding: 0.25rem 0.625rem;
-            color: #047857;
-            font-size: 0.6875rem;
-            font-weight: 700;
-            line-height: 1rem;
-        }
-        #score-page .score-mobile-status.is-inactive {
-            background: #fffbeb;
-            color: #b45309;
-        }
-        #score-page .score-mobile-name {
-            display: block;
-            color: #0f172a;
-            font-size: 0.875rem;
-            font-weight: 700;
-            line-height: 1.25rem;
-            overflow-wrap: anywhere;
-            white-space: normal;
-        }
-        #score-page .score-mobile-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            overflow: hidden;
-            border: 1px solid #e2e8f0;
-            border-radius: 0.75rem;
-            background: #f8fafc;
-        }
-        #score-page .score-mobile-metric {
-            min-width: 0;
-            padding: 0.5rem 0.25rem;
-            text-align: center;
-        }
-        #score-page .score-mobile-metric + .score-mobile-metric {
-            border-left: 1px solid rgb(226 232 240 / 60%);
-        }
-        #score-page .score-mobile-metric-label {
-            display: block;
-            margin-bottom: 0.375rem;
-            color: #64748b;
-            font-family: "Roboto Local", Arial, sans-serif;
-            font-size: 0.6875rem;
-            font-weight: 800;
-            line-height: 1.1;
-            text-transform: uppercase;
-        }
-        #score-page .score-mobile-metric-value {
-            color: #334155;
-            font-size: 0.8125rem;
-            font-weight: 700;
-            line-height: 1rem;
-        }
-        #score-page .score-mobile-metric-total {
-            border: 1px solid #dbeafe;
-            border-radius: 0.625rem;
-            background: #eff6ff;
-        }
-        #score-page .score-mobile-metric-total .score-mobile-metric-label { color: #2563eb; }
-        #score-page .score-mobile-metric-total .score-mobile-metric-value {
-            color: #1d4ed8;
-            font-weight: 800;
-        }
-        #score-page .score-mobile-actions {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
-            padding-top: 0.375rem;
-            border-top: 1px solid #f1f5f9;
-        }
-        #score-page .score-mobile-actions .result-select {
-            width: auto;
-            min-height: 2rem;
-            padding: 0.25rem 0.5rem;
-            font-size: 0.75rem;
-        }
-        #score-page .score-mobile-actions .status-save-button {
-            width: auto;
-            min-height: 2rem;
-            margin: 0;
-            padding: 0.375rem 0.625rem;
-            font-size: 0.75rem;
-            white-space: nowrap;
-        }
-        #score-page .score-mobile-actions .result-locked { font-size: 0.6875rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-        #score-subheader,
-        #score-toolbar-actions,
-        #score-filter-row { transition: none; }
-    }
-</style>
+<link rel="stylesheet" href="/css/glv/glv-bang-diem.css">
 <main class="min-h-screen bg-slate-50 text-slate-800 flex flex-col antialiased pb-16" id="score-page" data-academic-year="<%= academicYear %>" data-year-id="<%= selectedYearId %>">
     <% const scoreClassSummaries = [...new Map(scores.map(student => [student.id_lop, { ten_lop: student.ten_lop, ten_khoi: student.ten_khoi }])).values()]; %>
 
@@ -261,33 +32,33 @@
                 <button
                     class="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto md:px-3.5"
                     type="button"
-                    id="open-score-print"
-                    aria-label="In bảng điểm"
-                    title="In bảng điểm"
+                    id="open-score-export"
+                    aria-label="Xuất file bảng điểm"
+                    title="Xuất file bảng điểm"
                     <%= !scores.length ? 'disabled' : '' %>>
                     <i class="fa-solid fa-print" aria-hidden="true"></i>
-                    <span class="hidden md:inline">In bảng điểm</span>
+                    <span class="hidden md:inline">Xuất file</span>
                 </button>
             </div>
         </section>
 
-    <dialog class="score-print-modal" id="score-print-modal" aria-labelledby="score-print-title">
+    <dialog class="score-print-modal" id="score-export-modal" aria-labelledby="score-export-title">
         <div class="score-print-heading">
             <div>
                 <span class="class-eyebrow">Bảng điểm</span>
-                <h2 id="score-print-title">In bảng điểm</h2>
+                <h2 id="score-export-title">Bảng điểm</h2>
             </div>
-            <button class="score-print-close" type="button" data-close-score-print aria-label="Đóng">&times;</button>
+            <button class="score-print-close" type="button" data-close-score-export aria-label="Đóng">&times;</button>
         </div>
         <div class="score-print-tabs" role="tablist" aria-label="Phạm vi bảng điểm">
-            <button class="score-print-tab is-active" id="score-print-class-tab" type="button" role="tab" aria-selected="true" aria-controls="score-print-class-panel" data-score-print-tab="score-print-class-panel">
+            <button class="score-print-tab is-active" id="score-export-class-tab" type="button" role="tab" aria-selected="true" aria-controls="score-export-class-panel" data-score-export-tab="score-export-class-panel">
                 <i class="fa-solid fa-school"></i> Lớp
             </button>
-            <button class="score-print-tab" id="score-print-student-tab" type="button" role="tab" aria-selected="false" aria-controls="score-print-student-panel" data-score-print-tab="score-print-student-panel" tabindex="-1">
+            <button class="score-print-tab" id="score-export-student-tab" type="button" role="tab" aria-selected="false" aria-controls="score-export-student-panel" data-score-export-tab="score-export-student-panel" tabindex="-1">
                 <i class="fa-solid fa-user"></i> Cá nhân
             </button>
         </div>
-        <div class="score-print-panel" id="score-print-class-panel" role="tabpanel" aria-labelledby="score-print-class-tab">
+        <div class="score-print-panel" id="score-export-class-panel" role="tabpanel" aria-labelledby="score-export-class-tab">
             <p>
                 Bảng điểm trung bình của
                 <% if (scoreClassSummaries.length) { %>
@@ -297,7 +68,7 @@
                 <% } %>
             </p>
         </div>
-        <div class="score-print-panel" id="score-print-student-panel" role="tabpanel" aria-labelledby="score-print-student-tab" hidden>
+        <div class="score-print-panel" id="score-export-student-panel" role="tabpanel" aria-labelledby="score-export-student-tab" hidden>
             <span class="score-print-field-label">Chọn thiếu nhi</span>
             <div class="score-student-multiselect" id="score-student-multiselect">
                 <button class="score-student-multiselect-toggle" type="button" id="score-student-multiselect-toggle" aria-expanded="false" aria-controls="score-student-multiselect-options">
@@ -305,7 +76,7 @@
                     <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 <div class="score-student-multiselect-options" id="score-student-multiselect-options" role="group" aria-label="Chọn một hoặc nhiều thiếu nhi" hidden>
-                    <input class="score-student-search" id="score-print-student-search" type="search" placeholder="Tên thánh họ và tên..." autocomplete="off" aria-label="Tìm thiếu nhi">
+                    <input class="score-student-search" id="score-export-student-search" type="search" placeholder="Tên thánh họ và tên..." autocomplete="off" aria-label="Tìm thiếu nhi">
                     <div class="score-student-option-list" id="score-student-option-list">
                         <% scores.forEach(student => { %>
                             <label class="score-student-option" data-student-name="<%= [student.ten_thanh, student.ho_va_ten_lot, student.ten].filter(Boolean).join(' ') %>">
@@ -319,8 +90,11 @@
             </div>
         </div>
         <div class="score-print-actions">
-            <button class="score-print-cancel" type="button" data-close-score-print>Hủy</button>
-            <button class="score-print-confirm" type="button" id="confirm-score-print"><i class="fa-solid fa-print"></i> In bảng điểm</button>
+            <button class="score-print-cancel" type="button" data-close-score-export>Hủy</button>
+            <button class="score-print-confirm" type="button" id="confirm-score-export">
+                <i class="fa-solid fa-print" data-score-export-action-icon aria-hidden="true"></i>
+                <span data-score-export-action-label>Xuất file</span>
+            </button>
         </div>
     </dialog>
 
@@ -338,7 +112,7 @@
                     <section class="class-card" data-score-card>
                         <div class="table-wrap">
                             <table class="student-table score-table">
-                                <thead><tr><th>STT</th><th>Mã số</th><th>Họ và tên</th><th>Học tập</th><th>Chuyên cần</th><th>Kỷ luật</th><th>Tổng</th><th>Tình trạng</th><th></th></tr></thead>
+                                <thead><tr><th>STT</th><th>MSTN</th><th>Họ và tên</th><th>Học tập</th><th>Chuyên cần</th><th>Kỷ luật</th><th>Tổng</th><th>Tình trạng</th><th></th></tr></thead>
                                 <tbody>
                 <% } %>
                 <tr
@@ -440,4 +214,5 @@
 
 <script src="/js/table-search.js" defer></script>
 <script src="/socket.io/socket.io.js"></script>
+<script src="/js/glv/xlsx-download.js" defer></script>
 <script src="/js/glv/glv-bang-diem.js" defer></script>

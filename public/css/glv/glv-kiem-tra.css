@@ -1,0 +1,26 @@
+@media (min-width: 768px) {
+    #exam-context-desktop-controls { display: flex; }
+}
+
+#exam-collapsed-status { display: none; }
+#exam-context-sticky.is-scroll-collapsed #open-exam-export { display: none; }
+#exam-context-sticky.is-scroll-collapsed #exam-collapsed-status { display: inline-flex; }
+
+.exam-column-number { width: 8%; }
+.exam-column-student-id { width: 14%; }
+.exam-column-name { width: 54%; }
+.exam-column-score { width: 24%; }
+
+.score-input.is-locked-by-truong-khoi {
+    border-color: #d97706 !important;
+    box-shadow: inset 0 0 0 1px #d97706 !important;
+    cursor: not-allowed;
+    opacity: 1 !important;
+}
+
+.score-input.is-locked-by-glv {
+    border-color: #2563eb !important;
+    box-shadow: inset 0 0 0 1px #2563eb !important;
+    cursor: not-allowed;
+    opacity: 1 !important;
+}

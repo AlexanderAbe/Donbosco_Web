@@ -28,8 +28,14 @@ router.get('/phan-cong-glv', phanCongGlvController.getPage);
 router.get('/phan-cong-glv/:id/detail', phanCongGlvController.getDetail);
 router.post('/phan-cong-glv/assign', phanCongGlvController.assign);
 router.get('/kiem-tra', kiemTraController.getPage);
+router.post('/kiem-tra/entry-save', kiemTraController.saveScoreEntry);
+router.post('/kiem-tra/export', kiemTraController.exportScores);
 router.get('/diem-danh', diemDanhController.getPage);
+router.post('/diem-danh/entry-save', diemDanhController.saveAttendanceEntry);
+router.post('/diem-danh/export', diemDanhController.exportAttendance);
 router.get('/ky-luat', kyLuatController.getPage);
+router.post('/ky-luat/entry-save', kyLuatController.saveScoreEntry);
+router.post('/ky-luat/export', kyLuatController.exportScores);
 router.get('/change-password', authController.getChangePassword);
 
 module.exports = router;

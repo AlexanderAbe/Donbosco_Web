@@ -1,19 +1,19 @@
 <% const values = stats || { total_thieu_nhi: 0, total_nam: 0, total_nu: 0, total_glv: 0 }; %>
-<div class="tk-stats-grid">
-    <div class="tk-stat-card children-stat">
-        <div class="tk-stat-icon"><i class="fa-solid fa-children"></i></div>
-        <div><span>Thiếu nhi trong khối</span><strong><%= values.total_thieu_nhi %></strong></div>
+<div class="tk-stats-grid grid grid-cols-4 gap-4.5 max-[900px]:grid-cols-2 max-[620px]:gap-2.5">
+    <div class="tk-stat-card children-stat flex min-h-28 items-center gap-3.5 border border-l-4 border-slate-200 border-l-blue-600 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] max-[620px]:min-h-23 max-[620px]:p-3">
+        <div class="tk-stat-icon grid size-12 shrink-0 place-items-center rounded-full bg-blue-100 text-[21px] text-blue-700"><i class="fa-solid fa-children"></i></div>
+        <div><span class="block text-[13px] font-bold text-slate-500">Tổng số</span><strong class="mt-1.5 block text-[30px] text-blue-950 max-[620px]:text-2xl"><%= values.total_thieu_nhi %></strong></div>
     </div>
-    <div class="tk-stat-card boys-stat">
-        <div class="tk-stat-icon"><i class="fa-solid fa-child"></i></div>
-        <div><span>Thiếu nhi nam</span><strong><%= values.total_nam %></strong></div>
+    <div class="tk-stat-card boys-stat flex min-h-28 items-center gap-3.5 border border-l-4 border-slate-200 border-l-teal-700 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] max-[620px]:min-h-23 max-[620px]:p-3">
+        <div class="tk-stat-icon grid size-12 shrink-0 place-items-center rounded-full bg-teal-100 text-[21px] text-teal-700"><i class="fa-solid fa-child"></i></div>
+        <div><span class="block text-[13px] font-bold text-slate-500">nam</span><strong class="mt-1.5 block text-[30px] text-blue-950 max-[620px]:text-2xl"><%= values.total_nam %></strong></div>
     </div>
-    <div class="tk-stat-card girls-stat">
-        <div class="tk-stat-icon"><i class="fa-solid fa-child-dress"></i></div>
-        <div><span>Thiếu nhi nữ</span><strong><%= values.total_nu %></strong></div>
+    <div class="tk-stat-card girls-stat flex min-h-28 items-center gap-3.5 border border-l-4 border-slate-200 border-l-pink-600 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] max-[620px]:min-h-23 max-[620px]:p-3">
+        <div class="tk-stat-icon grid size-12 shrink-0 place-items-center rounded-full bg-pink-100 text-[21px] text-pink-700"><i class="fa-solid fa-child-dress"></i></div>
+        <div><span class="block text-[13px] font-bold text-slate-500">nữ</span><strong class="mt-1.5 block text-[30px] text-blue-950 max-[620px]:text-2xl"><%= values.total_nu %></strong></div>
     </div>
-    <div class="tk-stat-card glv-stat">
-        <div class="tk-stat-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
-        <div><span>GLV trong khối</span><strong><%= values.total_glv %></strong></div>
+    <div class="tk-stat-card glv-stat flex min-h-28 items-center gap-3.5 border border-l-4 border-slate-200 border-l-amber-600 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] max-[620px]:min-h-23 max-[620px]:p-3">
+        <div class="tk-stat-icon grid size-12 shrink-0 place-items-center rounded-full bg-amber-100 text-[21px] text-amber-700"><i class="fa-solid fa-chalkboard-user"></i></div>
+        <div><span class="block text-[13px] font-bold text-slate-500">GLV</span><strong class="mt-1.5 block text-[30px] text-blue-950 max-[620px]:text-2xl"><%= values.total_glv %></strong></div>
     </div>
 </div>

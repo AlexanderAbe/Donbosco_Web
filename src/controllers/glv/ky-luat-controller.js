@@ -3,6 +3,9 @@ const KyLuatModel = require('../../models/glv/ky-luat-model');
 const { logAction } = require('../../utils/logger');
 const { getCurrentYear } = require('../../utils/current-year-helper');
 const { broadcastBangDiemRefresh } = require('../../utils/bang-diem-realtime');
+const { getAcademicMonths } = require('../../utils/academic-months');
+const XLSX = require('xlsx');
+const { sendXlsx, toNumberCell } = require('../../utils/xlsx-export-helper');
 
 const getId = value => {
     const id = Number.parseInt(value, 10);
@@ -27,6 +30,7 @@ const KyLuatController = {
             const students = selectedYearId && selectedClassId
                 ? await KyLuatModel.getDisciplineStudents(idGlv, selectedYearId, selectedClassId, selectedMonth)
                 : [];
+            const months = selectedYear ? getAcademicMonths(selectedYear.nien_khoa) : [];
 
             return res.render('glv/ky-luat', {
                 title: 'Nhập điểm kỷ luật',
@@ -35,6 +39,7 @@ const KyLuatController = {
                 classes,
                 selectedClassId,
                 selectedMonth,
+                months,
                 students,
                 message: req.query.message || null,
                 error: req.query.error || null
@@ -45,46 +50,50 @@ const KyLuatController = {
         }
     },
 
-    async getDisciplineScoresForPrint(req, res) {
+    async exportDisciplineScores(req, res) {
         const idGlv = req.session.user?.id_glv;
         const classId = getId(req.body?.id_lop);
         if (!classId) {
-            return res.status(400).json({ error: 'Lớp cần in không hợp lệ.' });
+            return res.status(400).json({ error: 'Lớp cần xuất không hợp lệ.' });
         }
 
         try {
             const years = await BaseGlvModel.getAcademicYears(idGlv);
             const { selectedYearId, selectedYear } = getCurrentYear(years, req.session);
-            const academicYear = /^(\d{4})-(\d{4})$/.exec(selectedYear?.nien_khoa || '');
-            if (!selectedYearId || !academicYear) {
-                return res.status(400).json({ error: 'Không xác định được niên khóa để in điểm kỷ luật.' });
+            if (!selectedYearId || !selectedYear) {
+                return res.status(400).json({ error: 'Không xác định được niên khóa để xuất điểm kỷ luật.' });
             }
 
-            const disciplineData = await KyLuatModel.getDisciplineScoresForPrint(
+            const disciplineData = await KyLuatModel.getDisciplineScoresForExport(
                 idGlv,
                 selectedYearId,
                 classId
             );
-            return res.json({
-                className: disciplineData.className,
-                academicYear: selectedYear.nien_khoa,
-                months: [
-                    ...Array.from({ length: 4 }, (_, index) => ({
-                        month: index + 9,
-                        year: Number(academicYear[1])
-                    })),
-                    ...Array.from({ length: 8 }, (_, index) => ({
-                        month: index + 1,
-                        year: Number(academicYear[2])
-                    }))
-                ],
-                students: disciplineData.students
-            });
+            const months = getAcademicMonths(selectedYear.nien_khoa);
+            const rows = [
+                ['STT', 'MSTN', 'Tên thánh', 'Họ và tên lót', 'Tên',
+                    ...months.map(({ month, year }) => `Tháng ${month} - ${year}`)],
+                ...disciplineData.students.map((student, index) => [
+                    index + 1,
+                    String(student.mstn || ''),
+                    student.ten_thanh || '',
+                    student.ho_va_ten_lot || '',
+                    student.ten || '',
+                    ...months.map(({ month }) => toNumberCell(student.scores[month]))
+                ])
+            ];
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'Điểm kỷ luật');
+            return sendXlsx(
+                res,
+                workbook,
+                `diem-ky-luat-${disciplineData.className}-${selectedYear.nien_khoa}`
+            );
         } catch (error) {
-            console.error('Lỗi tải dữ liệu in điểm kỷ luật GLV:', error);
+            console.error('Lỗi xuất file điểm kỷ luật GLV:', error);
             const status = error.code === 'FORBIDDEN' ? 403 : 500;
             return res.status(status).json({
-                error: status === 403 ? error.message : 'Lỗi máy chủ khi tải dữ liệu in điểm kỷ luật.'
+                error: status === 403 ? error.message : 'Lỗi máy chủ khi xuất file điểm kỷ luật.'
             });
         }
     },
@@ -168,10 +177,15 @@ const KyLuatController = {
             const io = req.app.get('io');
             if (io) {
                 // Tạo phòng riêng biệt theo cả Lớp và Tháng để tránh nhầm dữ liệu
-                io.to(`class_${classId}_month_${month}`).emit('discipline_score_updated', {
+                const update = {
+                    yearId,
                     studentId,
+                    classId,
+                    month,
                     newScore: rawScore
-                });
+                };
+                io.to(`class_${classId}_month_${month}`).emit('discipline_score_updated', update);
+                io.to(`discipline_${yearId}_${classId}_${month}`).emit('discipline_score_updated_scoped', update);
             }
             // ----------------------------------------
 

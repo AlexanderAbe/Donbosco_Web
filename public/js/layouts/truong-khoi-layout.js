@@ -1,10 +1,7 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // 1. Xử lý đóng/mở Sidebar chung cho mọi loại giao diện (trên mobile/tablet)
     const menuToggleBtn = document.getElementById('menuToggleBtn');
     const sidebarOverlay = document.getElementById('sidebarOverlay');
-    
-    // Tìm bất kỳ sidebar nào có mặt trên trang (tkSidebar, glvSidebar, bdhSidebar, adminSidebar)
-    const sidebar = document.querySelector('.tk-sidebar, .glv-sidebar, .bdh-sidebar, .admin-sidebar');
+    const sidebar = document.getElementById('tkSidebar');
     const closeSidebarBtn = document.getElementById('closeSidebarBtn');
 
     function toggleSidebar() {

@@ -1,84 +1,4 @@
-<style>
-    #attendance-picker-dialog {
-        position: fixed;
-        inset: auto 0 0;
-        width: 100%;
-        max-width: none;
-        max-height: min(80vh, 38rem);
-        max-height: min(80dvh, 38rem);
-        margin: 0;
-        padding: 0;
-        overflow-y: auto;
-        border: 0;
-        border-radius: 1.5rem 1.5rem 0 0;
-        background: #fff;
-        box-shadow: 0 -12px 40px rgb(15 23 42 / 18%);
-        animation: attendance-sheet-in 180ms ease-out;
-    }
-    #attendance-picker-dialog::backdrop { background: rgb(15 23 42 / 50%); }
-    @keyframes attendance-sheet-in {
-        from { transform: translateY(1.5rem); opacity: 0.8; }
-        to { transform: translateY(0); opacity: 1; }
-    }
-    @media (min-width: 640px) and (max-width: 1024px) {
-        #attendance-picker-dialog {
-            right: auto;
-            left: 50%;
-            width: min(36rem, calc(100vw - 2rem));
-            border-radius: 1.5rem 1.5rem 0 0;
-            transform: translateX(-50%);
-        }
-    }
-    @media (min-width: 1025px) {
-        #attendance-picker-dialog { display: none; }
-        #attendance-save-form .attendance-options {
-            min-width: 29rem;
-            flex-wrap: nowrap;
-            gap: 0;
-            padding: 0.25rem;
-            border-radius: 0.75rem;
-            background: #f1f5f9;
-        }
-        #attendance-save-form .attendance-options label {
-            min-height: 2.5rem;
-            flex: 1 1 auto;
-            justify-content: center;
-            padding: 0.5rem 0.65rem;
-            border: 1px solid transparent;
-            border-radius: 0.5rem;
-            background: transparent;
-            color: #475569;
-            font-size: 0.8125rem;
-            white-space: nowrap;
-        }
-        #attendance-save-form .attendance-options label:has(input:checked) {
-            border-color: #e2e8f0;
-            background: #fff;
-            color: #1d4ed8;
-            box-shadow: 0 1px 2px rgb(15 23 42 / 10%);
-        }
-        #attendance-save-form .attendance-options label:has(input:focus-visible) {
-            outline: 2px solid #3b82f6;
-            outline-offset: 2px;
-        }
-        #attendance-save-form .attendance-options input {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            clip-path: inset(50%);
-        }
-    }
-    @media (min-width: 768px) { #attendance-context-desktop-controls { display: flex; } }
-    @media (min-width: 1025px) {
-
-    }
-    #attendance-collapsed-status { display: none; }
-    #attendance-context-sticky.is-scroll-collapsed #print-monthly-attendance { display: none; }
-    #attendance-context-sticky.is-scroll-collapsed #attendance-collapsed-status { display: inline-flex; }
-</style>
+<link rel="stylesheet" href="/css/glv/glv-diem-danh.css">
 <main class="min-h-screen bg-slate-50 text-slate-800 flex flex-col antialiased pb-16 [&_.search-hidden]:hidden!">
 
     <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
@@ -153,10 +73,10 @@
                         <span class="hidden md:inline" data-mark-remaining-label>Đánh dấu có mặt</span>
                     </button>
                     <button class="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto md:px-3.5"
-                        type="button" id="print-monthly-attendance" aria-label="In điểm danh" title="In điểm danh"
+                        type="button" id="export-monthly-attendance" aria-label="Xuất file điểm danh" title="Xuất file điểm danh"
                         <%= !selectedClassId || !selectedDate ? 'disabled' : '' %>>
                         <i class="fa-solid fa-print" aria-hidden="true"></i>
-                        <span class="hidden md:inline">In điểm danh</span>
+                        <span class="hidden md:inline">Xuất file</span>
                     </button>
                     <span id="attendance-collapsed-status"
                         class="h-10 items-center justify-center rounded-full border px-3 text-sm font-semibold <%= attendanceSaved ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 text-amber-700' %>"
@@ -255,27 +175,27 @@
             rows: '[data-attendance-row]'
         }) %>
 
-        <dialog class="m-auto max-h-[calc(100vh-2.5rem)] w-[calc(100vw-2rem)] max-w-110 rounded-2xl border-0 p-0 text-slate-800 shadow-2xl backdrop:bg-slate-900/60 backdrop:backdrop-blur-sm" id="attendance-print-modal" aria-labelledby="attendance-print-modal-title">
+        <dialog class="m-auto max-h-[calc(100vh-2.5rem)] w-[calc(100vw-2rem)] max-w-110 rounded-2xl border-0 p-0 text-slate-800 shadow-2xl backdrop:bg-slate-900/60 backdrop:backdrop-blur-sm" id="attendance-export-modal" aria-labelledby="attendance-export-modal-title">
             <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-6 pb-4 pt-5">
                 <div>
                     <span class="text-[10px] font-extrabold uppercase tracking-widest text-blue-600">Điểm danh</span>
-                    <h2 class="mt-1 text-xl font-bold text-slate-900" id="attendance-print-modal-title">In điểm danh</h2>
+                    <h2 class="mt-1 text-xl font-bold text-slate-900" id="attendance-export-modal-title">Xuất file điểm danh</h2>
                 </div>
-                <button class="rounded-full p-1 text-2xl leading-none text-slate-500 hover:bg-slate-100 hover:text-slate-800" type="button" data-close-attendance-print aria-label="Đóng">&times;</button>
+                <button class="rounded-full p-1 text-2xl leading-none text-slate-500 hover:bg-slate-100 hover:text-slate-800" type="button" data-close-attendance-export aria-label="Đóng">&times;</button>
             </div>
             <div class="grid gap-2 px-6 py-5">
-                <label class="text-sm font-bold text-slate-700" for="attendance-print-month">Chọn tháng cần in</label>
-                <select class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20" id="attendance-print-month">
+                <label class="text-sm font-bold text-slate-700" for="attendance-export-month">Chọn tháng cần xuất</label>
+                <select class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20" id="attendance-export-month">
                     <% for (let month = 1; month <= 12; month += 1) { %>
                         <option value="<%= month %>" <%= selectedDate && Number(selectedDate.slice(5, 7)) === month ? 'selected' : '' %>>Tháng <%= month %></option>
                     <% } %>
                 </select>
-                <p class="m-0 mt-1 text-sm text-slate-500">Niên khóa đang chọn sẽ được dùng để xác định năm của tháng in.</p>
+                <p class="m-0 mt-1 text-sm text-slate-500">Niên khóa đang chọn sẽ được dùng để xác định năm của tháng xuất.</p>
             </div>
             <div class="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
-                <button class="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-100 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-200" type="button" data-close-attendance-print>Hủy</button>
-                <button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700" type="button" id="confirm-monthly-attendance-print">
-                    <i class="fa-solid fa-print"></i> Xác nhận in
+                <button class="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-100 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-200" type="button" data-close-attendance-export>Hủy</button>
+                <button class="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700" type="button" id="confirm-monthly-attendance-export">
+                    <i class="fa-solid fa-print"></i> Xuất file
                 </button>
             </div>
         </dialog>
@@ -285,4 +205,5 @@
 
 <script src="/js/table-search.js" defer></script>
 <script src="/socket.io/socket.io.js"></script>
+<script src="/js/glv/xlsx-download.js" defer></script>
 <script src="/js/glv/glv-diem-danh.js" defer></script>

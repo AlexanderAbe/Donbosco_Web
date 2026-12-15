@@ -2626,7 +2626,7 @@ body.bdh-layout-page .submenu {
 }
 
 body.bdh-layout-page .menu-item.active .submenu {
-    @apply [max-height:200px];
+    @apply [max-height:208px];
 }
 
 body.bdh-layout-page .submenu li a {
@@ -4456,6 +4456,19 @@ body.bdh-page-thieu-nhi .tn-page .filter-form {
   @apply [min-width:0];
 }
 
+body.bdh-page-thieu-nhi .tn-page .filter-advanced {
+  @apply flex;
+  @apply [flex:1_1_700px];
+  @apply [flex-wrap:wrap];
+  @apply [align-items:end];
+  @apply [gap:10px];
+  @apply [min-width:0];
+}
+
+body.bdh-page-thieu-nhi .tn-page .filter-toggle {
+  @apply [display:none];
+}
+
 body.bdh-page-thieu-nhi .tn-page .field-group {
   @apply flex;
   @apply [flex:1_1_150px];
@@ -5132,7 +5145,7 @@ body.bdh-page-thieu-nhi .tn-modal .modal-button.primary:hover {
     @apply [white-space:normal];
   }
 
-  /* Biến form lọc thành lưới 2 cột gọn gàng, tránh bị dài dọc */
+  /* Keep the search visible while the remaining filters collapse behind a toggle. */
   body.bdh-page-thieu-nhi .tn-page .filter-form {
     @apply [display:grid];
     @apply [grid-template-columns:repeat(2,_minmax(0,_1fr))];
@@ -5140,10 +5153,25 @@ body.bdh-page-thieu-nhi .tn-modal .modal-button.primary:hover {
     @apply w-full;
   }
 
-  /* Ô tìm kiếm chiếm trọn 2 cột ở dòng trên cùng */
   body.bdh-page-thieu-nhi .tn-page .search-field {
     @apply [grid-column:span_2];
     flex: unset !important;
+  }
+
+  body.bdh-page-thieu-nhi .tn-page .filter-toggle {
+    @apply [display:inline-flex];
+    @apply [grid-column:span_2];
+  }
+
+  body.bdh-page-thieu-nhi .tn-page .filter-advanced {
+    @apply [display:none];
+  }
+
+  body.bdh-page-thieu-nhi .tn-page .filter-form.filters-expanded .filter-advanced {
+    @apply [display:grid];
+    @apply [grid-column:span_2];
+    @apply [grid-template-columns:repeat(2,_minmax(0,_1fr))];
+    @apply [width:100%];
   }
 
   body.bdh-page-thieu-nhi .tn-page .field-group {
@@ -5224,7 +5252,7 @@ body.bdh-page-thieu-nhi .tn-modal .modal-button.primary:hover {
   body.bdh-page-thieu-nhi .tn-page .table-wrap td:nth-child(1)::before { content: 'Họ tên'; @apply [color:#64748b]; @apply [font-weight:500]; @apply [font-size:13px]; @apply [text-align:left]; }
   body.bdh-page-thieu-nhi .tn-page .table-wrap td:nth-child(2)::before { content: 'Ngày sinh'; @apply [color:#64748b]; @apply [font-weight:500]; @apply [font-size:13px]; @apply [text-align:left]; }
   body.bdh-page-thieu-nhi .tn-page .table-wrap td:nth-child(3)::before { content: 'Giới tính'; @apply [color:#64748b]; @apply [font-weight:500]; @apply [font-size:13px]; @apply [text-align:left]; }
-  body.bdh-page-thieu-nhi .tn-page .table-wrap td:nth-child(4)::before { content: 'Mã số'; @apply [color:#64748b]; @apply [font-weight:500]; @apply [font-size:13px]; @apply [text-align:left]; }
+  body.bdh-page-thieu-nhi .tn-page .table-wrap td:nth-child(4)::before { content: 'MSTN'; @apply [color:#64748b]; @apply [font-weight:500]; @apply [font-size:13px]; @apply [text-align:left]; }
   body.bdh-page-thieu-nhi .tn-page .table-wrap td:nth-child(5)::before { content: 'Lớp'; @apply [color:#64748b]; @apply [font-weight:500]; @apply [font-size:13px]; @apply [text-align:left]; }
   body.bdh-page-thieu-nhi .tn-page .table-wrap td:nth-child(6)::before { content: 'Khối'; @apply [color:#64748b]; @apply [font-weight:500]; @apply [font-size:13px]; @apply [text-align:left]; }
   body.bdh-page-thieu-nhi .tn-page .table-wrap td:nth-child(7)::before { content: 'Trạng thái'; @apply [color:#64748b]; @apply [font-weight:500]; @apply [font-size:13px]; @apply [text-align:left]; }
@@ -5704,7 +5732,7 @@ body.bdh-layout-page .sidebar-main {
 
 body.bdh-layout-page .sidebar-section-title {
     @apply [margin:0];
-    @apply [padding:0_12px_11px];
+    @apply [padding:0_12px_8px];
     @apply [color:#94a3b8];
     @apply [font-size:10px];
     @apply [font-weight:700];
@@ -5713,8 +5741,10 @@ body.bdh-layout-page .sidebar-section-title {
 }
 
 body.bdh-layout-page .sidebar-menu {
-    @apply [overflow:visible];
-    @apply [padding:0];
+    @apply [flex:1];
+    @apply [overflow-y:auto];
+    @apply [margin:0];
+    @apply [padding:12px];
 }
 
 body.bdh-layout-page .menu-item {
@@ -5796,11 +5826,11 @@ body.bdh-layout-page .menu-item.active > .menu-link > span:first-child > i,body.
 
 body.bdh-layout-page .submenu {
     @apply [padding-left:30px];
-    @apply [margin-top:3px];
+    @apply [margin-top:4px];
 }
 
 body.bdh-layout-page .submenu li a {
-    @apply [padding:9px_12px];
+    @apply [padding:8px_12px];
     @apply [border-radius:9px];
     @apply [color:#64748b];
     @apply [font-size:12px];
@@ -5825,19 +5855,21 @@ body.bdh-layout-page .menu-item.active .arrow-icon {
 body.bdh-layout-page .sidebar-footer {
     @apply [flex:0_0_auto];
     @apply [gap:4px];
-    @apply [padding:14px_12px_max(14px,_env(safe-area-inset-bottom))];
+    @apply [display:flex];
+    @apply [flex-direction:column];
+    @apply [padding:12px_12px_max(14px,_env(safe-area-inset-bottom))];
     @apply [border-top:1px_solid_#e2e8f0];
     @apply [background:#fff];
 }
 
 body.bdh-layout-page .sidebar-footer .sidebar-section-title {
-    @apply [padding:0_12px_9px];
+    @apply [padding:0_12px_8px];
 }
 
 body.bdh-layout-page .sidebar-btn {
     @apply [min-height:42px];
-    @apply [gap:11px];
-    @apply [padding:7px_12px];
+    @apply [gap:12px];
+    @apply [padding:8px_12px];
     @apply [border-radius:12px];
     @apply [color:#475569];
     @apply [font-size:13px];

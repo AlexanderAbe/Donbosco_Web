@@ -9,11 +9,15 @@
         const hiddenDateInput = scoreForm.querySelector('[name="ngay_kiem_tra"]');
         const scoreLayouts = [...scoreForm.querySelectorAll('[data-score-layout]')];
         const desktopLayout = window.matchMedia('(min-width: 768px)');
+        let lockManager;
         const updateScoreLayout = () => {
             scoreLayouts.forEach(layout => {
                 const activeLayout = layout.dataset.scoreLayout === (desktopLayout.matches ? 'desktop' : 'mobile');
                 layout.querySelectorAll('input').forEach(input => {
-                    input.disabled = !activeLayout;
+                    const isScoreInput = input.classList.contains('score-input');
+                    input.disabled = !activeLayout || (isScoreInput
+                        && (!lockManager?.ready || lockManager.isRemoteLocked(input)));
+                    if (isScoreInput) input.readOnly = lockManager?.isPending(input) || false;
                 });
             });
         };
@@ -36,7 +40,6 @@
         const yearId = scoreForm.dataset.yearId;
         const examNumber = scoreForm.dataset.examNumber;
         const socket = io();
-        socket.emit('join_room', `exam_${yearId}_${classId}_${examNumber}`);
 
         socket.on('exam_date_updated', ({ date }) => {
             const normalizedDate = date || '';
@@ -79,6 +82,15 @@
             collapsedStatus.textContent = `${savedStudents.size}/${totalStudents}`;
             collapsedStatus.setAttribute('aria-label', `Đã lưu ${savedStudents.size} trên ${totalStudents}`);
         };
+
+        const scoreInputs = [...scoreForm.querySelectorAll('.score-input')];
+        lockManager = window.createExamCellLockManager({
+            socket,
+            inputs: scoreInputs,
+            rooms: [{ yearId, classId, examNumber }],
+            onStateChange: updateScoreLayout,
+            onError: message => setStatus(message, false)
+        });
 
         socket.on('exam_score_updated', ({ studentId, score, saved }) => {
             const normalizedStudentId = String(studentId);
@@ -145,7 +157,17 @@
             return currentSave;
         };
 
-        scoreForm.querySelectorAll('.score-input').forEach(input => {
+        scoreInputs.forEach(input => {
+            input.addEventListener('focus', async () => {
+                const acquired = await lockManager.acquire(input);
+                if (acquired && document.activeElement === input) {
+                    input.dataset.localEditing = 'true';
+                } else if (acquired) {
+                    lockManager.release(input);
+                } else if (document.activeElement === input) {
+                    input.blur();
+                }
+            });
             const scheduleSave = () => {
                 if (!hiddenDateInput?.value) {
                     scoresWaitingForDate.add(input);
@@ -168,11 +190,28 @@
                 persistScore(input).catch(() => {});
             });
             input.addEventListener('blur', () => {
+                const wasEditing = input.dataset.localEditing === 'true';
+                delete input.dataset.localEditing;
+                if (!wasEditing) {
+                    lockManager.release(input);
+                    return;
+                }
                 const timer = saveTimers.get(input);
-                if (!timer) return;
-                clearTimeout(timer);
-                saveTimers.delete(input);
-                persistScore(input).catch(() => {});
+                if (timer) {
+                    clearTimeout(timer);
+                    saveTimers.delete(input);
+                    persistScore(input).catch(() => {}).finally(() => {
+                        if (document.activeElement !== input) lockManager.release(input);
+                    });
+                    return;
+                }
+                if (scoresWaitingForDate.has(input)) return;
+                const studentId = input.closest('[data-student-id]')?.dataset.studentId;
+                Promise.resolve(pendingSaves.get(studentId))
+                    .catch(() => {})
+                    .finally(() => {
+                        if (document.activeElement !== input) lockManager.release(input);
+                    });
             });
         });
 
@@ -235,6 +274,7 @@
                 await Promise.all([...scoresWaitingForDate].map(async input => {
                     await persistScore(input);
                     scoresWaitingForDate.delete(input);
+                    lockManager.release(input);
                 }));
 
                 if (selectedExam !== Number(examNumber) || result.updatedCount > 0) {
@@ -288,13 +328,13 @@
         });
     }
 
-    const openButton = document.getElementById('open-exam-print');
-    const printModal = document.getElementById('exam-print-modal');
-    const fromSelect = document.getElementById('exam-print-from');
-    const toSelect = document.getElementById('exam-print-to');
-    const confirmButton = document.getElementById('confirm-exam-print');
-    const rangeHint = document.getElementById('exam-print-range-hint');
-    if (!openButton || !printModal || !fromSelect || !toSelect || !confirmButton) return;
+    const openButton = document.getElementById('open-exam-export');
+    const exportModal = document.getElementById('exam-export-modal');
+    const fromSelect = document.getElementById('exam-export-from');
+    const toSelect = document.getElementById('exam-export-to');
+    const confirmButton = document.getElementById('confirm-exam-export');
+    const rangeHint = document.getElementById('exam-export-range-hint');
+    if (!openButton || !exportModal || !fromSelect || !toSelect || !confirmButton) return;
 
     const updateExamRange = (changedSelect) => {
         const fromExam = Number(fromSelect.value);
@@ -322,114 +362,10 @@
     toSelect.addEventListener('change', () => updateExamRange(toSelect));
     updateExamRange(fromSelect);
 
-    printModal.querySelectorAll('[data-close-exam-print]').forEach(button => {
-        button.addEventListener('click', () => printModal.close());
+    exportModal.querySelectorAll('[data-close-exam-export]').forEach(button => {
+        button.addEventListener('click', () => exportModal.close());
     });
-    openButton.addEventListener('click', () => printModal.showModal());
-
-    const appendCell = (document, row, text, tagName = 'td') => {
-        const cell = document.createElement(tagName);
-        cell.textContent = text;
-        row.appendChild(cell);
-        return cell;
-    };
-
-    const buildPrintDocument = (printWindow, data) => {
-        const printDocument = printWindow.document;
-        printDocument.title = 'Bảng điểm kiểm tra';
-        printDocument.body.className = 'exam-print-body';
-        const stylesheet = printDocument.createElement('link');
-        stylesheet.rel = 'stylesheet';
-        stylesheet.href = '/css/output.css';
-
-        const main = printDocument.createElement('main');
-        main.className = 'exam-print-document';
-        const watermark = printDocument.createElement('img');
-        watermark.className = 'exam-print-watermark';
-        watermark.src = '/imgs/Logo.png';
-        watermark.alt = '';
-        watermark.setAttribute('aria-hidden', 'true');
-        main.appendChild(watermark);
-        const watermarkReady = new Promise((resolve, reject) => {
-            const onLoad = () => watermark.naturalWidth > 0
-                ? resolve()
-                : reject(new Error('Không tải được logo watermark.'));
-            if (watermark.complete) {
-                onLoad();
-            } else {
-                watermark.addEventListener('load', onLoad, { once: true });
-                watermark.addEventListener('error', () => reject(new Error('Không tải được logo watermark.')), { once: true });
-            }
-        });
-        const parish = printDocument.createElement('p');
-        parish.className = 'exam-print-parish';
-        parish.append('Giáo xứ Tân Thái Sơn');
-        parish.appendChild(printDocument.createElement('br'));
-        parish.append('Xứ đoàn Don Bosco');
-        main.appendChild(parish);
-
-        const title = printDocument.createElement('h1');
-        title.textContent = `BẢNG ĐIỂM KIỂM TRA · ${data.className.toLocaleUpperCase('vi')} · NIÊN KHÓA ${data.academicYear}`;
-        main.appendChild(title);
-
-        const table = printDocument.createElement('table');
-        table.className = 'exam-print-table';
-        const header = printDocument.createElement('thead');
-        const dateRow = printDocument.createElement('tr');
-        const examRow = printDocument.createElement('tr');
-        ['STT', 'Mã số', 'Tên thánh', 'Họ và tên lót', 'Tên']
-            .forEach(label => {
-                const cell = appendCell(printDocument, dateRow, label, 'th');
-                cell.rowSpan = 2;
-            });
-        for (let exam = data.fromExam; exam <= data.toExam; exam += 1) {
-            const examDate = data.students
-                .map(student => student.scores[exam]?.ngay_kiem_tra)
-                .find(Boolean);
-            const dateLabel = examDate
-                ? `${examDate.slice(8, 10)}/${examDate.slice(5, 7)}/${examDate.slice(0, 4)}`
-                : 'Chưa có ngày';
-            appendCell(printDocument, dateRow, dateLabel, 'th');
-            appendCell(printDocument, examRow, `Bài ${exam}`, 'th');
-        }
-        header.appendChild(dateRow);
-        header.appendChild(examRow);
-        table.appendChild(header);
-
-        const body = printDocument.createElement('tbody');
-        data.students.forEach((student, index) => {
-            const row = printDocument.createElement('tr');
-            appendCell(printDocument, row, String(index + 1));
-            appendCell(printDocument, row, student.mstn || '-');
-            appendCell(printDocument, row, student.ten_thanh || '');
-            appendCell(printDocument, row, student.ho_va_ten_lot || '');
-            appendCell(printDocument, row, student.ten || '');
-            for (let exam = data.fromExam; exam <= data.toExam; exam += 1) {
-                appendCell(printDocument, row, student.scores[exam]?.diem_so == null
-                    ? ''
-                    : String(student.scores[exam].diem_so));
-            }
-            body.appendChild(row);
-        });
-        table.appendChild(body);
-        main.appendChild(table);
-        printDocument.body.appendChild(main);
-
-        stylesheet.addEventListener('load', () => {
-            Promise.all([watermarkReady, printDocument.fonts.ready]).then(() => {
-                printWindow.focus();
-                printWindow.print();
-            }).catch(error => {
-                window.alert(error.message || 'Không thể tải nội dung trang in điểm kiểm tra.');
-                printWindow.close();
-            });
-        }, { once: true });
-        stylesheet.addEventListener('error', () => {
-            window.alert('Không tải được kiểu in điểm kiểm tra. Vui lòng thử lại.');
-            printWindow.close();
-        }, { once: true });
-        printDocument.head.appendChild(stylesheet);
-    };
+    openButton.addEventListener('click', () => exportModal.showModal());
 
     confirmButton.addEventListener('click', async () => {
         const classId = Number(openButton.dataset.classId);
@@ -443,26 +379,16 @@
             return;
         }
 
-        const printWindow = window.open('', '_blank');
-        if (!printWindow) {
-            window.alert('Trình duyệt đã chặn cửa sổ in. Vui lòng cho phép cửa sổ bật lên rồi thử lại.');
-            return;
-        }
-
-        printModal.close();
+        exportModal.close();
         confirmButton.disabled = true;
         try {
-            const response = await fetch('/glv/kiem-tra/print-data', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id_lop: classId, bai_tu: fromExam, bai_den: toExam })
-            });
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Không thể tải dữ liệu điểm kiểm tra.');
-            buildPrintDocument(printWindow, data);
+            await window.downloadXlsx(
+                '/glv/kiem-tra/export',
+                { id_lop: classId, bai_tu: fromExam, bai_den: toExam },
+                'Không thể xuất file điểm kiểm tra.'
+            );
         } catch (error) {
-            printWindow.close();
-            window.alert(error.message || 'Không thể chuẩn bị bảng điểm kiểm tra để in.');
+            window.alert(error.message || 'Không thể xuất file điểm kiểm tra.');
         } finally {
             confirmButton.disabled = false;
         }
