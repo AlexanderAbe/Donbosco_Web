@@ -9180,6 +9180,23 @@
     background: #ffe4e6;
     color: #e11d48;
   }
+  @media (hover: hover) and (pointer: fine) {
+    body.bdh-page-thieu-nhi .tn-page .filter-form {
+      display: flex;
+    }
+    body.bdh-page-thieu-nhi .tn-page .filter-toggle {
+      display: none;
+    }
+    body.bdh-page-thieu-nhi .tn-page .filter-advanced, body.bdh-page-thieu-nhi .tn-page .filter-form.filters-expanded .filter-advanced {
+      display: flex;
+    }
+    body.bdh-page-thieu-nhi .ca-doan-filter-toggle {
+      display: none;
+    }
+    body.bdh-page-thieu-nhi .ca-doan-advanced-filters, body.bdh-page-thieu-nhi .ca-doan-filters.is-expanded .ca-doan-advanced-filters {
+      display: contents;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     body.bdh-layout-page .menu-link,body.bdh-layout-page .dropdown-toggle,body.bdh-layout-page .menu-link::before,body.bdh-layout-page .dropdown-toggle::before,body.bdh-layout-page .menu-link > span:first-child > i,body.bdh-layout-page .dropdown-toggle > span:first-child > i,body.bdh-layout-page .sidebar-btn,body.bdh-layout-page .sidebar-btn-icon {
       transition: none;

@@ -6004,6 +6004,30 @@ body.bdh-layout-page .logout-btn:hover .sidebar-btn-icon {
     @apply [color:#e11d48];
 }
 
+@media (hover: hover) and (pointer: fine) {
+    body.bdh-page-thieu-nhi .tn-page .filter-form {
+        @apply flex;
+    }
+
+    body.bdh-page-thieu-nhi .tn-page .filter-toggle {
+        @apply [display:none];
+    }
+
+    body.bdh-page-thieu-nhi .tn-page .filter-advanced,
+    body.bdh-page-thieu-nhi .tn-page .filter-form.filters-expanded .filter-advanced {
+        @apply flex;
+    }
+
+    body.bdh-page-thieu-nhi .ca-doan-filter-toggle {
+        @apply [display:none];
+    }
+
+    body.bdh-page-thieu-nhi .ca-doan-advanced-filters,
+    body.bdh-page-thieu-nhi .ca-doan-filters.is-expanded .ca-doan-advanced-filters {
+        @apply [display:contents];
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     body.bdh-layout-page .menu-link,body.bdh-layout-page
     .dropdown-toggle,body.bdh-layout-page
