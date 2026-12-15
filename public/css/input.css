@@ -458,56 +458,56 @@
     }
   }
 
-  .glv-dashboard .alert-tabs {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-tabs {
     @apply mb-4 grid w-full grid-cols-3 gap-1 border-b border-slate-200;
   }
 
-  .glv-dashboard .alert-tab {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-tab {
     @apply inline-flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 border-0 border-b-2 border-transparent bg-transparent px-2 text-sm font-semibold text-slate-500 transition-colors hover:text-slate-800;
   }
 
-  .glv-dashboard .alert-tab.is-active {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-tab.is-active {
     @apply border-blue-600 text-blue-700;
   }
 
-  .glv-dashboard .alert-tab span {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-tab span {
     @apply inline-flex min-w-5 items-center justify-center rounded-full bg-slate-100 px-1.5 py-0.5 text-xs font-bold text-slate-600;
   }
 
-  .glv-dashboard .alert-tab.is-active span {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-tab.is-active span {
     @apply bg-blue-50 text-blue-700;
   }
 
-  .glv-dashboard .alert-tab:focus-visible,
-  .glv-dashboard .alert-tab-panel:focus-visible {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-tab:focus-visible,
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-tab-panel:focus-visible {
     @apply rounded-sm outline-2 outline-offset-2 outline-blue-500;
   }
 
-  .glv-dashboard .alert-table-wrap {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-table-wrap {
     @apply max-w-full overflow-x-auto;
   }
 
-  .glv-dashboard .alert-table {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-table {
     @apply w-full border-collapse text-left text-sm;
   }
 
-  .glv-dashboard .alert-table th {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-table th {
     @apply whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-500;
   }
 
-  .glv-dashboard .alert-table td {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-table td {
     @apply border-b border-slate-100 px-3 py-2.5 text-slate-700 last:border-0;
   }
 
-  .glv-dashboard .alert-table td:nth-child(2) {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-table td:nth-child(2) {
     @apply min-w-32 font-semibold text-slate-900;
   }
 
-  .glv-dashboard .alert-table td:last-child {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-table td:last-child {
     @apply whitespace-nowrap font-semibold text-amber-700;
   }
 
-  .glv-dashboard .alert-tab-panel[hidden] {
+  :is(.glv-dashboard, .tk-dashboard-page) .alert-tab-panel[hidden] {
     display: none;
   }
 
@@ -1600,10 +1600,10 @@
   .attendance-table td:nth-child(2)::before { content: "Mã TN: "; }
   .attendance-table td:nth-child(3)::before { content: "Họ tên: "; }
   .attendance-table td:nth-child(4)::before { content: "Trạng thái: "; }
-  .discipline-table td:nth-child(2)::before { content: "Mã số: "; }
+  .discipline-table td:nth-child(2)::before { content: "MSTN: "; }
   .discipline-table td:nth-child(3)::before { content: "Họ tên: "; }
   .discipline-table td:nth-child(4)::before { content: "Trạng thái: "; }
-  #score-page .score-table td:nth-child(2)::before { content: "Mã số: "; }
+  #score-page .score-table td:nth-child(2)::before { content: "MSTN: "; }
   #score-page .score-table td:nth-child(3)::before { content: "Họ tên: "; }
   #score-page .score-table td:nth-child(4)::before { content: "Học tập: "; }
   #score-page .score-table td:nth-child(5)::before { content: "Chuyên cần: "; }

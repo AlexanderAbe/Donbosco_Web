@@ -108,7 +108,7 @@ const KiemTraModel = {
         }
     },
 
-    async getExamScoresForPrint(idGlv, yearId, classId, fromExam, toExam) {
+    async getExamScoresForExport(idGlv, yearId, classId, fromExam, toExam) {
         const assigned = await pool.query(`
             SELECT lop.ten_lop
             FROM PHAN_CONG_GLV pc

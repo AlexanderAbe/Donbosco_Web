@@ -14,7 +14,7 @@ const TruongKhoiDashboardController = {
                 : { total_thieu_nhi: 0, total_nam: 0, total_nu: 0, total_glv: 0 };
             const details = selectedYearId
                 ? await DashboardModel.getDetails(req.session.user.id_glv, selectedYearId)
-                : { classStats: [], statusStats: [], classesWithoutGlv: [], lowExamScores: [], lowDisciplineScores: [], recentAttendance: [] };
+                : { classStats: [], statusStats: [], classesWithoutGlv: [], lowExamScores: [], lowDisciplineScores: [], attendanceAlerts: [] };
             const sacramentBlocks = selectedYearId
                 ? await DashboardModel.getSacramentBlocks(req.session.user.id_glv, selectedYearId)
                 : [];

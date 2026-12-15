@@ -1,80 +1,166 @@
 <link rel="stylesheet" href="/css/reset.css">
-<link rel="stylesheet" href="/css/truong-khoi/truong-khoi-kiem-tra.css">
+<link rel="stylesheet" href="/css/truong-khoi/truong-khoi-score-table.css">
 
-<main class="tk-class-page" data-selected-exam="<%= selectedExam === null ? 'all' : String(selectedExam) %>">
-    <header class="tk-class-header">
-        <div>
-            <p class="eyebrow"><i class="fa-solid fa-clipboard-check"></i> Kết quả học tập</p>
-            <label for="score-search"><i class="fa-solid fa-magnifying-glass"></i> Tìm thiếu nhi</label>
-            <input id="score-search" class="tk-search" type="search" placeholder="Nhập tên hoặc mã số..." autocomplete="off">
-            <h1>Điểm kiểm tra toàn khối</h1>
-        </div>
-    </header>
-
+<main class="tk-class-page box-border min-h-screen min-w-0 w-full p-3 text-slate-700 min-[761px]:p-6"
+    data-year-id="<%= selectedYearId %>" data-save-url="/truong-khoi/kiem-tra/entry-save"
+    data-export-url="/truong-khoi/kiem-tra/export">
     <% if (!hasData) { %>
-        <div class="tk-empty">
-            <i class="fa-solid fa-clipboard-question"></i>
-            <h2>Chưa có điểm kiểm tra</h2>
-            <p>Niên khóa này chưa có dữ liệu điểm trong khối.</p>
+        <div class="rounded-lg border border-slate-200 bg-white px-5 py-12 text-center text-slate-500">
+            <i class="fa-solid fa-clipboard-question mb-3 text-4xl"></i>
+            <p class="m-0">Niên khóa này chưa có thiếu nhi trong các lớp thuộc khối.</p>
         </div>
     <% } else { %>
-        <div class="tk-filter">
-            <div class="tk-filter-buttons" aria-label="Lọc theo bài kiểm tra">
-                <% examNumbers.forEach(number => { %>
-                    <button class="tk-filter-button <%= number === selectedExam ? 'is-active' : '' %>" type="button" data-exam-filter="<%= number %>">Bài <%= number %></button>
-                <% }) %>
+        <div class="score-toolbar" role="search">
+            <label class="sr-only" for="score-search">Tìm thiếu nhi</label>
+            <div class="score-search-field">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input id="score-search" type="search" placeholder="Tìm tên, MSTN..." autocomplete="off">
+                <button id="score-search-clear" class="score-search-clear" type="button" aria-label="Xóa nội dung tìm kiếm" hidden>
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="m5 5 10 10M15 5 5 15" stroke-linecap="round"></path>
+                    </svg>
+                </button>
             </div>
+            <div class="score-class-filter">
+                <label class="sr-only" for="class-filter">Lọc theo Lớp</label>
+                <select id="class-filter" aria-label="Lọc theo Lớp">
+                    <option value="all">Tất cả lớp</option>
+                    <% classes.forEach(classItem => { %>
+                        <option value="<%= classItem.id_lop %>"><%= classItem.ten_lop %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <span class="score-toolbar-spacer"></span>
+            <span id="score-save-status" class="score-save-status" data-state="saved" role="status" aria-live="polite">
+                <span class="score-save-status-dot" aria-hidden="true"></span>
+                <span id="score-save-status-text">Đã lưu</span>
+            </span>
+            <button id="score-export" class="score-export" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"></path>
+                </svg>
+                <span>Xuất file</span>
+            </button>
         </div>
-        <% if (!scores.length) { %>
-            <div class="tk-empty">
-                <i class="fa-solid fa-filter-circle-xmark"></i>
-                <h2>Không có kết quả phù hợp</h2>
-                <p>Bài kiểm tra đang chọn chưa có dữ liệu điểm.</p>
-            </div>
-        <% } else { %>
-            <div class="class-panel">
-            <div class="table-scroll">
-                <table>
+
+        <div class="score-card min-w-0 w-full">
+            <div class="score-table-scroll min-w-0 w-full overflow-auto">
+                <table class="score-grid">
                     <thead>
                         <tr>
-                            <th>STT</th>
-                            <th>Mã số</th>
-                            <th>Họ và tên</th>
-                            <th>Lớp</th>
-                            <th>Bài kiểm tra</th>
-                            <th>Điểm</th>
+                            <th class="score-compact-identity" scope="col">
+                                <div class="score-identity-header"><span>STT · Học viên</span><span>MSTN</span></div>
+                            </th>
+                            <th class="sticky-left sticky-one score-compact-hidden" style="width:44px;min-width:44px">STT</th>
+                            <th class="sticky-left sticky-two score-mstn-column score-compact-hidden">MSTN</th>
+                            <th class="sticky-left sticky-three score-compact-hidden" style="width:76px;min-width:76px">Tên thánh</th>
+                            <th class="sticky-left sticky-four score-compact-hidden" style="width:135px;min-width:135px">Họ và tên lót</th>
+                            <th class="sticky-left sticky-five score-compact-hidden" style="width:72px;min-width:72px">Tên</th>
+                            <th class="score-class-column">Lớp</th>
+                            <% examNumbers.forEach(number => { %>
+                                <% const columnDates = [...new Set(scores.map(item => item.examDates[number]).filter(Boolean))];
+                                %>
+                                <th data-exam-column="<%= number %>">
+                                    <span>Bài <%= number %></span>
+                                    <span class="exam-date" data-column-date="<%= number %>"><%- columnDates.length ? columnDates.join('<br>') : '-' %></span>
+                                </th>
+                            <% }) %>
+                            <th class="score-average-column" scope="col">Trung bình</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <% scores.forEach((item, index) => { %>
-                            <tr data-score-row data-exam-number="<%= item.stt_bai_ktra %>" data-search="<%= `${item._fullName || ''} ${item.mstn || ''}`.toLowerCase() %>">
-                                <td><%= index + 1 %></td>
-                                <td><%= item.mstn || '-' %></td>
-                                <td>
-                                    <strong><%= item._fullName %></strong>
+                        <% scores.forEach((item, index) => {
+                            const enteredScores = examNumbers
+                                .map(number => item.examScores[number])
+                                .filter(score => score !== undefined && score !== null && score !== '')
+                                .map(Number)
+                                .filter(score => Number.isFinite(score) && score >= 0 && score <= 10);
+                            const averageScore = enteredScores.length
+                                ? (enteredScores.reduce((total, score) => total + score, 0) / enteredScores.length).toFixed(2)
+                                : null;
+                            const averageState = averageScore === null ? 'is-empty'
+                                : Number(averageScore) < 5 ? 'is-low' : '';
+                        %>
+                            <tr data-score-row data-class-id="<%= item.id_lop %>" data-student-id="<%= item.id_tn %>"
+                                data-search="<%= `${item._fullName || ''} ${item.mstn || ''}`.toLowerCase() %>">
+                                <td class="score-compact-identity">
+                                    <div class="score-identity-row">
+                                        <span class="score-identity-number"><%= index + 1 %></span>
+                                        <div class="score-identity-details">
+                                            <div class="score-identity-meta">
+                                                <span class="score-identity-saint"><%= item.ten_thanh || '-' %></span>
+                                                <span class="score-identity-mstn"><%= item.mstn || '-' %></span>
+                                            </div>
+                                            <span class="score-identity-full-name"><%= [item.ho_va_ten_lot, item.ten].filter(Boolean).join(' ') || '-' %></span>
+                                        </div>
+                                    </div>
                                 </td>
-                                <td><%= item.ten_lop || '-' %></td>
-                                <td>Bài <%= item.stt_bai_ktra %></td>
-                                <td>
-                                    <strong><%= item.diem_so ?? '-' %></strong>
+                                <td class="sticky-left sticky-one score-stt score-compact-hidden text-center"><%= index + 1 %></td>
+                                <td class="sticky-left sticky-two score-mstn score-mstn-column score-compact-hidden text-center"><%= item.mstn || '-' %></td>
+                                <td class="sticky-left sticky-three score-name score-compact-hidden" title="<%= item.ten_thanh || '' %>"><%= item.ten_thanh || '-' %></td>
+                                <td class="sticky-left sticky-four score-name score-compact-hidden" title="<%= item.ho_va_ten_lot || '' %>"><%= item.ho_va_ten_lot || '-' %></td>
+                                <td class="sticky-left sticky-five score-name score-compact-hidden" title="<%= item.ten || '' %>"><%= item.ten || '-' %></td>
+                                <td class="score-class score-class-column text-center"><%= item.ten_lop || '-' %></td>
+                                <% examNumbers.forEach(number => {
+                                    const score = item.examScores[number] ?? '';
+                                %>
+                                    <td data-exam-column="<%= number %>" class="text-center">
+                                        <input class="score-input <%= score !== '' && Number(score) < 5 ? 'is-low' : '' %>"
+                                            type="text" inputmode="decimal"
+                                            aria-label="<%= item._fullName %>, Bài <%= number %>"
+                                            data-exam-number="<%= number %>"
+                                            data-lock-year-id="<%= selectedYearId %>"
+                                            data-lock-class-id="<%= item.id_lop %>"
+                                            data-lock-exam-number="<%= number %>"
+                                            data-lock-student-id="<%= item.id_tn %>"
+                                            data-last-saved="<%= score %>"
+                                            data-exam-date="<%= item.examDates[number] || '' %>"
+                                            placeholder="—"
+                                            value="<%= score %>">
+                                    </td>
+                                <% }) %>
+                                <td class="score-average-column">
+                                    <span class="score-average-badge <%= averageState %>" data-score-average><%= averageScore ?? '—' %></span>
                                 </td>
                             </tr>
                         <% }) %>
                     </tbody>
                 </table>
             </div>
-            </div>
-            <%- include('../partials/pagination', {
-                mode: 'client',
-                currentPage: 1,
-                totalPages: Math.max(Math.ceil(scores.length / 25), 1),
-                totalItems: scores.length,
-                pageSize: 25,
-                rows: '[data-score-row]'
-            }) %>
-            <div class="tk-no-results" id="score-no-results" hidden><i class="fa-solid fa-user-slash"></i> Không tìm thấy kết quả phù hợp.</div>
-        <% } %>
+        </div>
+        <%- include('../partials/pagination', {
+            mode: 'client',
+            currentPage: 1,
+            totalPages: Math.max(Math.ceil(scores.length / 25), 1),
+            totalItems: scores.length,
+            pageSize: 25,
+            rows: '[data-score-row]'
+        }) %>
+        <div id="score-no-results" class="mt-4 rounded-lg border border-dashed border-amber-300 px-5 py-7 text-center text-slate-500" hidden>
+            Không tìm thấy thiếu nhi phù hợp.
+        </div>
     <% } %>
+    <script>
+        (() => {
+            const formatScore = input => {
+                if (!input.value || input.validity.badInput) return;
+                const score = Number(input.value);
+                if (!Number.isFinite(score) || score < 0 || score > 10) return;
+                input.value = (Math.round((score + Number.EPSILON) * 100) / 100).toFixed(2);
+            };
+            document.addEventListener('keydown', event => {
+                if (event.target.matches('.score-input')
+                    && ['Enter', 'ArrowDown', 'ArrowUp'].includes(event.key)) {
+                    formatScore(event.target);
+                }
+            }, true);
+            document.addEventListener('blur', event => {
+                if (event.target.matches('.score-input')) formatScore(event.target);
+            }, true);
+        })();
+    </script>
 </main>
 
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/exam-cell-locks.js" defer></script>
 <script src="/js/truong-khoi/truong-khoi-kiem-tra.js" defer></script>

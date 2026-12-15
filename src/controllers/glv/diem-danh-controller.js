@@ -3,6 +3,23 @@ const DiemDanhModel = require('../../models/glv/diem-danh-model');
 const { logAction } = require('../../utils/logger');
 const { getCurrentYear } = require('../../utils/current-year-helper');
 const { broadcastBangDiemRefresh } = require('../../utils/bang-diem-realtime');
+const XLSX = require('xlsx');
+const { sendXlsx } = require('../../utils/xlsx-export-helper');
+
+const attendanceSessionLabels = new Map([
+    ['Lễ Thứ 3', 'T3'],
+    ['Lễ Thứ 5', 'T5'],
+    ['Lễ Chúa Nhật', 'Lễ'],
+    ['Học Giáo Lý', 'GL']
+]);
+
+const attendanceStatusCodes = new Map([
+    ['Đi sớm', 'S'],
+    ['Đi trễ', 'T'],
+    ['Có mặt', '-'],
+    ['Vắng không phép', 'V'],
+    ['Vắng phép', 'P']
+]);
 
 const getId = value => {
     const id = Number.parseInt(value, 10);
@@ -48,7 +65,13 @@ const broadcastAttendanceUpdate = (req, yearId, classId, attendanceDate, session
     const io = req.app.get('io');
     if (io) {
         io.to(getAttendanceRoom(yearId, classId, attendanceDate, sessionType))
-            .emit('attendance_entry_updated', data);
+            .emit('attendance_entry_updated', {
+                ...data,
+                yearId,
+                classId,
+                attendanceDate,
+                sessionType
+            });
     }
 };
 
@@ -59,6 +82,22 @@ const getSessionTypesForDate = value => {
     if (weekDay === 4) return ['Lễ Thứ 5'];
     if (weekDay === 0) return ['Lễ Chúa Nhật', 'Học Giáo Lý'];
     return [];
+};
+
+const getMonthSessions = (year, month) => {
+    const sessions = [];
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    for (let day = 1; day <= daysInMonth; day += 1) {
+        const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+        const date = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        if (weekday === 2) sessions.push({ date, type: 'Lễ Thứ 3' });
+        else if (weekday === 4) sessions.push({ date, type: 'Lễ Thứ 5' });
+        else if (weekday === 0) {
+            sessions.push({ date, type: 'Lễ Chúa Nhật' });
+            sessions.push({ date, type: 'Học Giáo Lý' });
+        }
+    }
+    return sessions;
 };
 
 const getAutomaticQrSessionType = (sessionTypes, attendanceDate) => {
@@ -172,7 +211,7 @@ const DiemDanhController = {
         }
     },
 
-    async getMonthlyAttendanceForPrint(req, res) {
+    async exportMonthlyAttendance(req, res) {
         const idGlv = req.session.user?.id_glv;
         const classId = getId(req.body?.id_lop);
         const month = getId(req.body?.thang);
@@ -185,29 +224,51 @@ const DiemDanhController = {
             const { selectedYearId, selectedYear } = getCurrentYear(years, req.session);
             const academicYear = /^(\d{4})-(\d{4})$/.exec(selectedYear?.nien_khoa || '');
             if (!selectedYearId || !academicYear) {
-                return res.status(400).json({ error: 'Không xác định được niên khóa để in điểm danh.' });
+                return res.status(400).json({ error: 'Không xác định được niên khóa để xuất điểm danh.' });
             }
 
             const calendarYear = Number(month >= 9 ? academicYear[1] : academicYear[2]);
-            const attendanceData = await DiemDanhModel.getMonthlyAttendanceForPrint(
+            const attendanceData = await DiemDanhModel.getMonthlyAttendanceForExport(
                 idGlv,
                 selectedYearId,
                 classId,
                 calendarYear,
                 month
             );
-            return res.json({
-                className: attendanceData.className,
-                month,
-                calendarYear,
-                academicYear: selectedYear.nien_khoa,
-                students: attendanceData.students
-            });
+            const sessions = getMonthSessions(calendarYear, month);
+            const formatDate = value =>
+                `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)}`;
+            const rows = [
+                ['STT', 'Mã TN', 'Tên thánh', 'Họ và tên lót', 'Tên',
+                    ...sessions.map(session => formatDate(session.date))],
+                ['', '', '', '', '', ...sessions.map(session => attendanceSessionLabels.get(session.type))],
+                ...attendanceData.students.map((student, index) => [
+                    index + 1,
+                    String(student.mstn || ''),
+                    student.ten_thanh || '',
+                    student.ho_va_ten_lot || '',
+                    student.ten || '',
+                    ...sessions.map(session => {
+                        const status = student.attendance[`${session.date}|${session.type}`];
+                        if (!status) return '';
+                        const code = attendanceStatusCodes.get(status);
+                        if (!code) throw new Error(`Trạng thái điểm danh không hợp lệ khi xuất file: ${status}`);
+                        return code;
+                    })
+                ])
+            ];
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'Điểm danh');
+            return sendXlsx(
+                res,
+                workbook,
+                `diem-danh-${attendanceData.className}-thang-${month}-${calendarYear}`
+            );
         } catch (error) {
-            console.error('Lỗi tải dữ liệu in điểm danh GLV:', error);
+            console.error('Lỗi xuất file điểm danh GLV:', error);
             const status = error.code === 'FORBIDDEN' ? 403 : 500;
             return res.status(status).json({
-                error: status === 403 ? error.message : 'Lỗi máy chủ khi tải dữ liệu in điểm danh.'
+                error: status === 403 ? error.message : 'Lỗi máy chủ khi xuất file điểm danh.'
             });
         }
     },

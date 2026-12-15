@@ -32,7 +32,123 @@
     const attendanceDate = form.dataset.attendanceDate;
     const sessionType = form.dataset.sessionType;
     const socket = io();
-    socket.emit('join_room', `attendance_${yearId}_${classId}_${attendanceDate}_${encodeURIComponent(sessionType)}`);
+    const attendanceRoom = `attendance_${yearId}_${classId}_${attendanceDate}_${encodeURIComponent(sessionType)}`;
+    const localAttendanceLocks = new Map();
+    const remoteAttendanceLocks = new Map();
+
+    const joinAttendanceRoom = () => {
+        socket.emit('join_attendance_rooms', {
+            yearId: Number(yearId),
+            rooms: [{ classId: Number(classId), attendanceDate, sessionType }]
+        }, response => {
+            if (!response?.ok) {
+                setStatus(response?.error || 'Không thể tham gia đồng bộ điểm danh.', false);
+                return;
+            }
+            (response.locks || []).forEach(lock => {
+                remoteAttendanceLocks.set(String(lock.studentId), lock.role);
+            });
+            updateAttendanceLockStates();
+        });
+    };
+
+    const getAttendanceLockContext = row => ({
+        yearId: Number(yearId),
+        classId: Number(classId),
+        studentId: Number(row.dataset.studentId),
+        attendanceDate,
+        sessionType
+    });
+
+    const getAttendanceLockKey = row => String(row.dataset.studentId);
+
+    const updateAttendanceLockStates = () => {
+        studentRows.forEach(row => {
+            const key = getAttendanceLockKey(row);
+            const remoteRole = remoteAttendanceLocks.get(key);
+            const locallyLocked = localAttendanceLocks.has(key);
+            const locked = Boolean(remoteRole && !locallyLocked);
+            const lockTargets = [
+                row.querySelector('.attendance-options'),
+                ...row.querySelectorAll('[data-attendance-picker-trigger]')
+            ].filter(Boolean);
+
+            lockTargets.forEach(target => {
+                target.classList.toggle('is-locked-by-glv', locked && remoteRole === 'glv');
+                target.classList.toggle('is-locked-by-truong-khoi', locked && remoteRole === 'truong-khoi');
+            });
+
+            row.querySelectorAll('.attendance-options input[type="radio"]').forEach(input => {
+                input.disabled = locked;
+            });
+            row.querySelectorAll('[data-attendance-picker-trigger]').forEach(button => {
+                button.disabled = locked;
+                button.title = locked
+                    ? (remoteRole === 'truong-khoi'
+                        ? 'Ô đang được trưởng khối chỉnh sửa.'
+                        : 'Ô đang được giáo lý viên khác chỉnh sửa.')
+                    : 'Chọn trạng thái điểm danh';
+            });
+        });
+    };
+
+    const acquireAttendanceLock = row => new Promise(resolve => {
+        const key = getAttendanceLockKey(row);
+        if (localAttendanceLocks.has(key)) {
+            resolve(true);
+            return;
+        }
+        if (remoteAttendanceLocks.has(key)) {
+            resolve(false);
+            return;
+        }
+        socket.emit('attendance_cell_lock', getAttendanceLockContext(row), response => {
+            if (!response?.ok) {
+                if (response?.ownerRole) {
+                    remoteAttendanceLocks.set(key, response.ownerRole);
+                } else {
+                    setStatus(response?.error || 'Không thể khóa ô điểm danh.', false);
+                }
+                updateAttendanceLockStates();
+                resolve(false);
+                return;
+            }
+            localAttendanceLocks.set(key, true);
+            updateAttendanceLockStates();
+            resolve(true);
+        });
+    });
+
+    const releaseAttendanceLock = row => {
+        const key = getAttendanceLockKey(row);
+        if (!localAttendanceLocks.has(key)) return;
+        localAttendanceLocks.delete(key);
+        socket.emit('attendance_cell_unlock', getAttendanceLockContext(row));
+        updateAttendanceLockStates();
+    };
+
+    socket.on('connect', joinAttendanceRoom);
+    if (socket.connected) joinAttendanceRoom();
+
+    socket.on('attendance_cell_locked', lock => {
+        const key = String(lock.studentId);
+        if (lock.classId !== Number(classId) || lock.attendanceDate !== attendanceDate
+            || lock.sessionType !== sessionType) return;
+        remoteAttendanceLocks.set(key, lock.role);
+        updateAttendanceLockStates();
+    });
+
+    socket.on('attendance_cell_unlocked', lock => {
+        const key = String(lock.studentId);
+        if (lock.classId !== Number(classId) || lock.attendanceDate !== attendanceDate
+            || lock.sessionType !== sessionType) return;
+        remoteAttendanceLocks.delete(key);
+        updateAttendanceLockStates();
+    });
+
+    window.addEventListener('pagehide', () => {
+        studentRows.forEach(releaseAttendanceLock);
+    });
 
     updateMarkRemainingButton();
     const updateStudentSaved = (studentId, saved) => {
@@ -64,13 +180,20 @@
         collapsedStatus.setAttribute('aria-label', `Đã lưu ${savedStudents.size} trên ${totalStudents}`);
     };
 
-    socket.on('attendance_entry_updated', ({ studentId, status, saved }) => {
+    socket.on('attendance_entry_updated', ({ studentId, status, saved, yearId: updateYearId, classId: updateClassId, attendanceDate: updateDate, sessionType: updateSessionType }) => {
+        if (updateYearId && String(updateYearId) !== yearId) return;
+        if (updateClassId && String(updateClassId) !== classId) return;
+        if (updateDate && updateDate !== attendanceDate) return;
+        if (updateSessionType && updateSessionType !== sessionType) return;
+
         const row = form.querySelector(`[data-student-id="${studentId}"]`);
         if (!row) return;
 
         const normalizedStudentId = String(studentId);
         updateStudentSaved(normalizedStudentId, saved);
-        if (!studentSaves.has(normalizedStudentId) && document.activeElement?.closest('[data-student-id]') !== row) {
+        if (!studentSaves.has(normalizedStudentId)
+            && !localAttendanceLocks.has(normalizedStudentId)
+            && document.activeElement?.closest('[data-student-id]') !== row) {
             row.querySelectorAll('.attendance-options input[type="radio"]').forEach(input => {
                 input.checked = input.value === status;
             });
@@ -81,9 +204,34 @@
     socket.on('score_import_completed', () => window.location.reload());
 
     form.querySelectorAll('.attendance-options input[type="radio"]').forEach(input => {
+        input.addEventListener('focus', async () => {
+            const row = input.closest('[data-student-id]');
+            if (row) await acquireAttendanceLock(row);
+        });
         input.addEventListener('change', () => {
             const row = input.closest('[data-student-id]');
             if (!row) return;
+            acquireAttendanceLock(row).then(acquired => {
+                if (!acquired) {
+                    updatePickerLabel(row);
+                    return;
+                }
+                saveAttendanceRadio(row, input);
+            });
+        });
+        input.addEventListener('blur', () => {
+            const row = input.closest('[data-student-id]');
+            if (row) {
+                window.setTimeout(() => {
+                    if (!document.activeElement?.closest(`[data-student-id="${row.dataset.studentId}"]`)) {
+                        releaseAttendanceLock(row);
+                    }
+                }, 0);
+            }
+        });
+    });
+
+    const saveAttendanceRadio = (row, input) => {
             updatePickerLabel(row);
             const studentId = row.dataset.studentId;
             const previousSave = studentSaves.get(studentId) || Promise.resolve();
@@ -121,14 +269,14 @@
                 pendingSaves.delete(currentSave);
                 if (studentSaves.get(studentId) === currentSave) studentSaves.delete(studentId);
                 updateMarkRemainingButton();
+                releaseAttendanceLock(row);
             });
 
             currentSave.catch(() => {});
             studentSaves.set(studentId, currentSave);
             pendingSaves.add(currentSave);
             updateMarkRemainingButton();
-        });
-    });
+    };
 
     markRemainingButton?.addEventListener('click', async () => {
         const rowsToMark = studentRows.filter(row =>
@@ -171,9 +319,14 @@
 
     if (pickerDialog && pickerStudent) {
         form.querySelectorAll('[data-attendance-picker-trigger]').forEach(button => {
-            button.addEventListener('click', () => {
+            button.addEventListener('click', async () => {
                 activePickerRow = button.closest('[data-student-id]');
                 if (!activePickerRow) return;
+                const acquired = await acquireAttendanceLock(activePickerRow);
+                if (!acquired) {
+                    activePickerRow = null;
+                    return;
+                }
                 pickerStudent.textContent = activePickerRow.querySelector('td strong')?.textContent.trim() || '';
                 const currentStatus = activePickerRow.querySelector('.attendance-options input[type="radio"]:checked')?.value;
                 pickerDialog.querySelectorAll('[data-attendance-picker-option]').forEach(option => {
@@ -203,12 +356,19 @@
         });
 
         pickerDialog.querySelectorAll('[data-close-attendance-picker]').forEach(button => {
-            button.addEventListener('click', () => pickerDialog.close());
+            button.addEventListener('click', () => {
+                if (activePickerRow) releaseAttendanceLock(activePickerRow);
+                pickerDialog.close();
+            });
         });
         pickerDialog.addEventListener('click', event => {
-            if (event.target === pickerDialog) pickerDialog.close();
+            if (event.target === pickerDialog) {
+                if (activePickerRow) releaseAttendanceLock(activePickerRow);
+                pickerDialog.close();
+            }
         });
         pickerDialog.addEventListener('close', () => {
+            if (activePickerRow) releaseAttendanceLock(activePickerRow);
             activePickerRow = null;
         });
     }
@@ -235,181 +395,38 @@
 })();
 
 (() => {
-    const printButton = document.getElementById('print-monthly-attendance');
+    const exportButton = document.getElementById('export-monthly-attendance');
     const classSelect = document.getElementById('attendance-class');
-    const printModal = document.getElementById('attendance-print-modal');
-    const monthSelect = document.getElementById('attendance-print-month');
-    const confirmPrintButton = document.getElementById('confirm-monthly-attendance-print');
-    if (!printButton || !classSelect || !printModal || !monthSelect || !confirmPrintButton) return;
+    const exportModal = document.getElementById('attendance-export-modal');
+    const monthSelect = document.getElementById('attendance-export-month');
+    const confirmExportButton = document.getElementById('confirm-monthly-attendance-export');
+    if (!exportButton || !classSelect || !exportModal || !monthSelect || !confirmExportButton) return;
 
-    printButton.addEventListener('click', () => printModal.showModal());
-    printModal.querySelectorAll('[data-close-attendance-print]').forEach(button => {
-        button.addEventListener('click', () => printModal.close());
+    exportButton.addEventListener('click', () => exportModal.showModal());
+    exportModal.querySelectorAll('[data-close-attendance-export]').forEach(button => {
+        button.addEventListener('click', () => exportModal.close());
     });
 
-    const appendCell = (document, row, text, tagName = 'td', options = {}) => {
-        const cell = document.createElement(tagName);
-        cell.textContent = text;
-        if (options.rowSpan) cell.rowSpan = options.rowSpan;
-        if (options.colSpan) cell.colSpan = options.colSpan;
-        row.appendChild(cell);
-        return cell;
-    };
-
-    const getMonthSessions = (year, month) => {
-        const sessions = [];
-        const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-        for (let day = 1; day <= daysInMonth; day += 1) {
-            const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-            const date = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            if (weekday === 2) sessions.push({ date, label: 'T3', type: 'Lễ Thứ 3' });
-            else if (weekday === 4) sessions.push({ date, label: 'T5', type: 'Lễ Thứ 5' });
-            else if (weekday === 0) {
-                sessions.push({ date, label: 'Lễ', type: 'Lễ Chúa Nhật' });
-                sessions.push({ date, label: 'GL', type: 'Học Giáo Lý' });
-            }
-        }
-        return sessions;
-    };
-
-    const buildPrintDocument = (printWindow, data) => {
-        const printDocument = printWindow.document;
-        printDocument.title = ' Bảng điểm danh';
-        printDocument.body.className = 'attendance-print-body';
-        const stylesheet = printDocument.createElement('link');
-        stylesheet.rel = 'stylesheet';
-        stylesheet.href = '/css/output.css';
-
-        const main = printDocument.createElement('main');
-        main.className = 'attendance-print-document';
-        const watermark = printDocument.createElement('img');
-        watermark.className = 'attendance-print-watermark';
-        watermark.src = '/imgs/Logo.png';
-        watermark.alt = '';
-        watermark.setAttribute('aria-hidden', 'true');
-        main.appendChild(watermark);
-        const watermarkReady = new Promise((resolve, reject) => {
-            const onLoad = () => watermark.naturalWidth > 0
-                ? resolve()
-                : reject(new Error('Không tải được logo watermark.'));
-            if (watermark.complete) {
-                onLoad();
-            } else {
-                watermark.addEventListener('load', onLoad, { once: true });
-                watermark.addEventListener('error', () => reject(new Error('Không tải được logo watermark.')), { once: true });
-            }
-        });
-        const parish = printDocument.createElement('p');
-        parish.className = 'attendance-print-parish';
-        parish.append('Giáo xứ Tân Thái Sơn');
-        parish.appendChild(printDocument.createElement('br'));
-        parish.append('Xứ đoàn Don Bosco');
-        main.appendChild(parish);
-
-        const title = printDocument.createElement('h1');
-        title.textContent = `BẢNG ĐIỂM DANH THÁNG ${data.month} - ${data.calendarYear} · ${data.className.toLocaleUpperCase('vi')}`;
-        main.appendChild(title);
-
-        const note = printDocument.createElement('p');
-        note.className = 'attendance-print-note';
-        note.textContent = 'Đi sớm: S, Đi trễ: T (2 lần = 1 buổi vắng), Có mặt: -, Vắng không phép: V, Vắng có phép: P';
-        main.appendChild(note);
-
-        const sessions = getMonthSessions(data.calendarYear, data.month);
-        const table = printDocument.createElement('table');
-        table.className = 'attendance-print-table';
-        const header = printDocument.createElement('thead');
-        const dateRow = printDocument.createElement('tr');
-        appendCell(printDocument, dateRow, 'STT', 'th', { rowSpan: 2 });
-        appendCell(printDocument, dateRow, 'Mã TN', 'th', { rowSpan: 2 });
-        appendCell(printDocument, dateRow, 'Tên thánh', 'th', { rowSpan: 2 });
-        appendCell(printDocument, dateRow, 'Họ và tên lót', 'th', { rowSpan: 2 });
-        appendCell(printDocument, dateRow, 'Tên', 'th', { rowSpan: 2 });
-        for (let index = 0; index < sessions.length;) {
-            const session = sessions[index];
-            const dateSessions = sessions.filter(item => item.date === session.date);
-            const [, month, day] = session.date.split('-');
-            appendCell(printDocument, dateRow, `${day}/${month}`, 'th', { colSpan: dateSessions.length });
-            index += dateSessions.length;
-        }
-        header.appendChild(dateRow);
-
-        const sessionRow = printDocument.createElement('tr');
-        sessions.forEach(session => appendCell(printDocument, sessionRow, session.label, 'th'));
-        header.appendChild(sessionRow);
-        table.appendChild(header);
-
-        const statusCodes = {
-            'Đi sớm': 'S',
-            'Đi trễ': 'T',
-            'Có mặt': '-',
-            'Vắng không phép': 'V',
-            'Vắng phép': 'P'
-        };
-        const body = printDocument.createElement('tbody');
-        data.students.forEach((student, index) => {
-            const row = printDocument.createElement('tr');
-            appendCell(printDocument, row, String(index + 1));
-            appendCell(printDocument, row, student.mstn || '-');
-            appendCell(printDocument, row, student.ten_thanh || '');
-            appendCell(printDocument, row, student.ho_va_ten_lot || '');
-            appendCell(printDocument, row, student.ten || '');
-            sessions.forEach(session => {
-                const status = student.attendance[`${session.date}|${session.type}`];
-                appendCell(printDocument, row, statusCodes[status] || '');
-            });
-            body.appendChild(row);
-        });
-        table.appendChild(body);
-        main.appendChild(table);
-        printDocument.body.appendChild(main);
-
-        stylesheet.addEventListener('load', () => {
-            Promise.all([printDocument.fonts.ready, watermarkReady]).then(() => {
-                printWindow.focus();
-                printWindow.print();
-            }).catch(error => {
-                window.alert(error.message || 'Không tải được nội dung để in.');
-                printWindow.close();
-            });
-        }, { once: true });
-        stylesheet.addEventListener('error', () => {
-            window.alert('Không tải được kiểu in điểm danh. Vui lòng thử lại.');
-            printWindow.close();
-        }, { once: true });
-        printDocument.head.appendChild(stylesheet);
-    };
-
-    confirmPrintButton.addEventListener('click', async () => {
+    confirmExportButton.addEventListener('click', async () => {
         const classId = Number(classSelect.value);
         const month = Number(monthSelect.value);
         if (!Number.isInteger(classId) || classId < 1 || !Number.isInteger(month) || month < 1 || month > 12) {
-            window.alert('Vui lòng chọn lớp và tháng hợp lệ trước khi in.');
+            window.alert('Vui lòng chọn lớp và tháng hợp lệ trước khi xuất file.');
             return;
         }
 
-        const printWindow = window.open('', '_blank');
-        if (!printWindow) {
-            window.alert('Trình duyệt đã chặn cửa sổ in. Vui lòng cho phép cửa sổ bật lên rồi thử lại.');
-            return;
-        }
-
-        printModal.close();
-        confirmPrintButton.disabled = true;
+        exportModal.close();
+        confirmExportButton.disabled = true;
         try {
-            const response = await fetch('/glv/diem-danh/print-data', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id_lop: classId, thang: month })
-            });
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Không thể tải dữ liệu điểm danh.');
-            buildPrintDocument(printWindow, data);
+            await window.downloadXlsx(
+                '/glv/diem-danh/export',
+                { id_lop: classId, thang: month },
+                'Không thể xuất file điểm danh.'
+            );
         } catch (error) {
-            printWindow.close();
-            window.alert(error.message || 'Không thể chuẩn bị bảng điểm danh để in.');
+            window.alert(error.message || 'Không thể xuất file điểm danh.');
         } finally {
-            confirmPrintButton.disabled = false;
+            confirmExportButton.disabled = false;
         }
     });
 })();

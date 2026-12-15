@@ -7,10 +7,13 @@
             </div>
             <div class="page-actions">
                 <button type="button" class="btn btn-view" id="btnOpenCaDoan" <%= !selectedYearId ? 'disabled' : '' %>>
-                    Chọn thành viên ca đoàn
+                    Ca đoàn
+                </button>
+                <button type="button" class="btn btn-view" id="btnOpenExport" <%= !selectedYearId ? 'disabled' : '' %>>
+                    <i class="fa-solid fa-file-export"></i> Xuất file
                 </button>
                 <button type="button" class="btn btn-primary" id="btnOpenImport">
-                    + Import Thiếu Nhi
+                    + Import
                 </button>
             </div>
         </div>
@@ -20,41 +23,47 @@
                 <label for="tn-search">Tìm kiếm</label>
                 <input id="tn-search" type="search" name="search" value="<%= search %>" placeholder="Tên, thánh danh, mã số, phụ huynh...">
             </div>
-            <div class="field-group">
-                <label for="tn-year">Niên khóa</label>
-                <select id="tn-year" name="nien_khoa" onchange="this.form.submit()">
-                    <% years.forEach(year => { %>
-                        <option value="<%= year.id_cau_hinh_nam_hoc %>" <%= year.id_cau_hinh_nam_hoc === selectedYearId ? 'selected' : '' %>><%= year.nien_khoa %></option>
-                    <% }) %>
-                </select>
+            <button type="button" class="btn btn-view filter-toggle" id="tn-filter-toggle" aria-expanded="false" aria-controls="tn-advanced-filters">
+                <i class="fa-solid fa-sliders"></i>
+                <span id="tn-filter-toggle-label">Mở rộng bộ lọc</span>
+            </button>
+            <div class="filter-advanced" id="tn-advanced-filters">
+                <div class="field-group">
+                    <label for="tn-year">Niên khóa</label>
+                    <select id="tn-year" name="nien_khoa" onchange="this.form.submit()">
+                        <% years.forEach(year => { %>
+                            <option value="<%= year.id_cau_hinh_nam_hoc %>" <%= year.id_cau_hinh_nam_hoc === selectedYearId ? 'selected' : '' %>><%= year.nien_khoa %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="tn-khoi">Khối</label>
+                    <select id="tn-khoi" name="id_khoi">
+                        <option value="">Tất cả khối</option>
+                        <% khoiList.forEach(khoi => { %>
+                            <option value="<%= khoi.id_khoi %>" <%= khoi.id_khoi === selectedKhoiId ? 'selected' : '' %>><%= khoi.ten_khoi %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="tn-lop">Lớp</label>
+                    <select id="tn-lop" name="id_lop">
+                        <option value="">Tất cả lớp</option>
+                        <% lopList.forEach(lop => { %>
+                            <option value="<%= lop.id_lop %>" data-khoi="<%= lop.id_khoi %>" <%= lop.id_lop === selectedLopId ? 'selected' : '' %>><%= lop.ten_khoi %> - <%= lop.ten_lop %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label for="tn-gender">Giới tính</label>
+                    <select id="tn-gender" name="gioi_tinh">
+                        <option value="">Tất cả</option>
+                        <option value="Nam" <%= selectedGender === 'Nam' ? 'selected' : '' %>>Nam</option>
+                        <option value="Nữ" <%= selectedGender === 'Nữ' ? 'selected' : '' %>>Nữ</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary filter-submit">Lọc</button>
             </div>
-            <div class="field-group">
-                <label for="tn-khoi">Khối</label>
-                <select id="tn-khoi" name="id_khoi">
-                    <option value="">Tất cả khối</option>
-                    <% khoiList.forEach(khoi => { %>
-                        <option value="<%= khoi.id_khoi %>" <%= khoi.id_khoi === selectedKhoiId ? 'selected' : '' %>><%= khoi.ten_khoi %></option>
-                    <% }) %>
-                </select>
-            </div>
-            <div class="field-group">
-                <label for="tn-lop">Lớp</label>
-                <select id="tn-lop" name="id_lop">
-                    <option value="">Tất cả lớp</option>
-                    <% lopList.forEach(lop => { %>
-                        <option value="<%= lop.id_lop %>" data-khoi="<%= lop.id_khoi %>" <%= lop.id_lop === selectedLopId ? 'selected' : '' %>><%= lop.ten_khoi %> - <%= lop.ten_lop %></option>
-                    <% }) %>
-                </select>
-            </div>
-            <div class="field-group">
-                <label for="tn-gender">Giới tính</label>
-                <select id="tn-gender" name="gioi_tinh">
-                    <option value="">Tất cả</option>
-                    <option value="Nam" <%= selectedGender === 'Nam' ? 'selected' : '' %>>Nam</option>
-                    <option value="Nữ" <%= selectedGender === 'Nữ' ? 'selected' : '' %>>Nữ</option>
-                </select>
-            </div>
-            <button type="submit" class="btn btn-primary">Lọc</button>
         </form>
     </div>
 
@@ -76,7 +85,7 @@
                         <th>Họ và tên</th>
                         <th>Ngày sinh</th>
                         <th>Giới tính</th> <!-- Đã bổ sung chuẩn theo header -->
-                        <th>Mã số</th>
+                        <th>MSTN</th>
                         <th>Lớp</th>
                         <th>Khối</th>
                         <th>Trạng thái</th>
@@ -257,6 +266,55 @@
             <div class="modal-footer flex justify-end gap-2.5">
                 <button type="button" class="btn btn-secondary modal-close-import">Hủy</button>
                 <button type="submit" class="btn btn-primary" id="btnSubmitImport">Tải lên</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Export Excel -->
+<div class="tn-modal" id="export-modal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+        <div class="modal-header">
+            <div>
+                <span>Hệ thống</span>
+                <h2 id="export-modal-title">Xuất danh sách thiếu nhi</h2>
+            </div>
+            <button type="button" class="modal-close-export" aria-label="Đóng">×</button>
+        </div>
+        <form id="formExportExcel" method="GET" action="/bdh/thieu-nhi/export">
+            <div class="modal-body">
+                <input type="hidden" name="nien_khoa" value="<%= selectedYearId || '' %>">
+                <p class="mb-3.75 text-sm text-slate-600">Niên khóa: <strong><%= years.find(year => year.id_cau_hinh_nam_hoc === selectedYearId)?.nien_khoa || 'Chưa chọn' %></strong></p>
+                <div class="field-group mb-3.75 w-full">
+                    <label for="export-scope" class="block mb-1.25 font-semibold">Phạm vi xuất</label>
+                    <select name="scope" id="export-scope" required class="form-control w-full">
+                        <option value="all">Tất cả thiếu nhi</option>
+                        <option value="block">Theo khối</option>
+                        <option value="class">Theo lớp</option>
+                    </select>
+                </div>
+                <div class="field-group mb-3.75 w-full" id="export-block-field" hidden>
+                    <label for="export-block" class="block mb-1.25 font-semibold">Chọn khối</label>
+                    <select name="id_khoi" id="export-block" class="form-control w-full" disabled>
+                        <option value="">Chọn khối</option>
+                        <% khoiList.forEach(khoi => { %>
+                            <option value="<%= khoi.id_khoi %>"><%= khoi.ten_khoi %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="field-group mb-3.75 w-full" id="export-class-field" hidden>
+                    <label for="export-class" class="block mb-1.25 font-semibold">Chọn lớp</label>
+                    <select name="id_lop" id="export-class" class="form-control w-full" disabled>
+                        <option value="">Chọn lớp</option>
+                        <% lopList.forEach(lop => { %>
+                            <option value="<%= lop.id_lop %>"><%= lop.ten_khoi %> - <%= lop.ten_lop %></option>
+                        <% }) %>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer flex justify-end gap-2.5">
+                <button type="button" class="btn btn-secondary modal-close-export">Hủy</button>
+                <button type="submit" class="btn btn-primary">Tải file XLSX</button>
             </div>
         </form>
     </div>

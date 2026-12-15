@@ -32,6 +32,7 @@ router.get(['/', '/dashboard'], DashboardController.getDashboard);
 
 // Quản lý thiếu nhi
 router.get('/thieu-nhi', ThieuNhiController.getTrangQuanLy);
+router.get('/thieu-nhi/export', ThieuNhiController.exportExcel);
 router.get('/thieu-nhi/ca-doan/candidates', ThieuNhiController.getCaDoanCandidates);
 router.post('/thieu-nhi/ca-doan/save', ThieuNhiController.updateCaDoanMembers);
 router.get('/thieu-nhi/:id/detail', ThieuNhiController.getDetail);

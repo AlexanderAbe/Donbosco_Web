@@ -2,6 +2,7 @@ const xlsx = require("xlsx");
 const ThieuNhiModel = require("../../models/bdh/thieu-nhi-model");
 const { getBdhBaseData } = require("../../utils/base-data-helper");
 const { logAction } = require("../../utils/logger");
+const { sendXlsx } = require("../../utils/xlsx-export-helper");
 const validGenders = ["Nam", "Nữ"];
 const sacramentColumns = [
   ["Rửa tội", ["NGÀY RỬA TỘI", "NGAY RUA TOI"]],
@@ -149,6 +150,104 @@ const ThieuNhiController = {
     } catch (error) {
       console.error("Lỗi tải trang quản lý thiếu nhi:", error);
       res.status(500).send("Lỗi server khi tải trang thiếu nhi.");
+    }
+  },
+  async exportExcel(req, res) {
+    try {
+      const years = await ThieuNhiModel.getAcademicYears();
+      const yearId = getPositiveInt(req.query.nien_khoa);
+      const year = years.find((item) => item.id_cau_hinh_nam_hoc === yearId);
+      if (!year) {
+        return res.status(400).send("Vui lòng chọn niên khóa hợp lệ.");
+      }
+
+      const scope = String(req.query.scope || "");
+      if (!["all", "block", "class"].includes(scope)) {
+        return res.status(400).send("Phạm vi xuất file không hợp lệ.");
+      }
+
+      let khoiId = null;
+      let lopId = null;
+      let scopeLabel = "Tất cả";
+      if (scope === "block") {
+        khoiId = getPositiveInt(req.query.id_khoi);
+        const khoiList = await ThieuNhiModel.getKhoiList();
+        const selectedKhoi = khoiList.find((item) => item.id_khoi === khoiId);
+        if (!selectedKhoi) {
+          return res.status(400).send("Vui lòng chọn khối hợp lệ.");
+        }
+        scopeLabel = selectedKhoi.ten_khoi;
+      } else if (scope === "class") {
+        lopId = getPositiveInt(req.query.id_lop);
+        const lopList = await ThieuNhiModel.getLopList(yearId);
+        const selectedLop = lopList.find((item) => item.id_lop === lopId);
+        if (!selectedLop) {
+          return res.status(400).send("Vui lòng chọn lớp hợp lệ.");
+        }
+        scopeLabel = `${selectedLop.ten_khoi} - ${selectedLop.ten_lop}`;
+      }
+
+      const students = await ThieuNhiModel.getExportData({ yearId, khoiId, lopId });
+      const headers = [
+        "MSTN",
+        "TÊN THÁNH",
+        "HỌ VÀ TÊN LÓT",
+        "TÊN",
+        "GIỚI TÍNH",
+        "NGÀY SINH",
+        "ĐỊA CHỈ",
+        "TÊN PHỤ HUYNH 1",
+        "SĐT PHỤ HUYNH 1",
+        "QUAN HỆ PH 1",
+        "TÊN PHỤ HUYNH 2",
+        "SĐT PHỤ HUYNH 2",
+        "QUAN HỆ PH 2",
+        "NGÀY RỬA TỘI",
+        "NGÀY XƯNG TỘI RƯỚC LỄ",
+        "NGÀY THÊM SỨC",
+      ];
+      const rows = students.map((student) => [
+        String(student.mstn || ""),
+        student.ten_thanh || "",
+        student.ho_va_ten_lot || "",
+        student.ten || "",
+        student.gioi_tinh || "",
+        student.ngay_sinh || "",
+        student.dia_chi || "",
+        student.ten_ph_1 || "",
+        String(student.sdt_1 || ""),
+        student.moi_quan_he_1 || "",
+        student.ten_ph_2 || "",
+        String(student.sdt_2 || ""),
+        student.moi_quan_he_2 || "",
+        student.ngay_rua_toi || "",
+        student.ngay_xung_toi_ruoc_le || "",
+        student.ngay_them_suc || "",
+      ]);
+      const workbook = xlsx.utils.book_new();
+      xlsx.utils.book_append_sheet(
+        workbook,
+        xlsx.utils.aoa_to_sheet([headers, ...rows]),
+        "Thiếu nhi",
+      );
+      await logAction(
+        req,
+        `Xuất Excel danh sách thiếu nhi (${scopeLabel}, niên khóa ${year.nien_khoa}, ${students.length} em)`,
+        "Thành công",
+      );
+      return sendXlsx(
+        res,
+        workbook,
+        `danh-sach-thieu-nhi-${year.nien_khoa}-${scopeLabel}`,
+      );
+    } catch (error) {
+      console.error("Lỗi xuất Excel danh sách thiếu nhi:", error);
+      await logAction(
+        req,
+        `Xuất Excel danh sách thiếu nhi thất bại: ${error.message || "Lỗi hệ thống"}`,
+        "Thất bại",
+      );
+      return res.status(500).send("Không thể xuất file Excel danh sách thiếu nhi.");
     }
   },
   async getDetail(req, res) {

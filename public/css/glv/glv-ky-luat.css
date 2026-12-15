@@ -1,0 +1,41 @@
+#discipline-save-status.discipline-save-status--saved {
+    background-color: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+}
+
+#discipline-save-status.discipline-save-status--pending {
+    background-color: #fffbeb;
+    color: #b45309;
+    border-color: #fde68a;
+}
+
+@media (max-width: 768px) {
+    #discipline-score-form .discipline-score-entry {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    #discipline-score-form [data-discipline-layout="mobile"] .discipline-input {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+@media (min-width: 1025px) {
+    #discipline-month { width: 14rem; }
+}
+
+#discipline-collapsed-status { display: none; }
+#discipline-filter-sticky.is-scroll-collapsed #export-discipline-year { display: none; }
+#discipline-filter-sticky.is-scroll-collapsed #discipline-collapsed-status { display: inline-flex; }
+
+.discipline-column-number { width: 8%; }
+.discipline-column-student-id { width: 14%; }
+.discipline-column-name { width: 54%; }
+.discipline-column-score { width: 24%; }
+
+.discipline-input.is-locked-by-glv:disabled { border-color:#2563eb !important; box-shadow:inset 0 0 0 1px #2563eb !important; cursor:not-allowed; opacity:1; }
+.discipline-input.is-locked-by-truong-khoi:disabled { border-color:#d97706 !important; box-shadow:inset 0 0 0 1px #d97706 !important; cursor:not-allowed; opacity:1; }

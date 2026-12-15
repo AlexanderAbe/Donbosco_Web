@@ -1,0 +1,191 @@
+.role-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1200;
+    display: flex;
+    height: 60px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    background-color: var(--role-header-background);
+    color: var(--role-header-text);
+    box-shadow: 0 1px 3px var(--role-header-shadow);
+    font-family: var(--font-sans);
+    transition: all 300ms ease;
+}
+
+.role-header--glv {
+    --role-header-background: #2563eb;
+    --role-header-text: #ffffff;
+    --role-header-icon: #ffffff;
+    --role-header-subtitle: #dbeafe;
+    --role-header-logo-border: #ffffff;
+    --role-header-shadow: rgb(37 99 235 / 25%);
+}
+
+.role-header--tk {
+    --role-header-background: #ffcc00;
+    --role-header-text: #0f172a;
+    --role-header-icon: #334155;
+    --role-header-subtitle: #64748b;
+    --role-header-logo-border: #d97706;
+    --role-header-shadow: rgb(217 119 6 / 25%);
+}
+
+.role-header--bdh {
+    --role-header-background: #c92323;
+    --role-header-text: #ffffff;
+    --role-header-icon: #ffffff;
+    --role-header-subtitle: #fee2e2;
+    --role-header-logo-border: #ffffff;
+    --role-header-shadow: rgb(239 68 68 / 20%);
+}
+
+.role-header--admin {
+    --role-header-background: #37f47c;
+    --role-header-text: #0f172a;
+    --role-header-icon: #334155;
+    --role-header-subtitle: #334155;
+    --role-header-logo-border: #16a34a;
+    --role-header-shadow: rgb(22 163 74 / 20%);
+}
+
+.role-header .header-left,
+.role-header .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.role-header .menu-toggle-btn {
+    display: block;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    padding: 4px 8px;
+    color: var(--role-header-icon);
+    font-size: 24px;
+}
+
+.role-header .logo-circle img {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--role-header-logo-border);
+    border-radius: 50%;
+    object-fit: cover;
+    transition: all 300ms ease;
+}
+
+.role-header .header-left .church-info {
+    display: none;
+}
+
+.role-header .header-left .church-info h2 {
+    margin: 0;
+    color: var(--role-header-text);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.role-header .header-left .church-info p {
+    margin: 0;
+    color: var(--role-header-subtitle);
+    font-size: 13px;
+}
+
+.role-header .desktop-switch-buttons {
+    display: none;
+}
+
+.role-header .mobile-switch-container {
+    position: relative;
+    display: block;
+}
+
+.role-header--glv .mobile-switch-icon-btn {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 1px solid #bfdbfe;
+    border-radius: 50%;
+    background: #fff;
+    color: #2563eb;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.role-header--glv .mobile-switch-icon-btn:hover {
+    border-color: #1d4ed8;
+    background: #1d4ed8;
+    color: #fff;
+}
+
+.role-header--glv .mobile-switch-dropdown-menu {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    z-index: 1300;
+    display: none;
+    min-width: 200px;
+    padding: 8px;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgb(15 23 42 / 14%);
+}
+
+.role-header--glv .mobile-switch-dropdown-menu.show {
+    display: grid;
+}
+
+.role-header--glv .mobile-switch-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 180ms ease, background-color 180ms ease;
+}
+
+.role-header--glv .mobile-switch-item:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+@media (min-width: 1025px) {
+    .role-header {
+        height: 90px;
+        padding: 0 32px;
+    }
+
+    .role-header .menu-toggle-btn {
+        display: none;
+    }
+
+    .role-header .logo-circle img {
+        width: 64px;
+        height: 64px;
+    }
+
+    .role-header .header-left .church-info {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .role-header .desktop-switch-buttons {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .role-header .mobile-switch-container {
+        display: none;
+    }
+}

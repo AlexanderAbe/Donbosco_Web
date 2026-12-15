@@ -1,5 +1,24 @@
 <%
    const currentIsGlv = typeof isGlv !== 'undefined' ? isGlv : false;
+   const currentIsTruongKhoi = typeof isTruongKhoi !== 'undefined' && isTruongKhoi;
+   const desktopSwitcherClasses = currentIsTruongKhoi
+       ? 'desktop-switch-buttons flex items-center gap-3 max-[1024px]:hidden'
+       : 'desktop-switch-buttons';
+   const mobileSwitcherClasses = currentIsTruongKhoi
+       ? 'mobile-switch-container relative hidden max-[1024px]:block'
+       : 'mobile-switch-container';
+   const switchButtonClasses = currentIsTruongKhoi
+       ? 'inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-100 px-3.5 py-1.5 text-xs font-semibold text-amber-900 no-underline transition-colors hover:border-amber-900 hover:bg-amber-900 hover:text-white [&.is-current]:border-amber-900 [&.is-current]:bg-amber-900 [&.is-current]:text-white min-[1025px]:px-5 min-[1025px]:py-2.5 min-[1025px]:text-sm'
+       : '';
+   const mobileSwitchButtonClasses = currentIsTruongKhoi
+       ? 'grid size-10 cursor-pointer place-items-center rounded-full border border-amber-200 bg-white text-amber-600 shadow-sm transition-colors hover:border-amber-600 hover:bg-amber-600 hover:text-white'
+       : '';
+   const mobileDropdownClasses = currentIsTruongKhoi
+       ? 'hidden absolute right-0 top-[50px] z-[1300] min-w-[200px] rounded-xl border border-amber-200 bg-white p-2 shadow-xl'
+       : 'mobile-switch-dropdown-menu';
+   const mobileSwitchItemClasses = currentIsTruongKhoi
+       ? 'block rounded-lg px-3.5 py-2.5 text-[13px] font-semibold text-amber-600 no-underline transition-colors hover:bg-amber-100 hover:text-amber-800'
+       : '';
    const activeRole = String(session.user.active_role || '').toLowerCase();
    const availableRoleCount = [
        session.user.id_glv,
@@ -15,34 +34,34 @@
     <div class="header-right">
         
         <!-- 1. GIAO DIỆN MÁY TÍNH (Các nút ngang truyền thống) -->
-        <div class="desktop-switch-buttons" data-active-role="<%= activeRole %>" role="group" aria-label="Chuyển đổi vai trò">
+        <div class="<%= desktopSwitcherClasses %>" data-active-role="<%= activeRole %>" role="group" aria-label="Chuyển đổi vai trò">
             <% if (session.user.id_glv) { %>
-            <a href="/auth/switch-role/glv" class="switch-btn <%= activeRole === 'glv' ? 'is-current' : '' %>"
+            <a href="/auth/switch-role/glv" class="switch-btn <%= activeRole === 'glv' ? 'is-current' : '' %> <%= switchButtonClasses %>"
                 title="<%= activeRole === 'glv' ? 'Đang ở giao diện GLV' : 'Về giao diện GLV' %>"
                 <% if (activeRole === 'glv') { %>aria-current="page"<% } %>>
                 <i class="fa-solid fa-house"></i> GLV
             </a>
             <% } %>
             <% if (session.user.is_truong_khoi) { %>
-                <a href="/auth/switch-role/truong-khoi" class="switch-btn <%= activeRole === 'truong-khoi' ? 'is-current' : '' %>"
+                <a href="/auth/switch-role/truong-khoi" class="switch-btn <%= activeRole === 'truong-khoi' ? 'is-current' : '' %> <%= switchButtonClasses %>"
                     title="Chuyển sang Trưởng Khối" <% if (activeRole === 'truong-khoi') { %>aria-current="page"<% } %>>
                     <i class="fa-solid fa-user-tie"></i> Trưởng/Phó Khối
                 </a>
             <% } %>
             <% if (session.user.is_bdh) { %>
-                <a href="/auth/switch-role/bdh" class="switch-btn <%= activeRole === 'bdh' ? 'is-current' : '' %>"
+                <a href="/auth/switch-role/bdh" class="switch-btn <%= activeRole === 'bdh' ? 'is-current' : '' %> <%= switchButtonClasses %>"
                     title="Chuyển sang Ban Điều Hành" <% if (activeRole === 'bdh') { %>aria-current="page"<% } %>>
                     <i class="fa-solid fa-users-gear"></i> BDH
                 </a>
             <% } %>
             <% if (session.user.is_admin) { %>
-                <a href="/auth/switch-role/admin" class="switch-btn <%= activeRole === 'admin' ? 'is-current' : '' %>"
+                <a href="/auth/switch-role/admin" class="switch-btn <%= activeRole === 'admin' ? 'is-current' : '' %> <%= switchButtonClasses %>"
                     title="Chuyển sang Quản trị" <% if (activeRole === 'admin') { %>aria-current="page"<% } %>>
                     <i class="fa-solid fa-shield-halved"></i> Admin
                 </a>
             <% } %>
             <% if (session.user.is_ca_doan_manager) { %>
-                <a href="/auth/switch-role/ca-doan" class="switch-btn <%= activeRole === 'ca-doan' ? 'is-current' : '' %>"
+                <a href="/auth/switch-role/ca-doan" class="switch-btn <%= activeRole === 'ca-doan' ? 'is-current' : '' %> <%= switchButtonClasses %>"
                     title="Chuyển sang Điểm danh ca đoàn" <% if (activeRole === 'ca-doan') { %>aria-current="page"<% } %>>
                     <i class="fa-solid fa-music"></i> Ca đoàn
                 </a>
@@ -50,34 +69,34 @@
         </div>
 
         <!-- 2. GIAO DIỆN ĐIỆN THOẠI / TABLET (Nút tròn icon xổ xuống) -->
-        <div class="mobile-switch-container">
-            <button type="button" class="mobile-switch-icon-btn" id="mobileSwitchBtn" title="Chuyển đổi vai trò">
+        <div class="<%= mobileSwitcherClasses %>">
+            <button type="button" class="mobile-switch-icon-btn <%= mobileSwitchButtonClasses %>" id="mobileSwitchBtn" title="Chuyển đổi vai trò">
                 <i class="fa-solid fa-rotate"></i>
             </button>
-            <div class="mobile-switch-dropdown-menu" id="mobileSwitchDropdown">
+            <div class="<%= mobileDropdownClasses %>" id="mobileSwitchDropdown" data-tailwind-dropdown="<%= currentIsTruongKhoi ? 'true' : 'false' %>">
                 <% if (!currentIsGlv && session.user.id_glv) { %>
-                    <a href="/auth/switch-role/glv" class="mobile-switch-item">
-                        <i class="fa-solid fa-house"></i> Về giao diện GLV
+                    <a href="/auth/switch-role/glv" class="mobile-switch-item <%= mobileSwitchItemClasses %>">
+                        <i class="fa-solid fa-house"></i> Giáo lý viên
                     </a>
                 <% } %>
                 <% if (session.user.is_truong_khoi) { %>
-                    <a href="/auth/switch-role/truong-khoi" class="mobile-switch-item">
-                        <i class="fa-solid fa-user-tie"></i> Chuyển sang Trưởng/Phó Khối
+                    <a href="/auth/switch-role/truong-khoi" class="mobile-switch-item <%= mobileSwitchItemClasses %>">
+                        <i class="fa-solid fa-user-tie"></i> Trưởng/Phó Khối
                     </a>
                 <% } %>
                 <% if (session.user.is_bdh) { %>
-                    <a href="/auth/switch-role/bdh" class="mobile-switch-item">
-                        <i class="fa-solid fa-users-gear"></i> Chuyển sang BDH
+                    <a href="/auth/switch-role/bdh" class="mobile-switch-item <%= mobileSwitchItemClasses %>">
+                        <i class="fa-solid fa-users-gear"></i> Ban điều hành
                     </a>
                 <% } %>
                 <% if (session.user.is_admin) { %>
-                    <a href="/auth/switch-role/admin" class="mobile-switch-item">
-                        <i class="fa-solid fa-shield-halved"></i> Chuyển sang Admin
+                    <a href="/auth/switch-role/admin" class="mobile-switch-item <%= mobileSwitchItemClasses %>">
+                        <i class="fa-solid fa-shield-halved"></i> Admin
                     </a>
                 <% } %>
                 <% if (session.user.is_ca_doan_manager) { %>
-                    <a href="/auth/switch-role/ca-doan" class="mobile-switch-item">
-                        <i class="fa-solid fa-music"></i> Điểm danh ca đoàn
+                    <a href="/auth/switch-role/ca-doan" class="mobile-switch-item <%= mobileSwitchItemClasses %>">
+                        <i class="fa-solid fa-music"></i> ca đoàn
                     </a>
                 <% } %>
             </div>

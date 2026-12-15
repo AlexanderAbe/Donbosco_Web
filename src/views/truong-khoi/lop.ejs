@@ -1,60 +1,59 @@
 <link rel="stylesheet" href="/css/reset.css">
-<link rel="stylesheet" href="/css/truong-khoi/truong-khoi-lop.css">
 <link rel="stylesheet" href="/css/student-profile-modal.css">
-<div class="tk-toast" id="tk-toast" role="status" aria-live="polite" hidden></div>
-<div id="page-data" data-year="<%= selectedYearId || '' %>" data-classes='<%- JSON.stringify(classes.map(item => ({ id_lop: item.id_lop, ten_lop: item.ten_lop }))) %>' style="display:none;"></div>
-<main class="tk-class-page">
-    <header class="tk-class-header">
+<div class="tk-toast fixed top-6 right-6 z-20 flex max-w-[min(360px,calc(100vw-32px))] items-center gap-2.5 rounded-md border border-l-4 border-green-300 bg-green-50 px-4 py-[13px] font-bold text-green-800 shadow-[0_12px_28px_rgba(15,23,42,0.16)] [border-left-color:#16a34a] max-[760px]:top-3.5 max-[760px]:right-4 max-[760px]:left-4 max-[760px]:max-w-none" id="tk-toast" role="status" aria-live="polite" hidden></div>
+<div id="page-data" data-year="<%= selectedYearId || '' %>" data-classes='<%- JSON.stringify(classes.map(item => ({ id_lop: item.id_lop, ten_lop: item.ten_lop }))) %>' class="hidden"></div>
+<main class="tk-class-page mx-auto box-border max-w-[1500px] px-8 pt-[35px] pb-10 text-slate-700 max-[760px]:px-3.5 max-[760px]:pt-[30px] max-[760px]:pb-7">
+    <header class="tk-class-header mb-7 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div>
-            <p class="eyebrow"><i class="fa-solid fa-school"></i> Quản lý lớp học</p>
+            <p class="eyebrow mb-1.5 text-[22px] font-bold uppercase tracking-[0.08em] text-amber-700"><i class="fa-solid fa-school"></i> Quản lý lớp học</p>
         </div>
-        <button type="button" class="primary-button add-student-button" id="open-create-student" <%= selectedYearId && classes.length ? '' : 'disabled' %>><i class="fa-solid fa-user-plus"></i> Thêm thiếu nhi</button>
+        <button type="button" class="primary-button add-student-button ml-auto cursor-pointer whitespace-nowrap rounded bg-blue-700 px-2.5 py-2 text-xs font-bold text-white max-[760px]:mt-[18px] max-[760px]:ml-0 max-[760px]:w-full" id="open-create-student" <%= selectedYearId && classes.length ? '' : 'disabled' %>><i class="fa-solid fa-user-plus"></i> Thêm thiếu nhi</button>
     </header>
 
-    <% if (error) { %><div class="tk-alert"><i class="fa-solid fa-circle-exclamation"></i> <%= error %></div><% } %>
+    <% if (error) { %><div class="tk-alert mb-5 flex items-center gap-2.5 border-l-4 border-red-600 bg-red-50 px-4 py-3 text-[0.95rem] text-red-800"><i class="fa-solid fa-circle-exclamation"></i> <%= error %></div><% } %>
     <% if (!classes.length) { %>
-        <div class="tk-empty"><i class="fa-solid fa-people-roof"></i><h2>Chưa có lớp trong khối</h2><p>Niên khóa này chưa có lớp hoặc bạn chưa được phân công khối.</p></div>
+        <div class="tk-empty border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500"><i class="fa-solid fa-people-roof text-[28px] text-amber-600"></i><h2 class="text-slate-700">Chưa có lớp trong khối</h2><p>Niên khóa này chưa có lớp hoặc bạn chưa được phân công khối.</p></div>
     <% } else { %>
-        <div class="class-filter-bar">
-            <div class="class-filter-field class-search-field">
-                <label for="student-search"><i class="fa-solid fa-magnifying-glass"></i> Tìm thiếu nhi</label>
-                <input id="student-search" type="search" placeholder="Nhập tên hoặc mã số..." autocomplete="off">
+        <div class="class-filter-bar mb-[22px] flex items-end gap-4 border border-slate-200 bg-slate-50 p-4 max-[760px]:flex-col max-[760px]:items-stretch max-[760px]:gap-3">
+            <div class="class-filter-field class-search-field grid min-w-[220px] flex-1 gap-1.5 max-[760px]:min-w-0">
+                <label class="text-[13px] font-bold text-slate-700" for="student-search"><i class="fa-solid fa-magnifying-glass"></i> Tìm thiếu nhi</label>
+                <input class="box-border w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-slate-700" id="student-search" type="search" placeholder="Nhập tên hoặc mã số..." autocomplete="off">
             </div>
-            <div class="class-filter-field class-buttons-field">
-                <span class="class-filter-label"><i class="fa-solid fa-filter"></i> Lọc theo lớp</span>
-                <div class="class-filter-buttons" aria-label="Lọc theo lớp">
-                    <button class="class-filter-button is-active" type="button" data-class-filter="all">Tất cả</button>
+            <div class="class-filter-field class-buttons-field grid min-w-0 flex-[2] gap-1.5">
+                <span class="class-filter-label text-[13px] font-bold text-slate-700"><i class="fa-solid fa-filter"></i> Lọc theo lớp</span>
+                <div class="class-filter-buttons flex gap-2.5 overflow-x-auto pb-[3px] [scrollbar-width:thin]" aria-label="Lọc theo lớp">
+                    <button class="class-filter-button shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-bold text-slate-700 [&.is-active]:border-transparent [&.is-active]:bg-linear-135 [&.is-active]:from-blue-700 [&.is-active]:to-sky-500 [&.is-active]:text-white [&.is-active]:shadow-[0_8px_18px_rgba(14,165,233,0.2)] is-active" type="button" data-class-filter="all">Tất cả</button>
                     <% classes.forEach(classItem => { %>
-                        <button class="class-filter-button" type="button" data-class-filter="<%= classItem.id_lop %>"><%= classItem.ten_lop %></button>
+                        <button class="class-filter-button shrink-0 cursor-pointer whitespace-nowrap rounded-full border border-slate-300 bg-white px-3.5 py-2.5 text-[13px] font-bold text-slate-700 [&.is-active]:border-transparent [&.is-active]:bg-linear-135 [&.is-active]:from-blue-700 [&.is-active]:to-sky-500 [&.is-active]:text-white [&.is-active]:shadow-[0_8px_18px_rgba(14,165,233,0.2)]" type="button" data-class-filter="<%= classItem.id_lop %>"><%= classItem.ten_lop %></button>
                     <% }) %>
                 </div>
             </div>
         </div>
-        <div class="class-filter-empty" id="class-filter-empty" hidden>
+        <div class="class-filter-empty mb-[22px] border border-dashed border-slate-300 px-5 py-7 text-center text-slate-500 [&_i]:mr-1.5" id="class-filter-empty" hidden>
             <i class="fa-solid fa-user-slash"></i>
             Không tìm thấy thiếu nhi phù hợp.
         </div>
-        <section class="class-panel all-students-panel" id="all-students-panel" data-pagination-group data-pagination-visible="true">
-            <div class="class-panel-header">
-                <div><p class="class-label">Danh sách toàn khối</p><h2><i class="fa-solid fa-users"></i> Tất cả thiếu nhi</h2></div>
-                <span class="student-count"><%= allStudents.length %> thiếu nhi</span>
+        <section class="class-panel all-students-panel overflow-hidden border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)]" id="all-students-panel" data-pagination-group data-pagination-visible="true">
+            <div class="class-panel-header flex items-center justify-between border-b-[3px] border-amber-400 px-[22px] py-[18px] max-[760px]:p-[15px]">
+                <div><p class="class-label m-0 text-[22px] font-bold uppercase tracking-[0.08em] text-amber-700">Danh sách toàn khối</p><h2 class="mt-1 mb-0 text-[21px] text-blue-950"><i class="fa-solid fa-users"></i> Tất cả thiếu nhi</h2></div>
+                <span class="student-count whitespace-nowrap font-bold text-slate-600"><%= allStudents.length %> thiếu nhi</span>
             </div>
-            <div class="table-scroll">
-                <table>
-                    <thead><tr><th>STT</th><th>Mã số</th><th>Họ và tên</th><th>Ngày sinh</th><th>Giới tính</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <div class="table-scroll overflow-x-auto max-[600px]:overflow-visible">
+                <table class="w-full min-w-[1020px] border-collapse [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:px-3.5 [&_th]:py-[13px] [&_th]:text-left [&_th]:text-xs [&_th]:uppercase [&_th]:text-slate-600 [&_td]:whitespace-nowrap [&_td]:border-b [&_td]:border-slate-200 [&_td]:px-3.5 [&_td]:py-[13px] [&_td]:text-left [&_td]:text-sm [&_td]:text-slate-700 [&_td_strong]:text-blue-950 [&_tr:hover_td]:bg-[#fffbe8] max-[600px]:block max-[600px]:min-w-0 max-[600px]:[&_thead]:hidden max-[600px]:[&_tbody]:block max-[600px]:[&_tbody]:w-full max-[600px]:[&_tr]:mb-2 max-[600px]:[&_tr]:grid max-[600px]:[&_tr]:grid-cols-[1fr_auto] max-[600px]:[&_tr]:items-center max-[600px]:[&_tr]:gap-x-2 max-[600px]:[&_tr]:gap-y-1 max-[600px]:[&_tr]:rounded-md max-[600px]:[&_tr]:border max-[600px]:[&_tr]:border-slate-200 max-[600px]:[&_tr]:bg-white max-[600px]:[&_tr]:px-2.5 max-[600px]:[&_tr]:py-2 max-[600px]:[&_td]:block max-[600px]:[&_td]:w-full max-[600px]:[&_td]:box-border max-[600px]:[&_td]:border-0 max-[600px]:[&_td]:px-0 max-[600px]:[&_td]:py-px max-[600px]:[&_td]:whitespace-normal max-[600px]:[&_td:first-child]:hidden max-[600px]:[&_td:nth-child(2)]:col-start-1 max-[600px]:[&_td:nth-child(2)]:text-xs max-[600px]:[&_td:nth-child(2)]:text-slate-500 max-[600px]:[&_td:nth-child(3)]:col-start-1 max-[600px]:[&_td:nth-child(3)]:text-[0.9rem] max-[600px]:[&_td:nth-child(4)]:col-start-1 max-[600px]:[&_td:nth-child(4)]:text-[0.78rem] max-[600px]:[&_td:nth-child(4)]:text-slate-500 max-[600px]:[&_td:nth-child(5)]:hidden max-[600px]:[&_td:nth-child(6)]:col-start-2 max-[600px]:[&_td:nth-child(6)]:row-start-1 max-[600px]:[&_td:nth-child(6)]:text-right max-[600px]:[&_td:nth-child(7)]:col-span-full max-[600px]:[&_td:nth-child(7)]:mt-1 max-[600px]:[&_td:nth-child(7)]:border-t max-[600px]:[&_td:nth-child(7)]:border-dashed max-[600px]:[&_td:nth-child(7)]:border-slate-100 max-[600px]:[&_td:nth-child(7)]:pt-1.5">
+                    <thead><tr><th>STT</th><th>MSTN</th><th>Họ và tên</th><th>Ngày sinh</th><th>Giới tính</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
                     <tbody>
                         <% allStudents.forEach((student, index) => { %>
                             <tr data-student-row data-search="<%= `${student._fullName || ''} ${student.mstn || ''}`.toLowerCase() %>">
                                 <td><%= index + 1 %></td>
-                                <td><%= student.mstn || '-' %></td>
+                                <td><span class="hidden max-[600px]:inline">Mã: </span><%= student.mstn || '-' %></td>
                                 <td><strong><%= student._fullName %></strong></td>
-                                <td><%= student._dobDisplay %></td>
+                                <td><span class="hidden max-[600px]:inline">NS: </span><%= student._dobDisplay %></td>
                                 <td><%= student.gioi_tinh || '-' %></td>
-                                <td><span class="status <%= student.trang_thai === 'Đang học' ? 'is-active' : 'is-inactive' %>"><%= student.trang_thai %></span></td>
-                                <td class="actions">
-                                    <button type="button" class="action-button detail-button" data-id="<%= student.id_tn %>"><i class="fa-solid fa-eye"></i> Chi tiết</button>
-                                    <button type="button" class="action-button status-button" data-id="<%= student.id_tn %>" data-status="<%= student.trang_thai %>"><i class="fa-solid fa-rotate"></i> Đổi trạng thái</button>
-                                    <button type="button" class="action-button transfer-button" data-id="<%= student.id_tn %>" data-class="<%= student.id_lop %>"><i class="fa-solid fa-arrow-right-arrow-left"></i> Chuyển lớp</button>
+                                <td><span class="status inline-block rounded-full px-[9px] py-1 text-xs font-bold <%= student.trang_thai === 'Đang học' ? 'is-active bg-green-100 text-green-800' : 'is-inactive bg-orange-100 text-orange-800' %>"><%= student.trang_thai %></span></td>
+                                <td class="actions flex gap-1.5 max-[600px]:flex-wrap max-[600px]:justify-end max-[600px]:whitespace-normal">
+                                <button type="button" class="action-button detail-button cursor-pointer whitespace-nowrap rounded bg-blue-700 px-2.5 py-2 text-xs font-bold text-white max-[600px]:w-auto max-[600px]:rounded max-[600px]:px-2 max-[600px]:py-1 max-[600px]:text-xs" data-id="<%= student.id_tn %>"><i class="fa-solid fa-eye"></i> Chi tiết</button>
+                                <button type="button" class="action-button status-button cursor-pointer whitespace-nowrap rounded bg-amber-100 px-2.5 py-2 text-xs font-bold text-amber-800 max-[600px]:w-auto max-[600px]:rounded max-[600px]:px-2 max-[600px]:py-1 max-[600px]:text-xs" data-id="<%= student.id_tn %>" data-status="<%= student.trang_thai %>"><i class="fa-solid fa-rotate"></i> Đổi trạng thái</button>
+                                <button type="button" class="action-button transfer-button cursor-pointer whitespace-nowrap rounded bg-teal-100 px-2.5 py-2 text-xs font-bold text-teal-800 max-[600px]:w-auto max-[600px]:rounded max-[600px]:px-2 max-[600px]:py-1 max-[600px]:text-xs" data-id="<%= student.id_tn %>" data-class="<%= student.id_lop %>"><i class="fa-solid fa-arrow-right-arrow-left"></i> Chuyển lớp</button>
                                 </td>
                             </tr>
                         <% }) %>
@@ -62,32 +61,32 @@
                 </table>
             </div>
         </section>
-        <div class="class-grid">
+        <div class="class-grid flex flex-col gap-6">
             <% classes.forEach(classItem => { %>
-                <section class="class-panel" data-class-panel data-pagination-group data-pagination-visible="false" data-class-id="<%= classItem.id_lop %>">
-                    <div class="class-panel-header">
-                        <div><p class="class-label"><%= classItem.ten_khoi %></p><h2><i class="fa-solid fa-chalkboard"></i> <%= classItem.ten_lop %></h2></div>
-                        <span class="student-count"><%= classItem.student_count %> thiếu nhi</span>
+                <section class="class-panel overflow-hidden border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)]" data-class-panel data-pagination-group data-pagination-visible="false" data-class-id="<%= classItem.id_lop %>">
+                    <div class="class-panel-header flex items-center justify-between border-b-[3px] border-amber-400 px-[22px] py-[18px] max-[760px]:p-[15px]">
+                        <div><p class="class-label m-0 text-[22px] font-bold uppercase tracking-[0.08em] text-amber-700"><%= classItem.ten_khoi %></p><h2 class="mt-1 mb-0 text-[21px] text-blue-950"><i class="fa-solid fa-chalkboard"></i> <%= classItem.ten_lop %></h2></div>
+                        <span class="student-count whitespace-nowrap font-bold text-slate-600"><%= classItem.student_count %> thiếu nhi</span>
                     </div>
                     <% if (!classItem.students.length) { %>
-                        <div class="table-empty">Lớp chưa có danh sách thiếu nhi.</div>
+                        <div class="table-empty p-10 text-center text-slate-500">Lớp chưa có danh sách thiếu nhi.</div>
                     <% } else { %>
-                        <div class="table-scroll">
-                            <table>
-                                <thead><tr><th>STT</th><th>Mã số</th><th>Họ và tên</th><th>Ngày sinh</th><th>Giới tính</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                        <div class="table-scroll overflow-x-auto max-[600px]:overflow-visible">
+                            <table class="w-full min-w-[1020px] border-collapse [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:px-3.5 [&_th]:py-[13px] [&_th]:text-left [&_th]:text-xs [&_th]:uppercase [&_th]:text-slate-600 [&_td]:whitespace-nowrap [&_td]:border-b [&_td]:border-slate-200 [&_td]:px-3.5 [&_td]:py-[13px] [&_td]:text-left [&_td]:text-sm [&_td]:text-slate-700 [&_td_strong]:text-blue-950 [&_tr:hover_td]:bg-[#fffbe8] max-[600px]:block max-[600px]:min-w-0 max-[600px]:[&_thead]:hidden max-[600px]:[&_tbody]:block max-[600px]:[&_tbody]:w-full max-[600px]:[&_tr]:mb-2 max-[600px]:[&_tr]:grid max-[600px]:[&_tr]:grid-cols-[1fr_auto] max-[600px]:[&_tr]:items-center max-[600px]:[&_tr]:gap-x-2 max-[600px]:[&_tr]:gap-y-1 max-[600px]:[&_tr]:rounded-md max-[600px]:[&_tr]:border max-[600px]:[&_tr]:border-slate-200 max-[600px]:[&_tr]:bg-white max-[600px]:[&_tr]:px-2.5 max-[600px]:[&_tr]:py-2 max-[600px]:[&_td]:block max-[600px]:[&_td]:w-full max-[600px]:[&_td]:box-border max-[600px]:[&_td]:border-0 max-[600px]:[&_td]:px-0 max-[600px]:[&_td]:py-px max-[600px]:[&_td]:whitespace-normal max-[600px]:[&_td:first-child]:hidden max-[600px]:[&_td:nth-child(2)]:col-start-1 max-[600px]:[&_td:nth-child(2)]:text-xs max-[600px]:[&_td:nth-child(2)]:text-slate-500 max-[600px]:[&_td:nth-child(3)]:col-start-1 max-[600px]:[&_td:nth-child(3)]:text-[0.9rem] max-[600px]:[&_td:nth-child(4)]:col-start-1 max-[600px]:[&_td:nth-child(4)]:text-[0.78rem] max-[600px]:[&_td:nth-child(4)]:text-slate-500 max-[600px]:[&_td:nth-child(5)]:hidden max-[600px]:[&_td:nth-child(6)]:col-start-2 max-[600px]:[&_td:nth-child(6)]:row-start-1 max-[600px]:[&_td:nth-child(6)]:text-right max-[600px]:[&_td:nth-child(7)]:col-span-full max-[600px]:[&_td:nth-child(7)]:mt-1 max-[600px]:[&_td:nth-child(7)]:border-t max-[600px]:[&_td:nth-child(7)]:border-dashed max-[600px]:[&_td:nth-child(7)]:border-slate-100 max-[600px]:[&_td:nth-child(7)]:pt-1.5">
+                                <thead><tr><th>STT</th><th>MSTN</th><th>Họ và tên</th><th>Ngày sinh</th><th>Giới tính</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
                                 <tbody>
                                     <% classItem.students.forEach((student, index) => { %>
                                         <tr data-student-row data-search="<%= `${student._fullName || ''} ${student.mstn || ''}`.toLowerCase() %>">
                                             <td><%= index + 1 %></td>
-                                            <td><%= student.mstn || '-' %></td>
+                                            <td><span class="hidden max-[600px]:inline">Mã: </span><%= student.mstn || '-' %></td>
                                             <td><strong><%= student._fullName %></strong></td>
-                                            <td><%= student._dobDisplay %></td>
+                                            <td><span class="hidden max-[600px]:inline">NS: </span><%= student._dobDisplay %></td>
                                             <td><%= student.gioi_tinh || '-' %></td>
-                                            <td><span class="status <%= student.trang_thai === 'Đang học' ? 'is-active' : 'is-inactive' %>"><%= student.trang_thai %></span></td>
-                                            <td class="actions">
-                                                <button type="button" class="action-button detail-button" data-id="<%= student.id_tn %>"><i class="fa-solid fa-eye"></i> Chi tiết</button>
-                                                <button type="button" class="action-button status-button" data-id="<%= student.id_tn %>" data-status="<%= student.trang_thai %>"><i class="fa-solid fa-rotate"></i> Đổi trạng thái</button>
-                                                <button type="button" class="action-button transfer-button" data-id="<%= student.id_tn %>" data-class="<%= classItem.id_lop %>"><i class="fa-solid fa-arrow-right-arrow-left"></i> Chuyển lớp</button>
+                                            <td><span class="status inline-block rounded-full px-[9px] py-1 text-xs font-bold <%= student.trang_thai === 'Đang học' ? 'is-active bg-green-100 text-green-800' : 'is-inactive bg-orange-100 text-orange-800' %>"><%= student.trang_thai %></span></td>
+                                            <td class="actions flex gap-1.5 max-[600px]:flex-wrap max-[600px]:justify-end max-[600px]:whitespace-normal">
+                                                <button type="button" class="action-button detail-button cursor-pointer whitespace-nowrap rounded bg-blue-700 px-2.5 py-2 text-xs font-bold text-white max-[600px]:w-auto max-[600px]:px-2 max-[600px]:py-1 max-[600px]:text-xs" data-id="<%= student.id_tn %>"><i class="fa-solid fa-eye"></i> Chi tiết</button>
+                                                <button type="button" class="action-button status-button cursor-pointer whitespace-nowrap rounded bg-amber-100 px-2.5 py-2 text-xs font-bold text-amber-800 max-[600px]:w-auto max-[600px]:px-2 max-[600px]:py-1 max-[600px]:text-xs" data-id="<%= student.id_tn %>" data-status="<%= student.trang_thai %>"><i class="fa-solid fa-rotate"></i> Đổi trạng thái</button>
+                                                <button type="button" class="action-button transfer-button cursor-pointer whitespace-nowrap rounded bg-teal-100 px-2.5 py-2 text-xs font-bold text-teal-800 max-[600px]:w-auto max-[600px]:px-2 max-[600px]:py-1 max-[600px]:text-xs" data-id="<%= student.id_tn %>" data-class="<%= classItem.id_lop %>"><i class="fa-solid fa-arrow-right-arrow-left"></i> Chuyển lớp</button>
                                             </td>
                                         </tr>
                                     <% }) %>
@@ -121,34 +120,34 @@
     closeClass: 'secondary-button'
 }) %>
 
-<dialog class="tk-modal create-student-modal" id="create-student-modal">
+<dialog class="tk-modal create-student-modal w-[min(620px,calc(100%-32px))] max-h-[90vh] overflow-auto border-0 bg-white p-0 shadow-[0_20px_60px_rgba(15,23,42,0.25)] backdrop:bg-slate-900/45 open:fixed open:inset-0 open:m-auto open:h-fit open:max-h-[calc(100vh-32px)] open:overflow-y-auto" id="create-student-modal">
     <form id="create-student-form">
-        <div class="modal-heading"><h2>Thêm thiếu nhi mới</h2><button type="button" class="close-button" data-close="create-student-modal">&times;</button></div>
-        <div class="modal-content create-form-content">
+        <div class="modal-heading flex items-center justify-between border-b border-slate-200 px-[22px] py-[18px]"><h2 class="m-0 text-blue-950">Thêm thiếu nhi mới</h2><button type="button" class="close-button cursor-pointer border-0 bg-transparent text-[26px] text-slate-500" data-close="create-student-modal">&times;</button></div>
+        <div class="modal-content create-form-content grid gap-5 p-[22px] [&_label]:flex [&_label]:flex-col [&_label]:gap-1.5 [&_label]:text-[13px] [&_label]:font-bold [&_label]:text-slate-700 [&_input]:box-border [&_input]:w-full [&_input]:rounded [&_input]:border [&_input]:border-slate-300 [&_input]:bg-white [&_input]:px-2.5 [&_input]:py-[9px] [&_input]:font-normal [&_select]:box-border [&_select]:w-full [&_select]:rounded [&_select]:border [&_select]:border-slate-300 [&_select]:bg-white [&_select]:px-2.5 [&_select]:py-[9px] [&_select]:font-normal">
             <input type="hidden" name="yearId" value="<%= selectedYearId || '' %>">
-            <section class="form-section"><h3>Thông tin thiếu nhi</h3><div class="form-grid">
-                <label>Tên thánh<input name="ten_thanh" maxlength="50"></label><label>Họ và tên lót<input name="ho_va_ten_lot" maxlength="100" required></label><label>Tên<input name="ten" maxlength="50" required></label><label>Giới tính<select name="gioi_tinh" required><option value="">Chọn giới tính</option><option>Nam</option><option>Nữ</option></select></label><label>Ngày sinh<input name="ngay_sinh" type="date" required></label><label>Mã số thiếu nhi<input name="mstn" maxlength="20" placeholder="Để trống để tự tạo"></label><label class="wide-field">Địa chỉ<input name="dia_chi" maxlength="255" required></label><label class="wide-field">Lớp<select name="id_lop" required><option value="">Chọn lớp</option><% classes.forEach(item => { %><option value="<%= item.id_lop %>"><%= item.ten_khoi %> - <%= item.ten_lop %></option><% }) %></select></label>
+            <section class="form-section border-t border-slate-200 pt-4"><h3 class="mt-0 mb-3.5 text-blue-950">Thông tin thiếu nhi</h3><div class="form-grid grid grid-cols-2 gap-3 max-[760px]:grid-cols-1">
+                <label>Tên thánh<input name="ten_thanh" maxlength="50"></label><label>Họ và tên lót<input name="ho_va_ten_lot" maxlength="100" required></label><label>Tên<input name="ten" maxlength="50" required></label><label>Giới tính<select name="gioi_tinh" required><option value="">Chọn giới tính</option><option>Nam</option><option>Nữ</option></select></label><label>Ngày sinh<input name="ngay_sinh" type="date" required></label><label>Mã số thiếu nhi<input name="mstn" maxlength="20" placeholder="Để trống để tự tạo"></label><label class="wide-field col-span-full max-[760px]:col-auto">Địa chỉ<input name="dia_chi" maxlength="255" required></label><label class="wide-field col-span-full max-[760px]:col-auto">Lớp<select name="id_lop" required><option value="">Chọn lớp</option><% classes.forEach(item => { %><option value="<%= item.id_lop %>"><%= item.ten_khoi %> - <%= item.ten_lop %></option><% }) %></select></label>
             </div></section>
-            <section class="form-section"><h3>Thông tin phụ huynh <small>(ít nhất 1 người)</small></h3><div class="repeat-form-grid">
-                <% [1, 2].forEach(index => { %><div class="repeat-form-row"><strong>Phụ huynh <%= index %></strong><input data-parent="<%= index %>" data-field="ten_ph" placeholder="Họ tên" <%= index === 1 ? 'required' : '' %>><select data-parent="<%= index %>" data-field="moi_quan_he"><option>Cha</option><option>Mẹ</option><option>Ông</option><option>Bà</option><option>Cô</option><option>Chú</option><option>Bác</option><option>Người giám hộ</option></select><input data-parent="<%= index %>" data-field="sdt" placeholder="Số điện thoại" pattern="[0-9]{9,15}" <%= index === 1 ? 'required' : '' %>></div><% }) %>
+            <section class="form-section border-t border-slate-200 pt-4"><h3 class="mt-0 mb-3.5 text-blue-950">Thông tin phụ huynh <small class="font-normal text-slate-500">(ít nhất 1 người)</small></h3><div class="repeat-form-grid grid gap-3">
+                <% [1, 2].forEach(index => { %><div class="repeat-form-row grid grid-cols-[110px_1fr_1.4fr_1fr] items-center gap-2 text-[13px] font-bold text-slate-700 max-[760px]:grid-cols-1"><strong class="text-xs text-slate-500">Phụ huynh <%= index %></strong><input data-parent="<%= index %>" data-field="ten_ph" placeholder="Họ tên" <%= index === 1 ? 'required' : '' %>><select data-parent="<%= index %>" data-field="moi_quan_he"><option>Cha</option><option>Mẹ</option><option>Ông</option><option>Bà</option><option>Cô</option><option>Chú</option><option>Bác</option><option>Người giám hộ</option></select><input data-parent="<%= index %>" data-field="sdt" placeholder="Số điện thoại" pattern="[0-9]{9,15}" <%= index === 1 ? 'required' : '' %>></div><% }) %>
             </div></section>
-            <section class="form-section"><h3>Bí tích <small>(nếu đã lãnh nhận)</small></h3><div class="repeat-form-grid">
-                <% [1, 2, 3].forEach(index => { %><div class="repeat-form-row"><strong>Bí tích <%= index %></strong><select data-sacrament="<%= index %>" data-field="loai_bi_tich"><option value="">Chưa nhập</option><option>Rửa tội</option><option>Xưng tội & Rước lễ</option><option>Thêm sức</option></select><input data-sacrament="<%= index %>" data-field="ngay_lanh_nhan" type="date"></div><% }) %>
+            <section class="form-section border-t border-slate-200 pt-4"><h3 class="mt-0 mb-3.5 text-blue-950">Bí tích <small class="font-normal text-slate-500">(nếu đã lãnh nhận)</small></h3><div class="repeat-form-grid grid gap-3">
+                <% [1, 2, 3].forEach(index => { %><div class="repeat-form-row grid grid-cols-[110px_1fr_1.4fr_1fr] items-center gap-2 text-[13px] font-bold text-slate-700 max-[760px]:grid-cols-1"><strong class="text-xs text-slate-500">Bí tích <%= index %></strong><select data-sacrament="<%= index %>" data-field="loai_bi_tich"><option value="">Chưa nhập</option><option>Rửa tội</option><option>Xưng tội & Rước lễ</option><option>Thêm sức</option></select><input data-sacrament="<%= index %>" data-field="ngay_lanh_nhan" type="date"></div><% }) %>
             </div></section><p class="modal-error" id="create-student-error"></p>
-        </div><div class="modal-actions"><button type="button" class="secondary-button" data-close="create-student-modal">Hủy</button><button type="submit" class="primary-button"><i class="fa-solid fa-floppy-disk"></i> Lưu thiếu nhi</button></div>
+        </div><div class="modal-actions flex justify-end gap-2.5 border-t border-slate-200 px-[22px] py-[18px]"><button type="button" class="secondary-button cursor-pointer rounded bg-slate-200 px-2.5 py-2 text-xs font-bold text-slate-600" data-close="create-student-modal">Hủy</button><button type="submit" class="primary-button cursor-pointer rounded bg-blue-700 px-2.5 py-2 text-xs font-bold text-white"><i class="fa-solid fa-floppy-disk"></i> Lưu thiếu nhi</button></div>
     </form>
 </dialog>
 
-<dialog class="tk-modal" id="status-modal">
-    <div class="modal-heading"><h2>Đổi trạng thái học</h2><button type="button" class="close-button" data-close="status-modal">&times;</button></div>
-    <div class="modal-content"><label for="status-value">Trạng thái mới</label><select id="status-value"><option>Đang học</option><option>Chuyển xứ</option><option>Nghỉ học</option></select><p class="modal-error" id="status-error"></p></div>
-    <div class="modal-actions"><button type="button" class="secondary-button" data-close="status-modal">Hủy</button><button type="button" class="primary-button" id="save-status">Lưu trạng thái</button></div>
+<dialog class="tk-modal w-[min(620px,calc(100%-32px))] border-0 bg-white p-0 shadow-[0_20px_60px_rgba(15,23,42,0.25)] backdrop:bg-slate-900/45 open:fixed open:inset-0 open:m-auto open:h-fit open:max-h-[calc(100vh-32px)] open:overflow-y-auto" id="status-modal">
+    <div class="modal-heading flex items-center justify-between border-b border-slate-200 px-[22px] py-[18px]"><h2 class="m-0 text-blue-950">Đổi trạng thái học</h2><button type="button" class="close-button cursor-pointer border-0 bg-transparent text-[26px] text-slate-500" data-close="status-modal">&times;</button></div>
+    <div class="modal-content p-[22px] [&_label]:font-bold [&_label]:text-slate-700 [&_select]:mt-2 [&_select]:w-full [&_select]:rounded [&_select]:border [&_select]:border-slate-300 [&_select]:px-3 [&_select]:py-2.5"><label for="status-value">Trạng thái mới</label><select id="status-value"><option>Đang học</option><option>Chuyển xứ</option><option>Nghỉ học</option></select><p class="modal-error text-red-700" id="status-error"></p></div>
+    <div class="modal-actions flex justify-end gap-2.5 border-t border-slate-200 px-[22px] py-[18px]"><button type="button" class="secondary-button cursor-pointer rounded bg-slate-200 px-2.5 py-2 text-xs font-bold text-slate-600" data-close="status-modal">Hủy</button><button type="button" class="primary-button cursor-pointer rounded bg-blue-700 px-2.5 py-2 text-xs font-bold text-white" id="save-status">Lưu trạng thái</button></div>
 </dialog>
 
-<dialog class="tk-modal" id="transfer-modal">
-    <div class="modal-heading"><h2>Chuyển thiếu nhi sang lớp</h2><button type="button" class="close-button" data-close="transfer-modal">&times;</button></div>
-    <div class="modal-content"><label for="target-class">Lớp mới</label><select id="target-class"></select><p class="modal-error" id="transfer-error"></p></div>
-    <div class="modal-actions"><button type="button" class="secondary-button" data-close="transfer-modal">Hủy</button><button type="button" class="primary-button" id="save-transfer">Chuyển lớp</button></div>
+<dialog class="tk-modal w-[min(620px,calc(100%-32px))] border-0 bg-white p-0 shadow-[0_20px_60px_rgba(15,23,42,0.25)] backdrop:bg-slate-900/45 open:fixed open:inset-0 open:m-auto open:h-fit open:max-h-[calc(100vh-32px)] open:overflow-y-auto" id="transfer-modal">
+    <div class="modal-heading flex items-center justify-between border-b border-slate-200 px-[22px] py-[18px]"><h2 class="m-0 text-blue-950">Chuyển thiếu nhi sang lớp</h2><button type="button" class="close-button cursor-pointer border-0 bg-transparent text-[26px] text-slate-500" data-close="transfer-modal">&times;</button></div>
+    <div class="modal-content p-[22px] [&_label]:font-bold [&_label]:text-slate-700 [&_select]:mt-2 [&_select]:w-full [&_select]:rounded [&_select]:border [&_select]:border-slate-300 [&_select]:px-3 [&_select]:py-2.5"><label for="target-class">Lớp mới</label><select id="target-class"></select><p class="modal-error text-red-700" id="transfer-error"></p></div>
+    <div class="modal-actions flex justify-end gap-2.5 border-t border-slate-200 px-[22px] py-[18px]"><button type="button" class="secondary-button cursor-pointer rounded bg-slate-200 px-2.5 py-2 text-xs font-bold text-slate-600" data-close="transfer-modal">Hủy</button><button type="button" class="primary-button cursor-pointer rounded bg-blue-700 px-2.5 py-2 text-xs font-bold text-white" id="save-transfer">Chuyển lớp</button></div>
 </dialog>
 
 <script src="/js/truong-khoi/truong-khoi-lop.js" defer></script>
