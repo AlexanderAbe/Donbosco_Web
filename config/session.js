@@ -23,7 +23,7 @@ module.exports = session({
   proxy: true,
   cookie: {
     maxAge: 60 * 60 * 1000, // 60 phút
-    secure: false,
+    //secure: false,
     secure: process.env.NODE_ENV === "production",
     httpOnly: true,
     sameSite: "lax",
