@@ -8659,6 +8659,73 @@
       flex-direction: column;
     }
   }
+  @media screen and (min-width: 701px) and (max-width: 1024px) {
+    body.bdh-page-thieu-nhi .tn-page .filter-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+    body.bdh-page-thieu-nhi .tn-page .search-field {
+      grid-column: 1 / -1;
+      flex: unset !important;
+    }
+    body.bdh-page-thieu-nhi .tn-page .filter-toggle {
+      display: inline-flex;
+      grid-column: 1 / -1;
+    }
+    body.bdh-page-thieu-nhi .tn-page .filter-advanced {
+      display: none;
+      grid-column: 1 / -1;
+    }
+    body.bdh-page-thieu-nhi .tn-page .filter-form.filters-expanded .filter-advanced {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+    body.bdh-page-thieu-nhi .tn-page .field-group {
+      min-width: 0 !important;
+      flex: unset !important;
+    }
+    body.bdh-page-thieu-nhi .tn-page .filter-form .btn {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+  }
+  @media screen and (min-width: 601px) and (max-width: 1024px) {
+    body.bdh-page-thieu-nhi .ca-doan-filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    body.bdh-page-thieu-nhi .ca-doan-filters .ca-doan-search {
+      grid-column: 1 / -1;
+    }
+    body.bdh-page-thieu-nhi .ca-doan-advanced-filters {
+      display: none;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    body.bdh-page-thieu-nhi .ca-doan-filters.is-expanded .ca-doan-advanced-filters {
+      display: grid;
+    }
+    body.bdh-page-thieu-nhi .ca-doan-filter-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    body.bdh-page-thieu-nhi .ca-doan-filter-toggle[aria-expanded="true"] {
+      border-color: #94a3b8;
+      background: #f1f5f9;
+    }
+  }
   body.bdh-page-weight {
     --bg-60-main: #fff5f5;
     --bg-60-surface: #ffffff;
