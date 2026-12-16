@@ -1,5 +1,6 @@
 <link rel="stylesheet" href="/css/reset.css">
 <link rel="stylesheet" href="/css/truong-khoi/truong-khoi-score-table.css">
+<link rel="stylesheet" href="/css/table-horizontal-scroll.css">
 
 <main class="tk-class-page box-border min-h-screen min-w-0 w-full p-3 text-slate-700 min-[761px]:p-6"
     data-year-id="<%= selectedYearId %>" data-save-url="/truong-khoi/kiem-tra/entry-save"
@@ -44,7 +45,7 @@
         </div>
 
         <div class="score-card min-w-0 w-full">
-            <div class="score-table-scroll min-w-0 w-full overflow-auto">
+            <div class="score-table-scroll min-w-0 w-full overflow-auto" data-drag-scroll>
                 <table class="score-grid">
                     <thead>
                         <tr>
@@ -164,3 +165,4 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/exam-cell-locks.js" defer></script>
 <script src="/js/truong-khoi/truong-khoi-kiem-tra.js" defer></script>
+<script src="/js/table-horizontal-scroll.js" defer></script>

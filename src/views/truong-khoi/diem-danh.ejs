@@ -1,6 +1,7 @@
 <link rel="stylesheet" href="/css/reset.css">
 <link rel="stylesheet" href="/css/truong-khoi/truong-khoi-score-table.css">
 <link rel="stylesheet" href="/css/truong-khoi/truong-khoi-diem-danh-table.css">
+<link rel="stylesheet" href="/css/table-horizontal-scroll.css">
 
 <main class="tk-class-page box-border min-h-screen min-w-0 w-full p-3 text-slate-700 min-[761px]:p-6"
     data-year-id="<%= selectedYearId || '' %>" data-save-url="/truong-khoi/diem-danh/entry-save"
@@ -73,7 +74,7 @@
         <p class="attendance-legend">- Có mặt · S Sớm · T Trễ · P Vắng phép · V Vắng KP · Nhập mã để sửa, xóa ô để bỏ điểm danh</p>
 
         <div class="score-card min-w-0 w-full">
-            <div class="score-table-scroll min-w-0 w-full overflow-auto">
+            <div class="score-table-scroll min-w-0 w-full overflow-auto" data-drag-scroll>
                 <table class="score-grid attendance-grid" aria-label="Bảng điểm danh toàn khối">
                     <thead>
                         <tr>
@@ -176,3 +177,4 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/attendance-cell-locks.js" defer></script>
 <script src="/js/truong-khoi/truong-khoi-diem-danh.js" defer></script>
+<script src="/js/table-horizontal-scroll.js" defer></script>

@@ -1,0 +1,24 @@
+[data-drag-scroll] {
+    scrollbar-color:#94a3b8 #e2e8f0;
+    scrollbar-width:auto;
+}
+[data-drag-scroll]::-webkit-scrollbar {
+    height:12px;
+}
+[data-drag-scroll]::-webkit-scrollbar-track {
+    border-radius:9999px;
+    background:#e2e8f0;
+}
+[data-drag-scroll]::-webkit-scrollbar-thumb {
+    border:2px solid #e2e8f0;
+    border-radius:9999px;
+    background:#94a3b8;
+}
+[data-drag-scroll] thead th {
+    cursor:grab;
+}
+[data-drag-scroll].is-dragging,
+[data-drag-scroll].is-dragging * {
+    cursor:grabbing !important;
+    user-select:none;
+}
