@@ -1,3 +1,61 @@
+.attendance-date-range {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-end;
+    gap:8px;
+    margin:-4px 0 12px;
+    font-family:Inter,ui-sans-serif,system-ui,sans-serif;
+}
+.attendance-date-field {
+    display:grid;
+    gap:4px;
+    color:#475569;
+    font-size:11px;
+    font-weight:600;
+}
+.attendance-date-field input {
+    box-sizing:border-box;
+    height:36px;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    background:#fff;
+    padding:0 10px;
+    color:#334155;
+    font:500 13px Inter,ui-sans-serif,system-ui,sans-serif;
+}
+.attendance-date-field input:focus {
+    outline:2px solid rgba(251,191,36,.4);
+    border-color:#fbbf24;
+}
+.attendance-date-range button,
+.attendance-date-range a {
+    display:inline-flex;
+    min-height:36px;
+    align-items:center;
+    justify-content:center;
+    border:1px solid #fcd34d;
+    border-radius:10px;
+    background:#fffbeb;
+    padding:0 12px;
+    color:#b45309;
+    font:600 12px Inter,ui-sans-serif,system-ui,sans-serif;
+    text-decoration:none;
+    cursor:pointer;
+}
+.attendance-date-range button:hover,
+.attendance-date-range a:hover {
+    background:#fef3c7;
+}
+.attendance-date-range a {
+    border-color:#e2e8f0;
+    background:#fff;
+    color:#475569;
+}
+.attendance-date-range-hint {
+    padding-bottom:9px;
+    color:#64748b;
+    font-size:11px;
+}
 .attendance-legend {
     overflow:hidden;
     margin:-8px 0 12px;

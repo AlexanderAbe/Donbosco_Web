@@ -28,6 +28,7 @@ const attendanceSessionsByWeekday = new Map([
     [2, ['Lễ Thứ 3']],
     [4, ['Lễ Thứ 5']]
 ]);
+const MAX_ATTENDANCE_RANGE_DAYS = 31;
 
 const getId = value => {
     const id = Number(value);
@@ -82,9 +83,27 @@ const formatDateKey = (value) => {
     ].join('-');
 };
 
-const getAttendanceDateRange = () => {
+const getAttendanceDateRange = query => {
+    if (query.from !== undefined || query.to !== undefined) {
+        const startDate = typeof query.from === 'string' ? query.from : '';
+        const endDate = typeof query.to === 'string' ? query.to : '';
+        const rangeLength = (
+            Date.parse(`${endDate}T00:00:00.000Z`) - Date.parse(`${startDate}T00:00:00.000Z`)
+        ) / 86400000 + 1;
+        if (getWeekday(startDate) === null || getWeekday(endDate) === null
+            || !Number.isInteger(rangeLength) || rangeLength < 1
+            || rangeLength > MAX_ATTENDANCE_RANGE_DAYS) {
+            return null;
+        }
+        return { startDate, endDate };
+    }
+
     const today = new Date();
-    const startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 30);
+    const startDate = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        today.getDate() - (MAX_ATTENDANCE_RANGE_DAYS - 1)
+    );
     return {
         startDate: formatDateKey(startDate),
         endDate: formatDateKey(today)
@@ -232,7 +251,10 @@ const DiemDanhController = {
         try {
             const years = await LopModel.getAcademicYears(req.session.user.id_glv);
             const { selectedYearId } = getCurrentYear(years, req.session);
-            const dateRange = getAttendanceDateRange();
+            const dateRange = getAttendanceDateRange(req.query);
+            if (!dateRange) {
+                return res.status(400).send('Khoảng ngày lọc phải hợp lệ và không vượt quá 31 ngày.');
+            }
             const rawAttendance = selectedYearId
                 ? await DiemDanhModel.getPageData(
                     req.session.user.id_glv,
@@ -253,6 +275,8 @@ const DiemDanhController = {
                 title: 'Quản lý điểm danh',
                 layout: 'layouts/truong-khoi-layout',
                 selectedYearId,
+                attendanceStartDate: dateRange.startDate,
+                attendanceEndDate: dateRange.endDate,
                 attendance: attendanceData.attendance,
                 attendanceSummary: attendanceData.summaryRows,
                 dateGroups: attendanceData.dateGroups,

@@ -58,6 +58,18 @@
                 <span>Xuất file</span>
             </button>
         </div>
+        <form id="attendance-date-range" class="attendance-date-range" action="/truong-khoi/diem-danh" method="GET">
+            <label class="attendance-date-field" for="attendance-range-from">
+                <span>Từ ngày</span>
+                <input id="attendance-range-from" type="date" name="from" value="<%= attendanceStartDate %>" required>
+            </label>
+            <label class="attendance-date-field" for="attendance-range-to">
+                <span>Đến ngày</span>
+                <input id="attendance-range-to" type="date" name="to" value="<%= attendanceEndDate %>" required>
+            </label>
+            <button type="submit">Lọc</button>
+            <span class="attendance-date-range-hint">Tối đa 31 ngày</span>
+        </form>
         <p class="attendance-legend">- Có mặt · S Sớm · T Trễ · P Vắng phép · V Vắng KP · Nhập mã để sửa, xóa ô để bỏ điểm danh</p>
 
         <div class="score-card min-w-0 w-full">

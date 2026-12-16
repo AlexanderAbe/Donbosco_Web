@@ -7,10 +7,29 @@
     const saveStatus = document.getElementById('attendance-save-status');
     const saveStatusText = document.getElementById('attendance-save-status-text');
     const empty = document.getElementById('attendance-no-results');
+    const dateRangeForm = document.getElementById('attendance-date-range');
+    const dateRangeStart = document.getElementById('attendance-range-from');
+    const dateRangeEnd = document.getElementById('attendance-range-to');
     const rows = [...document.querySelectorAll('[data-attendance-row]')];
     const inputs = [...document.querySelectorAll('.attendance-code-input')];
     const tableScroll = document.querySelector('.score-table-scroll');
     if (!page || !search || !clearSearchButton || !classFilter || !exportButton || !rows.length || !tableScroll) return;
+
+    dateRangeForm.addEventListener('submit', event => {
+        const startDate = Date.parse(`${dateRangeStart.value}T00:00:00.000Z`);
+        const endDate = Date.parse(`${dateRangeEnd.value}T00:00:00.000Z`);
+        const rangeLength = (endDate - startDate) / 86400000 + 1;
+        if (!Number.isInteger(rangeLength) || rangeLength < 1 || rangeLength > 31) {
+            event.preventDefault();
+            dateRangeEnd.setCustomValidity('Khoảng ngày lọc tối đa 31 ngày.');
+            dateRangeEnd.reportValidity();
+            return;
+        }
+        dateRangeEnd.setCustomValidity('');
+    });
+    [dateRangeStart, dateRangeEnd].forEach(input =>
+        input.addEventListener('input', () => dateRangeEnd.setCustomValidity(''))
+    );
 
     const statusCodeByLabel = new Map([
         ['Có mặt', '-'],

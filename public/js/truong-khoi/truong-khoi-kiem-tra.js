@@ -226,7 +226,6 @@
     });
     updateSearchClearButton();
     classFilter.addEventListener('change', applyFilters);
-    lowScoreFilter.addEventListener('change', applyFilters);
 
     exportButton.addEventListener('click', async () => {
         exportButton.disabled = true;
