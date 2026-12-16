@@ -184,6 +184,9 @@ const KyLuatController = {
             const months = getAcademicMonths(selectedYear.nien_khoa);
             const selectedDiscipline = normalizeDiscipline(allDiscipline)
                 .filter(item => selectedKeys.has(`${item.id_tn}:${item.id_lop}`));
+            const gradeNames = [...new Set(selectedDiscipline
+                .map(item => String(item.ten_khoi || '').trim())
+                .filter(Boolean))];
             const rows = [
                 ['STT', 'MSTN', 'Tên thánh', 'Họ và tên lót', 'Tên', 'Lớp',
                     ...months.map(({ month, year }) => `Tháng ${month} - ${year}`), 'Điểm trung bình'],
@@ -203,7 +206,7 @@ const KyLuatController = {
             ];
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'Điểm kỷ luật');
-            return sendXlsx(res, workbook, 'diem-ky-luat-truong-khoi');
+            return sendXlsx(res, workbook, `diem-ky-luat-${gradeNames.join('-') || 'truong-khoi'}`);
         } catch (error) {
             console.error('Lỗi xuất file điểm kỷ luật trưởng khối:', error);
             return res.status(500).json({ error: 'Không thể xuất file Excel điểm kỷ luật.' });

@@ -393,6 +393,9 @@ const DiemDanhController = {
             const selectedStudents = report.students.filter(item =>
                 selectedKeys.has(`${item.id_tn}:${item.id_lop}`)
             );
+            const gradeNames = [...new Set(selectedStudents
+                .map(item => String(item.ten_khoi || '').trim())
+                .filter(Boolean))];
             const rows = [
                 ['STT', 'MSTN', 'Tên thánh', 'Họ và tên lót', 'Tên', 'Lớp',
                     ...report.dateGroups.map(group => `${group.label} - ${group.sessionType}`)],
@@ -414,7 +417,7 @@ const DiemDanhController = {
             ];
             const workbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), 'Điểm danh');
-            return sendXlsx(res, workbook, 'diem-danh-truong-khoi');
+            return sendXlsx(res, workbook, `diem-danh-${gradeNames.join('-') || 'truong-khoi'}`);
         } catch (error) {
             console.error('Lỗi xuất file điểm danh trưởng khối:', error);
             return res.status(500).json({ error: 'Không thể xuất file Excel điểm danh.' });
