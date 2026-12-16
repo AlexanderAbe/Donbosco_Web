@@ -840,6 +840,9 @@
   .min-w-175 {
     min-width: calc(var(--spacing) * 175);
   }
+  .min-w-\[34rem\] {
+    min-width: 34rem;
+  }
   .min-w-\[200px\] {
     min-width: 200px;
   }

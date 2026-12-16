@@ -116,36 +116,63 @@ const DashboardModel = {
                   WHERE tk.id_glv = $1 AND tk.id_khoi = l.id_khoi
                     AND tk.id_cau_hinh_nam_hoc = $2
               )`;
-        const [classResult, statusResult, glvResult, examResult, disciplineResult, attendanceAlertsResult] = await Promise.all([
+        const [classResult, statusResult, glvResult, attendanceHistoryResult] = await Promise.all([
             pool.query(`SELECT classes.id_lop, classes.ten_lop, COUNT(pl.id_tn)::int AS student_count, COUNT(pl.id_tn) FILTER (WHERE tn.gioi_tinh = 'Nam')::int AS male_count, COUNT(pl.id_tn) FILTER (WHERE tn.gioi_tinh = 'Nữ')::int AS female_count FROM (${blockClasses}) classes LEFT JOIN PHAN_LOP pl ON pl.id_lop = classes.id_lop AND pl.id_cau_hinh_nam_hoc = $2 LEFT JOIN THIEU_NHI tn ON tn.id_tn = pl.id_tn GROUP BY classes.id_lop, classes.ten_lop, classes.stt ORDER BY classes.stt, classes.ten_lop`, [idGlv, yearId]),
             pool.query(`WITH status_counts AS (SELECT pl.trang_thai::text AS trang_thai, COUNT(DISTINCT pl.id_tn)::int AS student_count FROM PHAN_LOP pl JOIN LOP_HOC l ON l.id_lop = pl.id_lop WHERE pl.id_cau_hinh_nam_hoc = $2 AND EXISTS (SELECT 1 FROM PHAN_CONG_TRUONG_KHOI tk WHERE tk.id_glv = $1 AND tk.id_khoi = l.id_khoi AND tk.id_cau_hinh_nam_hoc = $2) GROUP BY pl.trang_thai), status_names AS (SELECT trang_thai FROM status_counts UNION SELECT 'Nghỉ học') SELECT status_names.trang_thai, COALESCE(status_counts.student_count, 0)::int AS student_count FROM status_names LEFT JOIN status_counts USING (trang_thai) ORDER BY CASE status_names.trang_thai WHEN 'Đang học' THEN 1 WHEN 'Chuyển xứ' THEN 2 WHEN 'Nghỉ học' THEN 3 ELSE 4 END, status_names.trang_thai`, [idGlv, yearId]),
             pool.query(`SELECT classes.id_lop, classes.ten_lop, classes.ten_khoi, COUNT(DISTINCT pc.id_glv)::int AS glv_count FROM (${blockClasses}) classes LEFT JOIN PHAN_CONG_GLV pc ON pc.id_lop = classes.id_lop AND pc.id_cau_hinh_nam_hoc = $2 GROUP BY classes.id_lop, classes.ten_lop, classes.ten_khoi, classes.stt HAVING COUNT(DISTINCT pc.id_glv) = 0 ORDER BY classes.stt, classes.ten_lop`, [idGlv, yearId]),
-            pool.query(`SELECT tn.id_tn, tn.mstn, CONCAT_WS(' ', tn.ten_thanh, tn.ho_va_ten_lot, tn.ten) AS ho_ten, l.ten_lop, dht.stt_bai_ktra, dht.diem_so FROM DIEM_HOC_TAP dht JOIN THIEU_NHI tn ON tn.id_tn = dht.id_tn JOIN PHAN_LOP pl ON pl.id_tn = dht.id_tn AND pl.id_cau_hinh_nam_hoc = dht.id_cau_hinh_nam_hoc JOIN LOP_HOC l ON l.id_lop = pl.id_lop WHERE dht.id_cau_hinh_nam_hoc = $2 AND dht.diem_so < 5 AND EXISTS (SELECT 1 FROM PHAN_CONG_TRUONG_KHOI tk WHERE tk.id_glv = $1 AND tk.id_khoi = l.id_khoi AND tk.id_cau_hinh_nam_hoc = $2) ORDER BY dht.diem_so ASC, tn.ten LIMIT 10`, [idGlv, yearId]),
-            pool.query(`SELECT tn.id_tn, tn.mstn, CONCAT_WS(' ', tn.ten_thanh, tn.ho_va_ten_lot, tn.ten) AS ho_ten, l.ten_lop, dkl.thang, dkl.diem FROM DIEM_KY_LUAT dkl JOIN THIEU_NHI tn ON tn.id_tn = dkl.id_tn JOIN PHAN_LOP pl ON pl.id_tn = dkl.id_tn AND pl.id_cau_hinh_nam_hoc = dkl.id_cau_hinh_nam_hoc JOIN LOP_HOC l ON l.id_lop = pl.id_lop WHERE dkl.id_cau_hinh_nam_hoc = $2 AND dkl.diem < 5 AND EXISTS (SELECT 1 FROM PHAN_CONG_TRUONG_KHOI tk WHERE tk.id_glv = $1 AND tk.id_khoi = l.id_khoi AND tk.id_cau_hinh_nam_hoc = $2) ORDER BY dkl.diem ASC, tn.ten LIMIT 10`, [idGlv, yearId]),
             pool.query(`
-                SELECT DISTINCT score.id_tn, score.mstn,
-                       CONCAT_WS(' ', score.ten_thanh, score.ho_va_ten_lot, score.ten) AS ho_ten,
-                       classes.ten_lop, score.diem_chuyen_can
-                FROM (${blockClasses}) classes
-                JOIN PHAN_LOP pl
-                    ON pl.id_lop = classes.id_lop
-                    AND pl.id_cau_hinh_nam_hoc = $2
-                    AND pl.trang_thai = 'Đang học'
-                JOIN vw_bang_diem_realtime score
-                    ON score.id_tn = pl.id_tn
-                    AND score.id_lop = pl.id_lop
-                    AND score.id_cau_hinh_nam_hoc = pl.id_cau_hinh_nam_hoc
-                WHERE score.diem_chuyen_can < 5
-                ORDER BY score.diem_chuyen_can, ho_ten
+                WITH assigned_classes AS (
+                    SELECT l.id_lop
+                    FROM LOP_HOC l
+                    JOIN PHAN_CONG_TRUONG_KHOI tk
+                        ON tk.id_khoi = l.id_khoi
+                        AND tk.id_cau_hinh_nam_hoc = l.id_cau_hinh_nam_hoc
+                    WHERE tk.id_glv = $1
+                      AND tk.id_cau_hinh_nam_hoc = $2
+                ), active_students AS (
+                    SELECT DISTINCT pl.id_tn, pl.id_lop
+                    FROM assigned_classes classes
+                    JOIN PHAN_LOP pl
+                        ON pl.id_lop = classes.id_lop
+                        AND pl.id_cau_hinh_nam_hoc = $2
+                        AND pl.trang_thai = 'Đang học'
+                ), recent_sessions AS (
+                    SELECT dd.ngay_diem_danh, dd.loai_buoi
+                    FROM active_students students
+                    JOIN DIEM_DANH dd
+                        ON dd.id_tn = students.id_tn
+                        AND dd.id_lop = students.id_lop
+                    WHERE dd.ngay_diem_danh <= CURRENT_DATE
+                    GROUP BY dd.ngay_diem_danh, dd.loai_buoi
+                    ORDER BY dd.ngay_diem_danh DESC, dd.loai_buoi
+                    LIMIT 5
+                )
+                SELECT TO_CHAR(sessions.ngay_diem_danh, 'DD/MM/YYYY') AS ngay_diem_danh,
+                       sessions.loai_buoi,
+                       COUNT(*) FILTER (
+                           WHERE dd.trang_thai IN ('Có mặt', 'Đi sớm', 'Đi trễ')
+                       )::int AS present_count,
+                       COUNT(*) FILTER (
+                           WHERE dd.trang_thai IN ('Vắng phép', 'Vắng không phép')
+                       )::int AS absent_count,
+                       COUNT(*) FILTER (WHERE dd.id_diem_danh IS NULL)::int AS unmarked_count,
+                       COUNT(*)::int AS total_count
+                FROM recent_sessions sessions
+                CROSS JOIN active_students students
+                LEFT JOIN DIEM_DANH dd
+                    ON dd.id_tn = students.id_tn
+                    AND dd.id_lop = students.id_lop
+                    AND dd.ngay_diem_danh = sessions.ngay_diem_danh
+                    AND dd.loai_buoi = sessions.loai_buoi
+                GROUP BY sessions.ngay_diem_danh, sessions.loai_buoi
+                ORDER BY sessions.ngay_diem_danh DESC, sessions.loai_buoi
             `, [idGlv, yearId])
         ]);
         return {
             classStats: classResult.rows,
             statusStats: statusResult.rows,
             classesWithoutGlv: glvResult.rows,
-            lowExamScores: examResult.rows,
-            lowDisciplineScores: disciplineResult.rows,
-            attendanceAlerts: attendanceAlertsResult.rows
+            attendanceHistory: attendanceHistoryResult.rows
         };
     }
 };

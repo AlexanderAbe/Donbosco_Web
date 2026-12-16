@@ -10,11 +10,6 @@
 
     <%- include('../partials/stat-grid-truong-khoi', { stats }) %>
 
-    <section class="dashboard-note mt-6 flex items-start gap-3 border border-blue-200 bg-blue-50 px-4 py-4 text-blue-900">
-        <i class="fa-solid fa-circle-info"></i>
-        <div><strong class="block">Phạm vi thống kê</strong><p class="mt-1 mb-0 text-slate-600">Số liệu được tính từ các lớp thuộc khối và niên khóa đang chọn.</p></div>
-    </section>
-
     <% if (sacramentBlocks && sacramentBlocks.some(block => block.is_bi_tich)) { %>
         <section class="dashboard-note sacrament-action mt-6 flex items-center justify-between gap-3 border border-blue-200 bg-blue-50 px-4 py-4 text-blue-900 max-[600px]:flex-col max-[600px]:items-start">
             <div><strong class="block"><i class="fa-solid fa-cross"></i> Cập nhật bí tích theo khối</strong><p class="mt-1 mb-0 text-slate-600">Tạo cùng một bí tích cho các em trong khối đã được đánh dấu.</p></div>
@@ -35,7 +30,7 @@
         </dialog>
     <% } %>
 
-    <div class="dashboard-panels mt-4.5 grid grid-cols-1 gap-4.5 min-[621px]:grid-cols-2 max-[900px]:grid-cols-2">
+    <div class="dashboard-panels mt-4.5 grid grid-cols-1 gap-4.5 min-[621px]:grid-cols-2">
         <section class="dashboard-panel min-w-0 border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
             <div class="panel-heading flex items-center justify-between gap-3.5 border-b border-slate-200 px-4.5 py-4"><h2 class="m-0 text-[17px] text-blue-950">Số lượng theo lớp</h2><span class="whitespace-nowrap text-xs font-bold text-slate-500"><%= classStats.length %> lớp</span></div>
             <% if (!classStats.length) { %><p class="panel-empty m-0 px-4.5 py-6 text-slate-500">Chưa có dữ liệu lớp.</p><% } else { %>
@@ -54,60 +49,38 @@
         </section>
         <section class="dashboard-panel min-w-0 border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
             <div class="panel-heading flex items-center justify-between gap-3.5 border-b border-slate-200 px-4.5 py-4">
-                <div>
-                    <span class="block text-xs font-bold uppercase tracking-wide text-slate-500">Cần quan tâm</span>
-                    <h2 class="m-0 text-[17px] text-blue-950">Cảnh báo theo khối</h2>
+                <h2 class="m-0 text-[17px] text-blue-950">Lịch sử điểm danh</h2>
+                <span class="whitespace-nowrap text-xs font-bold text-slate-500">5 buổi gần nhất</span>
+            </div>
+            <% if (!attendanceHistory.length) { %>
+                <p class="panel-empty m-0 px-4.5 py-6 text-slate-500">Chưa có dữ liệu điểm danh cho khối.</p>
+            <% } else { %>
+                <p class="m-0 px-4.5 pt-3 text-xs text-slate-500">Có mặt bao gồm cả đi sớm và đi trễ; chưa điểm danh không tính là vắng.</p>
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[34rem] border-collapse text-left text-sm">
+                        <thead>
+                            <tr>
+                                <th class="whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-500">Ngày</th>
+                                <th class="whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-500">Buổi</th>
+                                <th class="whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-right text-xs font-bold text-slate-500">Có mặt / Sĩ số</th>
+                                <th class="whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-right text-xs font-bold text-slate-500">Vắng</th>
+                                <th class="whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-right text-xs font-bold text-slate-500">Chưa điểm danh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% attendanceHistory.forEach(item => { %>
+                                <tr>
+                                    <td class="whitespace-nowrap border-b border-slate-100 px-3 py-2.5 text-slate-700"><%= item.ngay_diem_danh %></td>
+                                    <td class="border-b border-slate-100 px-3 py-2.5 text-slate-700"><%= item.loai_buoi %></td>
+                                    <td class="whitespace-nowrap border-b border-slate-100 px-3 py-2.5 text-right font-semibold text-green-700"><%= item.present_count %> / <%= item.total_count %></td>
+                                    <td class="whitespace-nowrap border-b border-slate-100 px-3 py-2.5 text-right font-semibold text-red-700"><%= item.absent_count %></td>
+                                    <td class="whitespace-nowrap border-b border-slate-100 px-3 py-2.5 text-right text-slate-600"><%= item.unmarked_count %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
                 </div>
-                <i class="fa-solid fa-bell text-blue-700"></i>
-            </div>
-            <div class="alert-tabs" role="tablist" aria-label="Nhóm cảnh báo">
-                <button type="button" class="alert-tab is-active" id="tk-attendance-alert-tab" role="tab" aria-selected="true" aria-controls="tk-attendance-alert-panel" tabindex="0">
-                    Chuyên cần <span><%= attendanceAlerts.length %></span>
-                </button>
-                <button type="button" class="alert-tab" id="tk-discipline-alert-tab" role="tab" aria-selected="false" aria-controls="tk-discipline-alert-panel" tabindex="-1">
-                    Kỷ luật <span><%= lowDisciplineScores.length %></span>
-                </button>
-                <button type="button" class="alert-tab" id="tk-score-alert-tab" role="tab" aria-selected="false" aria-controls="tk-score-alert-panel" tabindex="-1">
-                    Học tập <span><%= lowExamScores.length %></span>
-                </button>
-            </div>
-            <section class="alert-tab-panel" id="tk-attendance-alert-panel" role="tabpanel" aria-labelledby="tk-attendance-alert-tab" tabindex="0">
-                <% if (!attendanceAlerts.length) { %>
-                    <p class="panel-empty m-0 px-4.5 py-6 text-green-800">Chưa có thiếu nhi nào có điểm chuyên cần dưới 5.</p>
-                <% } else { %>
-                    <div class="alert-table-wrap">
-                        <table class="alert-table">
-                            <thead><tr><th>Mã TN</th><th>Họ tên</th><th>Lớp</th><th>Điểm chuyên cần</th></tr></thead>
-                            <tbody><% attendanceAlerts.forEach(item => { %><tr><td><%= item.mstn || '-' %></td><td><%= item.ho_ten %></td><td><%= item.ten_lop %></td><td><%= item.diem_chuyen_can %></td></tr><% }) %></tbody>
-                        </table>
-                    </div>
-                <% } %>
-            </section>
-            <section class="alert-tab-panel" id="tk-discipline-alert-panel" role="tabpanel" aria-labelledby="tk-discipline-alert-tab" tabindex="0" hidden>
-                <% if (!lowDisciplineScores.length) { %>
-                    <p class="panel-empty m-0 px-4.5 py-6 text-green-800">Chưa có điểm kỷ luật thấp.</p>
-                <% } else { %>
-                    <div class="alert-table-wrap">
-                        <table class="alert-table">
-                            <thead><tr><th>Mã TN</th><th>Họ tên</th><th>Lớp</th><th>Tháng</th><th>Điểm</th></tr></thead>
-                            <tbody><% lowDisciplineScores.forEach(item => { %><tr><td><%= item.mstn || '-' %></td><td><%= item.ho_ten %></td><td><%= item.ten_lop %></td><td><%= item.thang %></td><td><%= item.diem %></td></tr><% }) %></tbody>
-                        </table>
-                    </div>
-                <% } %>
-            </section>
-            <section class="alert-tab-panel" id="tk-score-alert-panel" role="tabpanel" aria-labelledby="tk-score-alert-tab" tabindex="0" hidden>
-                <% if (!lowExamScores.length) { %>
-                    <p class="panel-empty m-0 px-4.5 py-6 text-green-800">Chưa có điểm kiểm tra thấp.</p>
-                <% } else { %>
-                    <div class="alert-table-wrap">
-                        <table class="alert-table">
-                            <thead><tr><th>Mã TN</th><th>Họ tên</th><th>Lớp</th><th>Bài</th><th>Điểm</th></tr></thead>
-                            <tbody><% lowExamScores.forEach(item => { %><tr><td><%= item.mstn || '-' %></td><td><%= item.ho_ten %></td><td><%= item.ten_lop %></td><td><%= item.stt_bai_ktra %></td><td><%= item.diem_so %></td></tr><% }) %></tbody>
-                        </table>
-                    </div>
-                <% } %>
-            </section>
-        </section>
+            <% } %>
         </section>
     </div>
 </main>
