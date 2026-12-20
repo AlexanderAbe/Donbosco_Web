@@ -189,3 +189,20 @@ body.bdh-page-dashboard .modal-body {
         justify-content: center;
     }
 }
+body.bdh-page-dashboard .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+@media (max-width: 1024px) {
+    body.bdh-page-dashboard .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    body.bdh-page-dashboard .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

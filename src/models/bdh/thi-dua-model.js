@@ -10,21 +10,15 @@ const ThiDuaModel = {
         return rows;
     },
 
-    async isMonthClosed(yearId, thang) {
-        const { rows } = await pool.query(`
-            SELECT EXISTS (
-                SELECT 1
-                FROM CHUYEN_CAN_THANG_DA_CHOT
-                WHERE id_cau_hinh_nam_hoc = $1 AND thang = $2
-            ) AS is_closed
-        `, [yearId, thang]);
-        return rows[0].is_closed;
-    },
-
     async getThiDuaTheoThang(yearId, thang) {
         const query = `
-            WITH LopSiSo AS (
-                SELECT pl.id_lop, COUNT(pl.id_tn) AS so_luong_tn
+            WITH SoBuoiChuaNhat AS (
+                SELECT COUNT(*)::int AS so_buoi_cn
+                FROM public.fn_chuyen_can_buoi_hoc_thang($1::int, $2::int)
+                WHERE loai_buoi = 'Lễ Chúa Nhật'
+            ),
+            LopSiSo AS (
+                SELECT pl.id_lop, COUNT(pl.id_tn)::int AS so_luong_tn
                 FROM PHAN_LOP pl
                 WHERE pl.id_cau_hinh_nam_hoc = $1 AND pl.trang_thai = 'Đang học'
                 GROUP BY pl.id_lop
@@ -32,46 +26,53 @@ const ThiDuaModel = {
             DiemKL AS (
                 SELECT pl.id_lop, SUM(dk.diem) AS diem_kl
                 FROM DIEM_KY_LUAT dk
-                JOIN PHAN_LOP pl ON dk.id_tn = pl.id_tn
-                    AND pl.id_cau_hinh_nam_hoc = $1
-                    AND pl.trang_thai = 'Đang học'
+                JOIN PHAN_LOP pl
+                  ON dk.id_tn = pl.id_tn
+                 AND pl.id_cau_hinh_nam_hoc = $1
+                 AND pl.trang_thai = 'Đang học'
                 WHERE dk.thang = $2 AND dk.id_cau_hinh_nam_hoc = $1
                 GROUP BY pl.id_lop
             ),
             DiemCC AS (
                 SELECT pl.id_lop, SUM(dc.diem_chuyen_can) AS diem_cc
                 FROM DIEM_CHUYEN_CAN dc
-                JOIN PHAN_LOP pl ON dc.id_tn = pl.id_tn
-                    AND pl.id_cau_hinh_nam_hoc = $1
-                    AND pl.trang_thai = 'Đang học'
+                JOIN PHAN_LOP pl
+                  ON dc.id_tn = pl.id_tn
+                 AND pl.id_cau_hinh_nam_hoc = $1
+                 AND pl.trang_thai = 'Đang học'
                 WHERE dc.thang = $2 AND dc.id_cau_hinh_nam_hoc = $1
                 GROUP BY pl.id_lop
             ),
             DiemA AS (
-                -- Tính điểm A bằng cách đếm số lượt 'Đi sớm' vào 'Lễ Chúa Nhật'
-                SELECT dd.id_lop, COUNT(dd.id_diem_danh) AS diem_a
+                -- Đếm số lượt 'Đi sớm' vào 'Lễ Chúa Nhật' trong các buổi học hợp lệ của tháng
+                SELECT dd.id_lop, COUNT(dd.id_diem_danh)::int AS diem_a
                 FROM DIEM_DANH dd
                 JOIN LOP_HOC l ON l.id_lop = dd.id_lop
-                JOIN PHAN_LOP pl ON pl.id_tn = dd.id_tn
-                    AND pl.id_lop = dd.id_lop
-                    AND pl.id_cau_hinh_nam_hoc = $1
-                    AND pl.trang_thai = 'Đang học'
-                WHERE EXTRACT(MONTH FROM dd.ngay_diem_danh) = $2
-                  AND l.id_cau_hinh_nam_hoc = $1
+                JOIN public.fn_chuyen_can_buoi_hoc_thang($1::int, $2::int) buoi
+                  ON buoi.ngay_diem_danh = dd.ngay_diem_danh
+                 AND buoi.loai_buoi = dd.loai_buoi
+                WHERE l.id_cau_hinh_nam_hoc = $1
                   AND dd.loai_buoi = 'Lễ Chúa Nhật'
                   AND dd.trang_thai = 'Đi sớm'
                 GROUP BY dd.id_lop
             )
-            SELECT 
-                l.id_lop, 
-                l.ten_lop, 
+            SELECT
+                l.id_lop,
+                l.ten_lop,
+                k.id_khoi,
                 k.ten_khoi,
+                COALESCE(k.is_bi_tich, FALSE) AS is_bi_tich,
+                n.id_nganh,
+                COALESCE(n.ten_nganh, k.ten_khoi) AS ten_nganh,
                 COALESCE(s.so_luong_tn, 0)::int AS so_luong_tn,
                 COALESCE(kl.diem_kl, 0)::numeric(10,2) AS diem_kl,
                 COALESCE(cc.diem_cc, 0)::numeric(10,2) AS diem_cc,
-                COALESCE(a.diem_a, 0)::int AS diem_a
+                COALESCE(a.diem_a, 0)::int AS diem_a,
+                COALESCE(cn.so_buoi_cn, 4)::int AS so_buoi_cn
             FROM LOP_HOC l
             JOIN KHOI k ON k.id_khoi = l.id_khoi
+            LEFT JOIN NGANH n ON n.id_nganh = k.id_nganh
+            CROSS JOIN SoBuoiChuaNhat cn
             LEFT JOIN LopSiSo s ON s.id_lop = l.id_lop
             LEFT JOIN DiemKL kl ON kl.id_lop = l.id_lop
             LEFT JOIN DiemCC cc ON cc.id_lop = l.id_lop
@@ -79,7 +80,7 @@ const ThiDuaModel = {
             WHERE l.id_cau_hinh_nam_hoc = $1
             ORDER BY k.stt ASC, l.ten_lop ASC;
         `;
-        
+
         try {
             const { rows } = await pool.query(query, [yearId, thang]);
             return rows;

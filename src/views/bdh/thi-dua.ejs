@@ -1,100 +1,159 @@
+<link rel="stylesheet" href="/css/reset.css">
+<link rel="stylesheet" href="/css/bdh/bdh-thi-dua.css">
+
 <div class="td-wrapper">
-    <div class="td-card">
-        
-        <!-- Thanh công cụ & Bộ lọc -->
-        <div class="td-filter-bar">
-            <h1 class="td-title">
-                <i class="fas fa-chart-pie"></i> Điểm Thi Đua Tháng <%= selectedMonth %>
-            </h1>
-            
-            <form method="GET" action="/bdh/thi-dua" class="td-form-group">
-                <select name="nien_khoa" class="td-select">
-                    <% academicYears.forEach(year => { %>
-                        <option value="<%= year.id_cau_hinh_nam_hoc %>" <%= String(year.id_cau_hinh_nam_hoc) === String(selectedYearId) ? 'selected' : '' %>>
-                            Niên khóa: <%= year.nien_khoa %>
-                        </option>
-                    <% }) %>
-                </select>
 
-                <select name="thang" class="td-select">
-                    <% for(let i = 1; i <= 12; i++) { %>
-                        <option value="<%= i %>" <%= String(i) === String(selectedMonth) ? 'selected' : '' %>>
-                            Tháng <%= i %>
-                        </option>
-                    <% } %>
-                </select>
+    <!-- CỜ DANH DỰ -->
+    <% if (coDanhDuList && coDanhDuList.length > 0) { %>
+        <section class="td-honor-section">
+            <div class="td-honor-heading">
+                <div class="td-honor-flag">
+                    <i class="fas fa-flag"></i>
+                </div>
+                <div>
+                    <h2>Các lớp lãnh cờ danh dự</h2>
+                    <p>Thành tích nổi bật tháng <%= selectedMonth %></p>
+                </div>
+            </div>
 
-                <button type="submit" class="td-btn">
-                    <i class="fas fa-filter"></i> Lọc
-                </button>
-            </form>
+            <div class="td-honor-grid">
+                <% coDanhDuList.forEach(lop => { %>
+                    <div class="td-honor-card">
+                        <div class="td-honor-top">
+                            <div class="td-honor-badge">
+                                <i class="fas fa-award"></i>
+                            </div>
+                            <span class="td-honor-score"><%= lop.tong_ti_le %>%</span>
+                        </div>
+                        <div class="td-honor-info">
+                            <span class="td-honor-class"><%= lop.ten_lop %></span>
+                            <span class="td-honor-group"><%= lop.nhom_thi_dua %></span>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </section>
+    <% } %>
+
+    <!-- BẢNG ĐIỂM THI ĐUA -->
+    <section class="td-card">
+
+        <!-- HEADER -->
+        <div class="td-card-header">
+            <div class="td-title-group">
+                <div class="td-title-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <div>
+                    <h1>Điểm thi đua</h1>
+                    <p>Kết quả đánh giá các lớp tháng <%= selectedMonth %></p>
+                </div>
+            </div>
+
+            <div class="td-header-actions">
+                <form method="GET" action="/bdh/thi-dua">
+                    <div class="td-select-wrapper">
+                        <i class="far fa-calendar-alt"></i>
+                        <select name="thang" class="td-select" onchange="this.form.submit()">
+                            <% for (let i = 1; i <= 12; i++) { %>
+                                <option value="<%= i %>" <%= String(i) === String(selectedMonth) ? 'selected' : '' %>>
+                                    Tháng <%= i %>
+                                </option>
+                            <% } %>
+                        </select>
+                        <i class="fas fa-chevron-down td-select-arrow"></i>
+                    </div>
+                </form>
+                <a href="/bdh/thi-dua/export-pdf?thang=<%= selectedMonth %>" class="td-btn-pdf">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>Xuất PDF</span>
+                </a>
+            </div>
         </div>
 
-        <!-- Bảng hiển thị (Đã đơn giản hóa tiêu đề, dùng progress bar) -->
+        <!-- CHÚ THÍCH -->
+        <div class="td-legend">
+            <div class="td-legend-item">
+                <span class="td-dot td-dot-kl"></span>
+                Kỷ luật
+            </div>
+            <div class="td-legend-item">
+                <span class="td-dot td-dot-cc"></span>
+                Chuyên cần
+            </div>
+            <div class="td-legend-item">
+                <span class="td-dot td-dot-a"></span>
+                Sớm 7h30
+            </div>
+            <div class="td-legend-item">
+                <span class="td-dot td-dot-total"></span>
+                Tổng hợp
+            </div>
+        </div>
+
+        <!-- TABLE -->
         <div class="td-table-container">
             <table class="td-table">
                 <thead>
                     <tr>
-                        <th class="td-sticky-col">Lớp</th>
-                        <th>Sĩ Số</th>
-                        <th>Kỷ Luật (Điểm / %)</th>
-                        <th>Chuyên Cần (Điểm / %)</th>
-                        <th>Sớm 7h30 (Điểm / %)</th>
-                        <th class="text-right">Tổng Hợp (%)</th>
+                        <th class="td-sticky-col">LỚP</th>
+                        <th class="td-center">SĨ SỐ</th>
+                        <th class="td-center">KỶ LUẬT (ĐIỂM / %)</th>
+                        <th class="td-center">CHUYÊN CẦN (ĐIỂM / %)</th>
+                        <th class="td-center">SỚM 7H30 (ĐIỂM / %)</th>
+                        <th class="td-center">TỔNG HỢP (%)</th>
                     </tr>
                 </thead>
                 <tbody>
                     <% if (danhSachThiDua && danhSachThiDua.length > 0) { %>
                         <% danhSachThiDua.forEach(lop => { %>
                             <tr>
-                                <!-- Lớp & Sĩ số -->
-                                <td class="td-sticky-col"><%= lop.ten_lop %></td>
-                                <td><span class="text-(--text-muted) font-medium"><%= lop.so_luong_tn %> em</span></td>
-                                
-                                <!-- Trực quan hóa Kỷ Luật -->
+                                <td class="td-sticky-col td-class-name"><%= lop.ten_lop %></td>
+                                <td class="td-center td-siso"><%= lop.so_luong_tn %> em</td>
+
+                                <!-- KỶ LUẬT -->
                                 <td>
-                                    <div class="td-progress-wrapper">
-                                        <span class="min-w-6.25 font-semibold"><%= lop.diem_kl %></span>
-                                        <progress class="td-progress-bar td-fill-warning" value="<%= lop.ti_le_kl %>" max="100" aria-label="Tỷ lệ kỷ luật"></progress>
-                                        <span class="td-progress-text text-(--warning)"><%= lop.ti_le_kl %>%</span>
+                                    <div class="td-metric">
+                                        <span class="td-metric-val"><%= lop.diem_kl %></span>
+                                        <div class="td-bar">
+                                            <div class="td-bar-fill td-fill-kl" <%- `style="width: ${lop.ti_le_kl}%;"` %>></div>
+                                        </div>
+                                        <span class="td-metric-pct td-text-kl"><%= lop.ti_le_kl %>%</span>
                                     </div>
                                 </td>
 
-                                <!-- Trực quan hóa Chuyên Cần -->
+                                <!-- CHUYÊN CẦN -->
                                 <td>
-                                    <div class="td-progress-wrapper">
-                                        <span class="min-w-6.25 font-semibold"><%= lop.diem_cc %></span>
-                                        <progress class="td-progress-bar td-fill-primary" value="<%= lop.ti_le_cc %>" max="100" aria-label="Tỷ lệ chuyên cần"></progress>
-                                        <span class="td-progress-text text-(--primary)"><%= lop.ti_le_cc %>%</span>
+                                    <div class="td-metric">
+                                        <span class="td-metric-val"><%= lop.diem_cc %></span>
+                                        <div class="td-bar">
+                                            <div class="td-bar-fill td-fill-cc" <%- `style="width: ${lop.ti_le_cc}%;"` %>></div>
+                                        </div>
+                                        <span class="td-metric-pct td-text-cc"><%= lop.ti_le_cc %>%</span>
                                     </div>
                                 </td>
 
-                                <!-- Trực quan hóa Điểm A -->
+                                <!-- SỚM 7H30 -->
                                 <td>
-                                    <div class="td-progress-wrapper">
-                                        <span class="min-w-6.25 font-semibold"><%= lop.diem_a %></span>
-                                        <progress class="td-progress-bar td-fill-danger" value="<%= lop.ti_le_a %>" max="100" aria-label="Tỷ lệ đi sớm"></progress>
-                                        <span class="td-progress-text text-(--danger)"><%= lop.ti_le_a %>%</span>
+                                    <div class="td-metric">
+                                        <span class="td-metric-val"><%= lop.diem_a %></span>
+                                        <div class="td-bar">
+                                            <div class="td-bar-fill td-fill-a" <%- `style="width: ${lop.ti_le_a}%;"` %>></div>
+                                        </div>
+                                        <span class="td-metric-pct td-text-a"><%= lop.ti_le_a %>%</span>
                                     </div>
                                 </td>
 
-                                <!-- Cột Tổng Tỉ Lệ (Hiển thị Badge dựa trên mức độ) -->
-                                <td class="text-right">
-                                    <% 
-                                        let badgeClass = 'td-badge-average';
-                                        if (lop.tong_ti_le >= 80) badgeClass = 'td-badge-excellent';
-                                        else if (lop.tong_ti_le >= 60) badgeClass = 'td-badge-good';
-                                    %>
-                                    <div class="td-badge <%= badgeClass %>">
-                                        <%= lop.tong_ti_le %>%
-                                    </div>
+                                <!-- TỔNG HỢP -->
+                                <td class="td-center">
+                                    <span class="td-total-pill"><%= lop.tong_ti_le %>%</span>
                                 </td>
                             </tr>
                         <% }) %>
                     <% } else { %>
                         <tr>
-                            <td colspan="6" class="p-12 text-center text-(--text-muted)">
-                                <i class="fas fa-folder-open mb-4 text-2xl text-slate-300"></i>
+                            <td colspan="6" class="td-empty">
+                                <i class="fas fa-folder-open"></i>
                                 <p>Chưa có dữ liệu tổng kết thi đua cho tháng <%= selectedMonth %>.</p>
                             </td>
                         </tr>
@@ -103,5 +162,14 @@
             </table>
         </div>
 
-    </div>
+        <!-- FOOTER -->
+        <% if (danhSachThiDua && danhSachThiDua.length > 0) { %>
+            <div class="td-table-footer">
+                <span><i class="fas fa-info-circle"></i> Tổng <strong><%= danhSachThiDua.length %></strong> lớp đang thống kê</span>
+                <span>Dữ liệu thi đua tháng <strong><%= selectedMonth %></strong></span>
+            </div>
+        <% } %>
+
+    </section>
+
 </div>

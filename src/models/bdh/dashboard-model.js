@@ -1,5 +1,4 @@
 const pool = require('../../../config/database');
-const PDFDocument = require('pdfkit');
 
 const DashboardModel = {
     // 1. Lấy danh sách niên khóa cho bộ lọc
@@ -21,7 +20,6 @@ const DashboardModel = {
     // 2. Lấy các chỉ số KPI và dữ liệu tổng quan theo năm học
     async getDashboardStats(idCauHinhNamHoc) {
         try {
-            // Nếu chưa truyền idCauHinhNamHoc, lấy niên khóa mới nhất làm mặc định
             let currentId = idCauHinhNamHoc;
             if (!currentId) {
                 const latestYear = await pool.query(`
@@ -30,10 +28,24 @@ const DashboardModel = {
                 currentId = latestYear.rows[0]?.id_cau_hinh_nam_hoc || 1;
             }
 
-            const [glvCount, glvDangDayCount, thieuNhiCount, truongKhoiRes, glvChuaPhanCongRes, thongKeLopRes, tongKetRes] = await Promise.all([
-                // Tổng số GLV
-                pool.query('SELECT COUNT(*) FROM GLV'),
-                
+            const [
+                glvCount,
+                glvDangDayCount,
+                thieuNhiCount,
+                truongKhoiRes,
+                glvChuaPhanCongRes,
+                thongKeLopRes,
+                tongKetRes
+            ] = await Promise.all([
+                // Tổng số GLV + phân theo giới tính Nam / Nữ
+                pool.query(`
+                    SELECT
+                        COUNT(*) AS total,
+                        COUNT(*) FILTER (WHERE gioi_tinh = 'Nam') AS nam,
+                        COUNT(*) FILTER (WHERE gioi_tinh = 'Nữ') AS nu
+                    FROM GLV;
+                `),
+
                 // Số GLV đang đứng lớp trong năm học
                 pool.query(`
                     SELECT COUNT(DISTINCT pc.id_glv) AS count
@@ -72,7 +84,7 @@ const DashboardModel = {
                     );
                 `, [currentId]),
 
-                // Thống kê số lượng GLV và thiếu nhi theo lớp, kèm tên khối để hiển thị và tìm kiếm
+                // Thống kê số lượng GLV và thiếu nhi theo lớp
                 pool.query(`
                     SELECT l.ten_lop,
                            k.ten_khoi,
@@ -96,26 +108,31 @@ const DashboardModel = {
                 `, [currentId])
             ]);
 
-            const totalGlv = parseInt(glvCount.rows[0].count) || 0;
-            const glvDangDay = parseInt(glvDangDayCount.rows[0].count) || 0;
+            const totalGlv = parseInt(glvCount.rows[0].total, 10) || 0;
+            const glvNam = parseInt(glvCount.rows[0].nam, 10) || 0;
+            const glvNu = parseInt(glvCount.rows[0].nu, 10) || 0;
+            const glvDangDay = parseInt(glvDangDayCount.rows[0].count, 10) || 0;
 
             return {
                 currentId,
                 totalGlv,
+                glvNam,
+                glvNu,
                 glvDangDay,
                 glvChuaPhanCong: totalGlv - glvDangDay,
-                totalThieuNhi: parseInt(thieuNhiCount.rows[0].count) || 0,
+                totalThieuNhi: parseInt(thieuNhiCount.rows[0].count, 10) || 0,
                 truongKhoiList: truongKhoiRes.rows,
                 glvChuaPhanCongList: glvChuaPhanCongRes.rows,
                 thongKeLopList: thongKeLopRes.rows,
                 daTongKet: tongKetRes.rows[0]?.da_tong_ket || false
             };
-
         } catch (error) {
             console.error('❌ Lỗi lấy thống kê Dashboard BDH:', error);
             return {
                 currentId: null,
                 totalGlv: 0,
+                glvNam: 0,
+                glvNu: 0,
                 glvDangDay: 0,
                 glvChuaPhanCong: 0,
                 totalThieuNhi: 0,
@@ -125,7 +142,7 @@ const DashboardModel = {
                 daTongKet: false
             };
         }
-    },
+    }
 };
 
 module.exports = DashboardModel;

@@ -1,5 +1,7 @@
 <% 
-    const s = (typeof stats !== 'undefined' && stats) ? stats : { totalGlv: 0, glvDangDay: 0, glvChuaPhanCong: 0, totalThieuNhi: 0 };
+    const s = (typeof stats !== 'undefined' && stats)
+        ? stats
+        : { totalGlv: 0, glvNam: 0, glvNu: 0, glvDangDay: 0, glvChuaPhanCong: 0, totalThieuNhi: 0 };
 %>
 
 <div class="stats-grid">
@@ -11,7 +13,7 @@
         </div>
         <div class="stat-info ms-3">
             <h6 class="text-muted mb-0">Tổng GLV</h6>
-            <h4 class="mb-0"><%= s.totalGlv %></h4>
+            <h4 class="mb-0"><%= s.totalGlv || 0 %></h4>
         </div>
     </div>
 
@@ -22,7 +24,7 @@
         </div>
         <div class="stat-info ms-3">
             <h6 class="text-muted mb-0">GLV Đang dạy</h6>
-            <h4 class="mb-0"><%= s.glvDangDay %></h4>
+            <h4 class="mb-0"><%= s.glvDangDay || 0 %></h4>
         </div>
     </div>
 
@@ -34,7 +36,7 @@
         <div class="stat-info ms-3">
             <h6 class="text-muted mb-0">Chưa phân công</h6>
             <h4 class="mb-0 <%= s.glvChuaPhanCong > 0 ? 'text-danger' : 'text-success' %>">
-                <%= s.glvChuaPhanCong %>
+                <%= s.glvChuaPhanCong || 0 %>
             </h4>
         </div>
     </div>
@@ -46,7 +48,30 @@
         </div>
         <div class="stat-info ms-3">
             <h6 class="text-muted mb-0">Tổng Thiếu nhi</h6>
-            <h4 class="mb-0"><%= s.totalThieuNhi %></h4>
+            <h4 class="mb-0"><%= s.totalThieuNhi || 0 %></h4>
         </div>
     </div>
+
+    <!-- 5. GLV Nam -->
+    <div class="card p-3 shadow-sm d-flex align-items-center flex-row">
+        <div class="stat-icon p-3 bg-light rounded" style="font-size: 1.5rem; color: #2563eb;">
+            <i class="fa-solid fa-mars"></i>
+        </div>
+        <div class="stat-info ms-3">
+            <h6 class="text-muted mb-0">GLV Nam</h6>
+            <h4 class="mb-0"><%= s.glvNam || 0 %></h4>
+        </div>
+    </div>
+
+    <!-- 6. GLV Nữ -->
+    <div class="card p-3 shadow-sm d-flex align-items-center flex-row">
+        <div class="stat-icon p-3 bg-light rounded" style="font-size: 1.5rem; color: #ec4899;">
+            <i class="fa-solid fa-venus"></i>
+        </div>
+        <div class="stat-info ms-3">
+            <h6 class="text-muted mb-0">GLV Nữ</h6>
+            <h4 class="mb-0"><%= s.glvNu || 0 %></h4>
+        </div>
+    </div>
+
 </div>

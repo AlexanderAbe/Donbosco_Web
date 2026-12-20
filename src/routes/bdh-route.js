@@ -92,5 +92,5 @@ router.post('/chuyen-lop/move', ChuyenLopController.moveStudents);
 
 // Thi đua Kỷ luật - Chuyên cần
 router.get('/thi-dua', ThiDuaController.getThiDuaPage);
-
+router.get('/thi-dua/export-pdf', ThiDuaController.exportThiDuaPdf);
 module.exports = router;

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Bảng Tổng Kết Thi Đua Tháng <%= selectedMonth %></title>
+    <style>
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+            background-color: #fbf9f5;
+            color: #4a3f35;
+            width: 297mm;
+            min-height: 210mm;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .top-strip {
+            height: 6px;
+            background-color: #8b1119;
+            width: 100%;
+        }
+
+        .page-container {
+            padding: 14px 28px 18px;
+        }
+
+        /* BANNER HEADER */
+        .header-banner {
+            background-color: #8b1119;
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 11px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .header-left {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            opacity: 0.95;
+        }
+
+        /* TIÊU ĐỀ */
+        .title-block {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .title-block h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #4a2520;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .title-block p {
+            font-size: 11px;
+            font-weight: 600;
+            color: #8c7a6b;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .title-divider {
+            width: 110px;
+            height: 2.5px;
+            background-color: #d4a843;
+            margin: 0 auto;
+            border-radius: 2px;
+        }
+
+        /* BẢNG THI ĐUA */
+        .table-wrap {
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #ebe5dc;
+            background-color: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            background-color: #8b1119;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            padding: 9px 12px;
+            text-align: center;
+            border-right: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        thead th:first-child {
+            text-align: left;
+            padding-left: 16px;
+            width: 24%;
+        }
+
+        thead th:last-child {
+            border-right: none;
+        }
+
+        tbody td {
+            padding: 5.5px 12px;
+            font-size: 11.5px;
+            text-align: center;
+            border-bottom: 1px solid #efe9e0;
+            border-right: 1px solid #f4efe8;
+            color: #4a3f35;
+        }
+
+        tbody td:first-child {
+            text-align: left;
+            padding-left: 14px;
+            font-weight: 700;
+            color: #5c2c26;
+        }
+
+        tbody td:last-child {
+            border-right: none;
+            font-weight: 700;
+            color: #3b2f28;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #faf8f5;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* MÀU NỔI BẬT 5 LỚP LÃNH CỜ DANH DỰ */
+        tr.honor-green {
+            background-color: #e8f5e9 !important;
+        }
+        tr.honor-green td:first-child {
+            border-left: 4px solid #2e7d32;
+            padding-left: 10px;
+        }
+        tr.honor-green td:last-child {
+            color: #2e7d32;
+        }
+
+        tr.honor-blue {
+            background-color: #e8f0fe !important;
+        }
+        tr.honor-blue td:first-child {
+            border-left: 4px solid #2563eb;
+            padding-left: 10px;
+        }
+        tr.honor-blue td:last-child {
+            color: #2563eb;
+        }
+
+        tr.honor-yellow {
+            background-color: #fef9c3 !important;
+        }
+        tr.honor-yellow td:first-child {
+            border-left: 4px solid #ca8a04;
+            padding-left: 10px;
+        }
+        tr.honor-yellow td:last-child {
+            color: #b45309;
+        }
+
+        tr.honor-orange {
+            background-color: #ffedd5 !important;
+        }
+        tr.honor-orange td:first-child {
+            border-left: 4px solid #ea580c;
+            padding-left: 10px;
+        }
+        tr.honor-orange td:last-child {
+            color: #c2410c;
+        }
+
+        tr.honor-brown {
+            background-color: #f3e8e2 !important;
+        }
+        tr.honor-brown td:first-child {
+            border-left: 4px solid #7c2d12;
+            padding-left: 10px;
+        }
+        tr.honor-brown td:last-child {
+            color: #7c2d12;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-strip"></div>
+    <div class="page-container">
+        <div class="header-banner">
+            <div class="header-left">XỨ ĐOÀN DON BOSCO</div>
+            <div class="header-right">TỔNG KẾT THI ĐUA</div>
+        </div>
+
+        <div class="title-block">
+            <h1>BẢNG TỔNG KẾT THI ĐUA CÁC LỚP THÁNG <%= selectedMonth %></h1>
+            <p>THÀNH TÍCH CÁC LỚP THEO TỪNG NGÀNH<%= nienKhoa ? ` • NIÊN KHÓA ${nienKhoa}` : '' %></p>
+            <div class="title-divider"></div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>LỚP</th>
+                        <th>SĨ SỐ</th>
+                        <th>KỶ LUẬT (%)</th>
+                        <th>CHUYÊN CẦN (%)</th>
+                        <th>SỚM 7H30 (%)</th>
+                        <th>TỔNG HỢP (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% danhSachThiDua.forEach(lop => { %>
+                        <tr class="<%= lop.honor_row_class || '' %>">
+                            <td><%= lop.ten_lop %></td>
+                            <td><%= lop.so_luong_tn %> em</td>
+                            <td><%= lop.ti_le_kl %>%</td>
+                            <td><%= lop.ti_le_cc %>%</td>
+                            <td><%= lop.ti_le_a %>%</td>
+                            <td><%= lop.tong_ti_le %>%</td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
