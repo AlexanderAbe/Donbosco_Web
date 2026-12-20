@@ -1,5 +1,4 @@
 .glv-sidebar,
-.tk-sidebar,
 .bdh-sidebar,
 .admin-sidebar {
     background: #fff;
@@ -27,11 +26,26 @@
     --sidebar-accent-icon: #fecaca;
 }
 
-.tk-sidebar {
-    --sidebar-accent: #d97706;
-    --sidebar-accent-hover: #b45309;
-    --sidebar-accent-soft: #fef3c7;
-    --sidebar-accent-icon: #fde68a;
+.tk-main-container {
+    box-sizing: border-box;
+    min-height: calc(100vh - 60px);
+    margin-top: 60px;
+    padding: 16px;
+    transition: margin 300ms ease-in-out;
+}
+
+@media (min-width: 640px) {
+    .tk-main-container {
+        padding: 24px;
+    }
+}
+
+@media (min-width: 1025px) {
+    .tk-main-container {
+        min-height: calc(100vh - 90px);
+        margin-top: 90px;
+        margin-left: 280px;
+    }
 }
 
 .sidebar-main {
@@ -43,7 +57,7 @@
 
 .sidebar-section-title {
     margin: 0;
-    padding: 0 12px 11px;
+    padding: 0 12px 8px;
     color: #94a3b8;
     font-size: 10px;
     font-weight: 700;
@@ -52,8 +66,10 @@
 }
 
 .sidebar-menu {
-    overflow: visible;
-    padding: 0;
+    flex: 1;
+    overflow-y: auto;
+    margin: 0;
+    padding: 12px;
 }
 
 .menu-item {
@@ -62,14 +78,23 @@
 
 .menu-link,
 .dropdown-toggle {
+    display: flex;
     position: relative;
+    width: 100%;
     min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
     padding: 10px 12px;
+    border: 0;
     border-radius: 12px;
+    background: transparent;
     color: #475569;
+    cursor: pointer;
     font-size: 13px;
     font-weight: 600;
-    transition: color 180ms ease, background-color 180ms ease;
+    text-align: left;
+    text-decoration: none;
+    transition: color 200ms ease, background-color 200ms ease;
 }
 
 .menu-link > span:first-child,
@@ -135,15 +160,17 @@
 
 .submenu {
     padding-left: 30px;
-    margin-top: 3px;
+    margin-top: 4px;
 }
 
 .submenu li a {
-    padding: 9px 12px;
+    display: block;
+    padding: 8px 12px;
     border-radius: 9px;
     color: #64748b;
     font-size: 12px;
     font-weight: 500;
+    transition: color 200ms ease, background-color 200ms ease;
 }
 
 .submenu li a:hover,
@@ -164,19 +191,24 @@
 .sidebar-footer {
     flex: 0 0 auto;
     gap: 4px;
-    padding: 14px 12px max(14px, env(safe-area-inset-bottom));
+    padding: 12px 12px max(14px, env(safe-area-inset-bottom));
     border-top: 1px solid #e2e8f0;
     background: #fff;
 }
 
 .sidebar-footer .sidebar-section-title {
-    padding: 0 12px 9px;
+    padding: 0 12px 8px;
+}
+
+.tk-sidebar .sidebar-footer {
+    display: flex;
+    flex-direction: column;
 }
 
 .sidebar-btn {
     min-height: 42px;
-    gap: 11px;
-    padding: 7px 12px;
+    gap: 12px;
+    padding: 8px 12px;
     border-radius: 12px;
     color: #475569;
     font-size: 13px;
@@ -195,6 +227,11 @@
     background: #f1f5f9;
     color: #64748b;
     transition: color 180ms ease, background-color 180ms ease;
+}
+
+.tk-sidebar .sidebar-btn {
+    display: flex;
+    align-items: center;
 }
 
 .password-btn,

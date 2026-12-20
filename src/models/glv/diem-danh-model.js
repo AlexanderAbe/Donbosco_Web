@@ -35,7 +35,7 @@ const DiemDanhModel = {
         return sortStudentsByName(rows);
     },
 
-    async getMonthlyAttendanceForPrint(idGlv, yearId, classId, calendarYear, month) {
+    async getMonthlyAttendanceForExport(idGlv, yearId, classId, calendarYear, month) {
         const assigned = await pool.query(`
             SELECT lop.ten_lop
             FROM PHAN_CONG_GLV pc

@@ -8,14 +8,15 @@
     <link rel="icon" type="image/png" href="/imgs/Logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/css/reset.css">
-    <link rel="stylesheet" href="/css//truong-khoi/truong-khoi-layout.css">
     <link rel="stylesheet" href="/css/sidebar-navigation.css">
     <link rel="stylesheet" href="/css/output.css">
+    <link rel="stylesheet" href="/css/role-header.css">
+    <link rel="stylesheet" href="/css/role-sidebar.css">
 </head>
-<body>
+<body class="bg-slate-50 font-sans text-slate-700">
 
 <!-- HEADER -->
-<header class="tk-header">
+<header class="role-header role-header--tk">
     <div class="header-left">
         <!-- Nút Hamburger: Chỉ hiển thị trên mobile/tablet/iPad -->
         <button class="menu-toggle-btn" id="menuToggleBtn" title="Mở menu">
@@ -31,12 +32,12 @@
     </div>
 
     <div class="header-right">
-        <%- include('../partials/role-switcher', { isGlv: false }) %>
+        <%- include('../partials/role-switcher', { isGlv: false, isTruongKhoi: true }) %>
     </div>
 </header>
 
  <!-- SIDEBAR DỌC -->
-<aside class="tk-sidebar" id="tkSidebar">
+<aside class="role-sidebar role-sidebar--tk" id="tkSidebar">
     <nav class="sidebar-main" aria-label="Điều hướng chính">
         <p class="sidebar-section-title">DANH MỤC CHÍNH</p>
     
@@ -80,12 +81,12 @@
 </aside>
 
     <!-- MÀN HÌNH TỐI KHI MỞ SIDEBAR (Chỉ dùng trên mobile) -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="role-sidebar-overlay role-sidebar-overlay--tk" id="sidebarOverlay"></div>
 
    <%- include('../partials/toast') %>
 
     <!-- NỘI DUNG CHÍNH CỦA TRANG -->
-    <main class="main-container">
+    <main class="tk-main-container">
         <%- body %>
     </main>
         <%- include('../partials/footer') %>

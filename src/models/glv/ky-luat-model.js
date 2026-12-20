@@ -26,7 +26,7 @@ const KyLuatModel = {
         return sortStudentsByName(rows);
     },
 
-    async getDisciplineScoresForPrint(idGlv, yearId, classId) {
+    async getDisciplineScoresForExport(idGlv, yearId, classId) {
         const assigned = await pool.query(`
             SELECT lop.ten_lop
             FROM PHAN_CONG_GLV pc
@@ -81,16 +81,37 @@ const KyLuatModel = {
         };
     },
 
-    async saveDisciplineScores(idGlv, yearId, classId, month, scores, fillMissing = true, auditLog = null) {
+    async saveDisciplineScores(
+        idGlv,
+        yearId,
+        classId,
+        month,
+        scores,
+        fillMissing = true,
+        auditLog = null,
+        assignmentType = 'glv'
+    ) {
         const client = await pool.connect();
         try {
             await client.query('BEGIN');
-            const assigned = await client.query(`
-                SELECT 1 FROM PHAN_CONG_GLV
-                WHERE id_glv = $1 AND id_lop = $2 AND id_cau_hinh_nam_hoc = $3
-            `, [idGlv, classId, yearId]);
+            const assigned = assignmentType === 'truong-khoi'
+                ? await client.query(`
+                    SELECT 1
+                    FROM PHAN_CONG_TRUONG_KHOI tk
+                    JOIN LOP_HOC l ON l.id_khoi = tk.id_khoi
+                    WHERE tk.id_glv = $1 AND l.id_lop = $2
+                      AND tk.id_cau_hinh_nam_hoc = $3
+                `, [idGlv, classId, yearId])
+                : await client.query(`
+                    SELECT 1 FROM PHAN_CONG_GLV
+                    WHERE id_glv = $1 AND id_lop = $2 AND id_cau_hinh_nam_hoc = $3
+                `, [idGlv, classId, yearId]);
             if (!assigned.rows.length) {
-                const error = new Error('Bạn không có quyền nhập điểm cho lớp này.');
+                const error = new Error(
+                    assignmentType === 'truong-khoi'
+                        ? 'Bạn không có quyền nhập điểm kỷ luật cho lớp này.'
+                        : 'Bạn không có quyền nhập điểm cho lớp này.'
+                );
                 error.code = 'FORBIDDEN';
                 throw error;
             }
@@ -104,7 +125,11 @@ const KyLuatModel = {
             const validScores = [];
             const studentsToClear = [];
             for (const item of (fillMissing ? [] : scores)) {
-                if (!allowedIds.has(String(item.id_tn))) continue;
+                if (!allowedIds.has(String(item.id_tn))) {
+                    const error = new Error('Thiếu nhi không thuộc lớp được phân công.');
+                    error.code = 'FORBIDDEN';
+                    throw error;
+                }
                 const rawScore = String(item.diem ?? '').trim();
                 if (rawScore === '') {
                     studentsToClear.push(Number(item.id_tn));

@@ -1,22 +1,21 @@
 <link rel="stylesheet" href="/css/reset.css">
-<link rel="stylesheet" href="/css/truong-khoi/truong-khoi-phan-cong-glv.css">
 
-<main class="tk-class-page" data-year-id="<%= selectedYearId || '' %>">
-    <header class="tk-class-header">
-        <div><p class="eyebrow"><i class="fa-solid fa-people-group"></i> Phân công GLV</p></div>
+<main class="tk-class-page mx-auto box-border min-h-screen max-w-[1400px] px-3 py-5 text-slate-700 min-[761px]:px-6 min-[761px]:py-[35px]" data-year-id="<%= selectedYearId || '' %>">
+    <header class="tk-class-header mb-6 flex items-center justify-between">
+        <div><p class="eyebrow m-0 flex items-center gap-2.5 text-xl font-bold text-slate-700"><i class="fa-solid fa-people-group text-amber-600"></i> Phân công GLV</p></div>
     </header>
-    <% if (error) { %><div class="tk-alert"><i class="fa-solid fa-circle-exclamation"></i> <%= error %></div><% } %>
+    <% if (error) { %><div class="tk-alert mb-5 flex items-center gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[0.95rem] text-red-800"><i class="fa-solid fa-circle-exclamation"></i> <%= error %></div><% } %>
     
     <% if (!glvList || !glvList.length) { %>
-        <div class="tk-empty"><i class="fa-solid fa-chalkboard"></i><h2>Chưa có danh sách GLV</h2></div>
+        <div class="tk-empty rounded-xl border border-amber-200 bg-white px-5 py-[60px] text-center"><i class="fa-solid fa-chalkboard mb-4 text-5xl text-slate-500"></i><h2 class="mb-2 text-xl font-semibold text-slate-700">Chưa có danh sách GLV</h2></div>
     <% } else { %>
-        <section class="class-panel">
-            <div class="class-panel-header">
-                <div><h2><i class="fa-solid fa-users"></i> Danh sách Huynh trưởng / Giáo lý viên</h2></div>
-                <span class="student-count">Tổng: <%= glvList.length %> GLV</span>
+        <section class="class-panel overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+            <div class="class-panel-header flex items-center justify-between border-b border-amber-200 bg-white px-6 py-[18px] max-[760px]:p-[15px]">
+                <div><h2 class="m-0 flex items-center gap-2 text-[1.1rem] font-semibold text-slate-700"><i class="fa-solid fa-users text-amber-600"></i> Danh sách Huynh trưởng / Giáo lý viên</h2></div>
+                <span class="rounded-full bg-amber-100 px-2.5 py-1 text-[0.8rem] font-semibold text-amber-700">Tổng: <%= glvList.length %> GLV</span>
             </div>
-            <div class="table-scroll">
-                <table>
+            <div class="table-scroll w-full overflow-x-auto max-[600px]:overflow-visible">
+                <table class="w-full min-w-[700px] border-collapse text-left text-[0.9rem] [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-amber-200 [&_th]:bg-white [&_th]:px-4 [&_th]:py-3 [&_th]:font-semibold [&_th]:text-slate-500 [&_td]:border-b [&_td]:border-slate-100/60 [&_td]:px-4 [&_td]:py-3 [&_td]:align-middle [&_td]:text-slate-700 [&_tr:last-child_td]:border-b-0 [&_tr:hover_td]:bg-[#fffbe8] max-[600px]:block max-[600px]:min-w-0 max-[600px]:[&_thead]:hidden max-[600px]:[&_tbody]:block max-[600px]:[&_tbody]:w-full max-[600px]:[&_tr]:mb-2 max-[600px]:[&_tr]:grid max-[600px]:[&_tr]:grid-cols-[1fr_auto] max-[600px]:[&_tr]:items-center max-[600px]:[&_tr]:gap-x-2 max-[600px]:[&_tr]:gap-y-1 max-[600px]:[&_tr]:rounded-lg max-[600px]:[&_tr]:border max-[600px]:[&_tr]:border-amber-200 max-[600px]:[&_tr]:bg-white max-[600px]:[&_tr]:px-3 max-[600px]:[&_tr]:py-2.5 max-[600px]:[&_td]:block max-[600px]:[&_td]:w-full max-[600px]:[&_td]:box-border max-[600px]:[&_td]:border-0 max-[600px]:[&_td]:p-0 max-[600px]:[&_td]:whitespace-normal">
                     <thead>
                         <tr>
                             <th>Họ và tên GLV</th>
@@ -29,24 +28,24 @@
                     <tbody>
                         <% glvList.forEach(glv => { %>
                             <tr>
-                                <td><strong><%= [glv.ten_thanh, glv.ho_va_ten_lot, glv.ten].filter(Boolean).join(' ') %></strong></td>
-                                <td><%= glv.sdt || '-' %></td>
-                                <td><span class="status <%= glv.trang_thai === 'Đang hoạt động' ? 'is-active' : 'is-inactive' %>"><%= glv.trang_thai %></span></td>
-                                <td>
-                                    <form method="POST" action="/truong-khoi/phan-cong-glv/assign" class="assign-form">
+                                <td class="max-[600px]:col-start-1 max-[600px]:row-start-1 max-[600px]:text-[0.95rem] max-[600px]:font-semibold"><strong><%= [glv.ten_thanh, glv.ho_va_ten_lot, glv.ten].filter(Boolean).join(' ') %></strong></td>
+                                <td class="max-[600px]:col-start-1 max-[600px]:row-start-2 max-[600px]:text-[0.8rem] max-[600px]:text-slate-500"><span class="hidden max-[600px]:inline">SĐT: </span><%= glv.sdt || '-' %></td>
+                                <td class="max-[600px]:col-start-2 max-[600px]:row-start-1 max-[600px]:text-right"><span class="status inline-block rounded-md px-2 py-1 text-[0.78rem] font-medium <%= glv.trang_thai === 'Đang hoạt động' ? 'is-active bg-green-100 text-green-700' : 'is-inactive bg-slate-100 text-slate-500' %> max-[600px]:px-1.5 max-[600px]:py-0.5 max-[600px]:text-[0.7rem]"><%= glv.trang_thai %></span></td>
+                                <td class="max-[600px]:col-span-full max-[600px]:mt-1.5 max-[600px]:border-t max-[600px]:border-dashed max-[600px]:border-slate-100 max-[600px]:pt-1.5">
+                                    <form method="POST" action="/truong-khoi/phan-cong-glv/assign" class="assign-form flex w-full items-center gap-2">
                                         <input type="hidden" name="id_glv" value="<%= glv.id_glv %>">
                                         <input type="hidden" name="yearId" value="<%= selectedYearId %>">
-                                        <select name="id_lop" aria-label="Chọn lớp cho GLV">
+                                        <select class="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[0.85rem] text-slate-700 outline-none focus:border-amber-600 max-[600px]:h-[30px] max-[600px]:px-2 max-[600px]:py-1 max-[600px]:text-[0.8rem]" name="id_lop" aria-label="Chọn lớp cho GLV">
                                             <option value="">-- Chưa phân công --</option>
                                             <% classes.forEach(c => { %>
                                                 <option value="<%= c.id_lop %>" <%= glv.assigned_class_id === c.id_lop ? 'selected' : '' %>><%= c.ten_khoi %> - <%= c.ten_lop %></option>
                                             <% }) %>
                                         </select>
-                                        <button type="submit" class="action-button assign-action" title="Lưu phân công"><i class="fa-solid fa-check"></i> Lưu</button>
+                                        <button type="submit" class="action-button assign-action inline-flex h-[30px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent bg-amber-600 px-2.5 py-1 text-[0.8rem] font-medium text-white transition-colors hover:bg-amber-700" title="Lưu phân công"><i class="fa-solid fa-check"></i> Lưu</button>
                                     </form>
                                 </td>
-                                <td>
-                                    <button type="button" class="action-button detail-button" data-id="<%= glv.id_glv %>"><i class="fa-solid fa-eye"></i> Xem</button>
+                                <td class="max-[600px]:col-start-2 max-[600px]:row-start-2 max-[600px]:text-right">
+                                    <button type="button" class="action-button detail-button inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-300 bg-[#fffbe8] px-3 py-1.5 text-[0.85rem] font-medium text-slate-700 transition-colors hover:bg-slate-200 max-[600px]:w-auto max-[600px]:px-2 max-[600px]:py-1 max-[600px]:text-xs" data-id="<%= glv.id_glv %>"><i class="fa-solid fa-eye"></i> Xem</button>
                                 </td>
                             </tr>
                         <% }) %>
@@ -57,6 +56,6 @@
     <% } %>
 </main>
 
-<dialog class="tk-modal" id="glv-detail-modal"><div class="modal-heading"><h2 id="glv-detail-title">Chi tiết GLV</h2><button type="button" class="close-button" id="close-glv-detail">&times;</button></div><div class="modal-content" id="glv-detail-content">Đang tải dữ liệu...</div></dialog>
+<dialog class="tk-modal w-full max-w-[480px] overflow-hidden rounded-xl border-0 bg-white p-0 shadow-[0_20px_25px_-5px_rgba(0,0,0,0.1),0_10px_10px_-5px_rgba(0,0,0,0.04)] backdrop:bg-slate-900/60 open:fixed open:inset-0 open:m-auto open:h-fit open:max-h-[calc(100vh-32px)] open:overflow-y-auto [&_.modal-heading]:flex [&_.modal-heading]:items-center [&_.modal-heading]:justify-between [&_.modal-heading]:border-b [&_.modal-heading]:border-amber-200 [&_.modal-heading]:bg-[#fffbe8] [&_.modal-heading]:px-5 [&_.modal-heading]:py-4 [&_.modal-heading_h2]:m-0 [&_.modal-heading_h2]:text-[1.1rem] [&_.modal-heading_h2]:font-semibold [&_.modal-heading_h2]:text-slate-700 [&_.modal-content]:bg-white [&_.modal-content]:p-5 [&_.detail-grid]:grid [&_.detail-grid]:grid-cols-1 [&_.detail-grid]:gap-3 [&_.detail-grid_div]:flex [&_.detail-grid_div]:justify-between [&_.detail-grid_div]:border-b [&_.detail-grid_div]:border-slate-100 [&_.detail-grid_div]:py-2 [&_.detail-grid_div:last-child]:border-b-0 [&_.detail-grid_span]:text-[0.9rem] [&_.detail-grid_span]:text-slate-500 [&_.detail-grid_strong]:text-right [&_.detail-grid_strong]:text-[0.9rem] [&_.detail-grid_strong]:text-slate-700" id="glv-detail-modal"><div class="modal-heading"><h2 id="glv-detail-title">Chi tiết GLV</h2><button type="button" class="close-button cursor-pointer border-0 bg-transparent p-0 text-2xl leading-none text-slate-500 hover:text-slate-700" id="close-glv-detail">&times;</button></div><div class="modal-content" id="glv-detail-content">Đang tải dữ liệu...</div></dialog>
 
 <script src="/js/truong-khoi/truong-khoi-phan-cong-glv.js" defer></script>

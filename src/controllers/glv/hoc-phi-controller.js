@@ -181,7 +181,7 @@ const HocPhiController = {
 
             const rows = classItem.students.map(student => ({
                 'Thiếu nhi': student.ten_thieu_nhi,
-                'Mã số': student.mstn || '',
+                'MSTN': student.mstn || '',
                 'Phải đóng': student.hasFee ? Number(student.so_tien_can_dong) : Number(classItem.muc_hoc_phi) || 0,
                 'Miễn giảm': student.hasFee ? Number(student.so_tien_mien_giam) : 0,
                 'Đã thu': student.hasFee ? Number(student.tong_da_thu) : 0,

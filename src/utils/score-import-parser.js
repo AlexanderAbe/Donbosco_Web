@@ -133,8 +133,8 @@ function parseWorkbook(xlsx, workbook, academicYear) {
         [attendanceRows, SCORE_SHEETS.attendance],
         [disciplineRows, SCORE_SHEETS.discipline]
     ]) {
-        if (normalize(rows[0]?.[1]) !== 'MA SO' && normalize(rows[0]?.[1]) !== 'MA TN') {
-            errors.push(`Sheet "${sheetName}", dòng 1: cột B phải là "Mã số" hoặc "Mã TN".`);
+        if (!['MSTN', 'MA SO', 'MA TN'].includes(normalize(rows[0]?.[1]))) {
+            errors.push(`Sheet "${sheetName}", dòng 1: cột B phải là "MSTN", "Mã số" hoặc "Mã TN".`);
         }
     }
 
@@ -213,8 +213,9 @@ function parseWorkbook(xlsx, workbook, academicYear) {
     for (let index = 5; index < (disciplineRows[0] || []).length; index += 1) {
         const header = normalize(disciplineRows[0][index]);
         if (!header) continue;
-        const match = header.match(/^(?:THANG|T)\s*(\d{1,2})(?:\s+\d{4})?$/);
+        const match = header.match(/^(?:THANG|T)\s*(\d{1,2})(?:\s*-\s*(\d{4})|\s+(\d{4}))?$/);
         const month = match ? Number(match[1]) : null;
+        const year = match && (match[2] || match[3]) ? Number(match[2] || match[3]) : null;
         if (!month || month > 12) {
             errors.push(`${SCORE_SHEETS.discipline}, dòng 1, cột ${index + 1}: tiêu đề tháng không hợp lệ.`);
             continue;
@@ -223,7 +224,7 @@ function parseWorkbook(xlsx, workbook, academicYear) {
             errors.push(`${SCORE_SHEETS.discipline}, dòng 1, cột ${index + 1}: tháng ${month} bị trùng.`);
             continue;
         }
-        disciplineColumns.push({ index, month });
+        disciplineColumns.push({ index, month, year });
     }
     if (!disciplineColumns.length) errors.push(`Sheet "${SCORE_SHEETS.discipline}" cần có ít nhất một cột tháng.`);
     const disciplineStudents = parseStudents(
@@ -260,6 +261,12 @@ function parseWorkbook(xlsx, workbook, academicYear) {
                     if ((month >= 9 && year !== startYear) || (month < 9 && year !== endYear)) {
                         errors.push(`${SCORE_SHEETS.exams}, cột ${column.index + 1}: ngày ${column.date} nằm ngoài niên khóa ${academicYear}.`);
                     }
+                }
+            }
+            for (const column of disciplineColumns) {
+                const expectedYear = column.month >= 9 ? startYear : endYear;
+                if (column.year !== null && column.year !== expectedYear) {
+                    errors.push(`${SCORE_SHEETS.discipline}, cột ${column.index + 1}: tháng ${column.month} - ${column.year} nằm ngoài niên khóa ${academicYear}.`);
                 }
             }
         }

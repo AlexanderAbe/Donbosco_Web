@@ -27,12 +27,12 @@
                     <% } else { %>
                         <div class="table-wrap">
                             <table class="student-table">
-                                <thead><tr><th>Họ và tên</th><th>Mã số</th><th>Ngày sinh</th><th>Trạng thái</th><th></th></tr></thead>
+                                <thead><tr><th>Họ và tên</th><th>MSTN</th><th>Ngày sinh</th><th>Trạng thái</th><th></th></tr></thead>
                                 <tbody>
                                     <% classItem.students.forEach(student => { %>
                                         <tr data-class-student-row data-search="<%= `${student.mstn || ''} ${student.ten_thanh || ''} ${student.ho_va_ten_lot || ''} ${student.ten || ''}`.toLowerCase() %>">
                                             <td data-label="Họ và tên"><strong><%= [student.ten_thanh, student.ho_va_ten_lot, student.ten].filter(Boolean).join(' ') %></strong></td>
-                                            <td data-label="Mã số"><%= student.mstn || '-' %></td>
+                                            <td data-label="MSTN"><%= student.mstn || '-' %></td>
                                             <td data-label="Ngày sinh">
                                                 <% 
                                                     let formattedDob = '-';

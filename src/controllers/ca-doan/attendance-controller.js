@@ -11,7 +11,11 @@ const broadcastAttendanceUpdate = (req, yearId, student, attendanceDate, session
         .emit('attendance_entry_updated', {
             studentId: student.id_tn,
             status: student.trang_thai_diem_danh,
-            saved: true
+            saved: true,
+            yearId,
+            classId: student.id_lop,
+            attendanceDate,
+            sessionType
         });
 };
 

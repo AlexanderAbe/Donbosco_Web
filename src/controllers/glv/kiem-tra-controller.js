@@ -3,6 +3,8 @@ const KiemTraModel = require('../../models/glv/kiem-tra-model');
 const { logAction } = require('../../utils/logger');
 const { getCurrentYear } = require('../../utils/current-year-helper');
 const { broadcastBangDiemRefresh } = require('../../utils/bang-diem-realtime');
+const XLSX = require('xlsx');
+const { sendXlsx, toNumberCell } = require('../../utils/xlsx-export-helper');
 
 const getId = value => {
     const id = Number.parseInt(value, 10);
@@ -21,7 +23,9 @@ const getExamRoom = (yearId, classId, examNumber) => `exam_${yearId}_${classId}_
 const broadcastExamUpdate = (req, yearId, classId, examNumber, data) => {
     const io = req.app.get('io');
     if (io) {
-        io.to(getExamRoom(yearId, classId, examNumber)).emit('exam_score_updated', data);
+        io.to(getExamRoom(yearId, classId, examNumber)).emit('exam_score_updated', {
+            yearId, classId, examNumber, ...data
+        });
     }
 };
 
@@ -148,7 +152,7 @@ const KiemTraController = {
         }
     },
 
-    async getExamScoresForPrint(req, res) {
+    async exportExamScores(req, res) {
         const idGlv = req.session.user?.id_glv;
         const classId = getId(req.body?.id_lop);
         const fromExam = getId(req.body?.bai_tu);
@@ -163,32 +167,64 @@ const KiemTraController = {
             const years = await BaseGlvModel.getAcademicYears(idGlv);
             const { selectedYearId, selectedYear } = getCurrentYear(years, req.session);
             if (!selectedYearId) {
-                return res.status(400).json({ error: 'Không xác định được niên khóa để in điểm kiểm tra.' });
+                return res.status(400).json({ error: 'Không xác định được niên khóa để xuất điểm kiểm tra.' });
             }
 
-            const examData = await KiemTraModel.getExamScoresForPrint(
+            const examData = await KiemTraModel.getExamScoresForExport(
                 idGlv,
                 selectedYearId,
                 classId,
                 fromExam,
                 toExam
             );
-            return res.json({
-                className: examData.className,
-                academicYear: selectedYear?.nien_khoa || '',
-                fromExam,
-                toExam,
-                students: examData.students
-            });
+            const formatDate = value => value
+                ? `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)}`
+                : 'Chưa có ngày';
+            const headers = ['STT', 'MSTN', 'Tên thánh', 'Họ và tên lót', 'Tên'];
+            const dateHeaders = ['', '', '', '', ''];
+            for (let exam = fromExam; exam <= toExam; exam += 1) {
+                const examDate = examData.students
+                    .map(student => student.scores[exam]?.ngay_kiem_tra)
+                    .find(Boolean);
+                headers.push(`Bài ${exam}`);
+                dateHeaders.push(formatDate(examDate));
+            }
+            const rows = [
+                headers,
+                dateHeaders,
+                ...examData.students.map((student, index) => [
+                    index + 1,
+                    String(student.mstn || ''),
+                    student.ten_thanh || '',
+                    student.ho_va_ten_lot || '',
+                    student.ten || '',
+                    ...Array.from(
+                        { length: toExam - fromExam + 1 },
+                        (_, index) => toNumberCell(student.scores[fromExam + index]?.diem_so)
+                    )
+                ])
+            ];
+            const workbook = XLSX.utils.book_new();
+            const worksheet = XLSX.utils.aoa_to_sheet(rows);
+            worksheet['!merges'] = Array.from({ length: 5 }, (_, column) => ({
+                s: { r: 0, c: column },
+                e: { r: 1, c: column }
+            }));
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Điểm kiểm tra');
+            return sendXlsx(
+                res,
+                workbook,
+                `diem-kiem-tra-${examData.className}-${selectedYear.nien_khoa}-bai-${fromExam}-${toExam}`
+            );
         } catch (error) {
-            console.error('Lỗi tải dữ liệu in điểm kiểm tra GLV:', error);
+            console.error('Lỗi xuất file điểm kiểm tra GLV:', error);
             const status = error.code === 'FORBIDDEN' ? 403
                 : error.code === 'INVALID_EXAM_RANGE' ? 400
                     : 500;
             return res.status(status).json({
                 error: status === 403 || status === 400
                     ? error.message
-                    : 'Lỗi máy chủ khi tải dữ liệu in điểm kiểm tra.'
+                    : 'Lỗi máy chủ khi xuất file điểm kiểm tra.'
             });
         }
     },

@@ -1,5 +1,14 @@
 (() => {
     const yearId = document.querySelector('.tn-page')?.dataset.yearId || '';
+    const filterForm = document.querySelector('.tn-page .filter-form');
+    const filterToggle = document.getElementById('tn-filter-toggle');
+    const filterToggleLabel = document.getElementById('tn-filter-toggle-label');
+    filterToggle.addEventListener('click', () => {
+        const expanded = filterForm.classList.toggle('filters-expanded');
+        filterToggle.setAttribute('aria-expanded', String(expanded));
+        filterToggleLabel.textContent = expanded ? 'Thu gọn bộ lọc' : 'Mở rộng bộ lọc';
+    });
+
     // --- XỬ LÝ MODAL CHI TIẾT ---
     const modalDetail = document.getElementById('student-modal');
     const detail = document.getElementById('student-detail');
@@ -13,12 +22,21 @@
     // --- XỬ LÝ MODAL IMPORT ---
     const modalImport = document.getElementById('import-modal');
     const btnOpenImport = document.getElementById('btnOpenImport');
+    const modalExport = document.getElementById('export-modal');
+    const btnOpenExport = document.getElementById('btnOpenExport');
+    const exportScope = document.getElementById('export-scope');
+    const exportBlockField = document.getElementById('export-block-field');
+    const exportBlock = document.getElementById('export-block');
+    const exportClassField = document.getElementById('export-class-field');
+    const exportClass = document.getElementById('export-class');
     
     const closeAllModals = () => {
         modalDetail.classList.remove('is-open');
         modalDetail.setAttribute('aria-hidden', 'true');
         modalImport.classList.remove('is-open');
         modalImport.setAttribute('aria-hidden', 'true');
+        modalExport.classList.remove('is-open');
+        modalExport.setAttribute('aria-hidden', 'true');
         modalCaDoan.classList.remove('is-open');
         modalCaDoan.setAttribute('aria-hidden', 'true');
     };
@@ -32,6 +50,24 @@
         modalImport.classList.add('is-open');
         modalImport.setAttribute('aria-hidden', 'false');
     });
+
+    btnOpenExport.addEventListener('click', () => {
+        modalExport.classList.add('is-open');
+        modalExport.setAttribute('aria-hidden', 'false');
+    });
+
+    const updateExportFields = () => {
+        const selectBlock = exportScope.value === 'block';
+        const selectClass = exportScope.value === 'class';
+        exportBlockField.hidden = !selectBlock;
+        exportBlock.disabled = !selectBlock;
+        exportBlock.required = selectBlock;
+        exportClassField.hidden = !selectClass;
+        exportClass.disabled = !selectClass;
+        exportClass.required = selectClass;
+    };
+    exportScope.addEventListener('change', updateExportFields);
+    updateExportFields();
 
     const caDoanResults = document.getElementById('ca-doan-results');
     const caDoanMembersResults = document.getElementById('ca-doan-members-results');
@@ -350,13 +386,13 @@
     });
 
     // Đóng Modal khi bấm nút đóng hoặc hủy
-    document.querySelectorAll('.modal-close, .modal-close-import').forEach(button => {
+    document.querySelectorAll('.modal-close, .modal-close-import, .modal-close-export').forEach(button => {
         button.addEventListener('click', closeAllModals);
     });
 
     // Đóng Modal khi click ra ngoài vùng chứa
     window.addEventListener('click', event => {
-        if (event.target === modalDetail || event.target === modalImport || event.target === modalCaDoan) {
+        if (event.target === modalDetail || event.target === modalImport || event.target === modalExport || event.target === modalCaDoan) {
             closeAllModals();
         }
     });

@@ -11,11 +11,13 @@
     <link rel="stylesheet" href="/css/admin/admin-layout.css">
     <link rel="stylesheet" href="/css/sidebar-navigation.css">
     <link rel="stylesheet" href="/css/output.css">
+    <link rel="stylesheet" href="/css/role-header.css">
+    <link rel="stylesheet" href="/css/role-sidebar.css">
 </head>
 <body>
 
  <!-- HEADER (Màu Xanh lá sáng chủ đạo) -->
-<header class="admin-header">
+<header class="role-header role-header--admin">
     <div class="header-left">
         <!-- Nút mở menu mobile -->
         <button class="menu-toggle-btn" id="menuToggleBtn" title="Mở menu">
@@ -36,7 +38,7 @@
 </header>
 
 <!-- SIDEBAR DỌC -->
-<aside class="admin-sidebar" id="adminSidebar">
+<aside class="role-sidebar role-sidebar--admin" id="adminSidebar">
     <nav class="sidebar-main" aria-label="Điều hướng chính">
         <p class="sidebar-section-title">DANH MỤC CHÍNH</p>
         <ul class="sidebar-menu">
@@ -74,7 +76,7 @@
     <%- include('../partials/sidebar-footer') %>
 </aside>
     <!-- MÀN HÌNH TỐI KHI MỞ SIDEBAR TRÊN MOBILE -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="role-sidebar-overlay role-sidebar-overlay--admin" id="sidebarOverlay"></div>
 
     <%- include('../partials/toast') %>
 

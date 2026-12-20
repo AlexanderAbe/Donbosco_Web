@@ -6,14 +6,7 @@
         : 'bg-amber-50 text-amber-700 border border-amber-200';
     const scoreSaveIcon = isScoreSaved ? 'fa-circle-check' : 'fa-clock';
 %>
-<style>
-    @media (min-width: 768px) {
-        #exam-context-desktop-controls { display: flex; }
-    }
-    #exam-collapsed-status { display: none; }
-    #exam-context-sticky.is-scroll-collapsed #open-exam-print { display: none; }
-    #exam-context-sticky.is-scroll-collapsed #exam-collapsed-status { display: inline-flex; }
-</style>
+<link rel="stylesheet" href="/css/glv/glv-kiem-tra.css">
 <main class="min-h-screen bg-slate-50 text-slate-800 flex flex-col antialiased selection:bg-blue-500 selection:text-white pb-16">
 
     <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
@@ -83,14 +76,14 @@
                         </div>
                         <button class="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto md:px-3.5"
                             type="button"
-                            id="open-exam-print"
+                            id="open-exam-export"
                             data-class-id="<%= selectedClassId || '' %>"
                             data-exam-count="<%= examCount %>"
-                            aria-label="In điểm kiểm tra"
-                            title="In điểm kiểm tra"
+                            aria-label="Xuất file điểm kiểm tra"
+                            title="Xuất file điểm kiểm tra"
                             <%= !selectedClassId || !students.length ? 'disabled' : '' %>>
                             <i class="fa-solid fa-print" aria-hidden="true"></i>
-                            <span class="hidden md:inline">In điểm kiểm tra</span>
+                            <span class="hidden md:inline">Xuất file</span>
                         </button>
                         <span id="exam-collapsed-status"
                             class="h-10 items-center justify-center rounded-full border px-3 text-sm font-semibold <%= isScoreSaved ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-amber-200 text-amber-700' %>"
@@ -126,10 +119,10 @@
                         <div class="hidden md:block overflow-x-auto flex-1" data-score-layout="desktop">
                             <table class="w-full table-fixed text-left border-collapse min-w-175">
                                 <colgroup>
-                                    <col style="width: 8%">
-                                    <col style="width: 14%">
-                                    <col style="width: 54%">
-                                    <col style="width: 24%">
+                                    <col class="exam-column-number">
+                                    <col class="exam-column-student-id">
+                                    <col class="exam-column-name">
+                                    <col class="exam-column-score">
                                 </colgroup>
                                 <thead>
                                     <tr class="bg-slate-50/75 border-b border-slate-200 text-slate-500 text-[11px] font-bold uppercase tracking-wider">
@@ -150,7 +143,9 @@
                                             </td>
                                             <td class="py-3.5 px-4 text-center">
                                                 <input class="score-input w-24 px-3 py-1.5 text-center font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-2xs disabled:cursor-not-allowed disabled:opacity-50" 
-                                                    type="number" name="scores[<%= index %>][diem_so]" min="0" max="10" step="0.01" value="<%= student.diem_so ?? '' %>">
+                                                    type="text" inputmode="decimal" name="scores[<%= index %>][diem_so]" value="<%= student.diem_so ?? '' %>"
+                                                    data-lock-year-id="<%= selectedYearId %>" data-lock-class-id="<%= selectedClassId %>"
+                                                    data-lock-exam-number="<%= selectedExam %>" data-lock-student-id="<%= student.id_tn %>">
                                                 <input type="hidden" name="scores[<%= index %>][id_tn]" value="<%= student.id_tn %>">
                                             </td>
                                         </tr>
@@ -176,7 +171,9 @@
                                     <div class="flex items-center justify-between gap-3">
                                         <label for="score-mob-<%= index %>" class="text-xs font-bold text-slate-500 uppercase">Điểm:</label>
                                         <input id="score-mob-<%= index %>" class="score-input min-w-0 flex-1 px-3 py-2 text-center font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all shadow-2xs text-base disabled:cursor-not-allowed disabled:opacity-50"
-                                            type="number" name="scores[<%= index %>][diem_so]" min="0" max="10" step="0.01" value="<%= student.diem_so ?? '' %>">
+                                            type="text" inputmode="decimal" name="scores[<%= index %>][diem_so]" value="<%= student.diem_so ?? '' %>"
+                                            data-lock-year-id="<%= selectedYearId %>" data-lock-class-id="<%= selectedClassId %>"
+                                            data-lock-exam-number="<%= selectedExam %>" data-lock-student-id="<%= student.id_tn %>">
                                         <input type="hidden" name="scores[<%= index %>][id_tn]" value="<%= student.id_tn %>">
                                     </div>
                                 </div>
@@ -203,28 +200,27 @@
                 rowGroupAttribute: 'data-student-id'
             }) %>
 
-            <!-- Print Modal Dialog -->
-            <dialog class="m-auto max-h-[calc(100vh-2.5rem)] w-[calc(100vw-2rem)] p-0 rounded-2xl shadow-2xl border-0 max-w-md backdrop:bg-slate-900/60 backdrop:blur-sm overflow-hidden" id="exam-print-modal" aria-labelledby="exam-print-modal-title">
+            <dialog class="m-auto max-h-[calc(100vh-2.5rem)] w-[calc(100vw-2rem)] p-0 rounded-2xl shadow-2xl border-0 max-w-md backdrop:bg-slate-900/60 backdrop:blur-sm overflow-hidden" id="exam-export-modal" aria-labelledby="exam-export-modal-title">
                 <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                     <div>
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600">Báo cáo & Thống kê</span>
-                        <h3 id="exam-print-modal-title" class="text-lg font-bold text-slate-900 mt-0.5">In điểm kiểm tra</h3>
+                        <h3 id="exam-export-modal-title" class="text-lg font-bold text-slate-900 mt-0.5">Xuất file điểm kiểm tra</h3>
                     </div>
-                    <button class="w-8 h-8 rounded-full bg-slate-200/60 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors" type="button" data-close-exam-print aria-label="Đóng">
+                    <button class="w-8 h-8 rounded-full bg-slate-200/60 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors" type="button" data-close-exam-export aria-label="Đóng">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
                 <div class="p-6 space-y-4">
                     <div class="space-y-1.5">
-                        <label for="exam-print-from" class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Chọn khoảng bài kiểm tra cần in</label>
+                        <label for="exam-export-from" class="text-xs font-bold uppercase tracking-wider text-slate-500 block">Chọn khoảng bài kiểm tra cần xuất</label>
                         <div class="grid grid-cols-2 gap-3">
-                            <select id="exam-print-from" aria-label="Bắt đầu từ bài kiểm tra"
+                            <select id="exam-export-from" aria-label="Bắt đầu từ bài kiểm tra"
                                 class="px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
                                 <% for (let number = 1; number <= examCount; number += 1) { %>
                                     <option value="<%= number %>" <%= number === selectedExam ? 'selected' : '' %>>Từ bài <%= number %></option>
                                 <% } %>
                             </select>
-                            <select id="exam-print-to" aria-label="Kết thúc đến bài kiểm tra"
+                            <select id="exam-export-to" aria-label="Kết thúc đến bài kiểm tra"
                                 class="px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600">
                                 <% for (let number = 1; number <= examCount; number += 1) { %>
                                     <option value="<%= number %>" <%= number === examCount ? 'selected' : '' %>>Đến bài <%= number %></option>
@@ -232,14 +228,14 @@
                             </select>
                         </div>
                     </div>
-                    <p id="exam-print-range-hint" class="text-xs text-slate-500 bg-blue-50/60 p-3 rounded-xl border border-blue-100/60 leading-relaxed">
-                        <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i> Bảng điểm in sẽ được định dạng chuẩn A4 ngang, bao gồm đầy đủ cột điểm các bài kiểm tra đã chọn của lớp.
+                    <p id="exam-export-range-hint" class="text-xs text-slate-500 bg-blue-50/60 p-3 rounded-xl border border-blue-100/60 leading-relaxed">
+                        <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i> File gồm điểm của lớp theo các bài kiểm tra đã chọn.
                     </p>
                 </div>
                 <div class="p-4 px-6 bg-slate-50/80 border-t border-slate-100 flex justify-end gap-3">
-                    <button class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-all" type="button" data-close-exam-print>Hủy</button>
-                    <button class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all shadow-md shadow-blue-500/20 flex items-center gap-2" type="button" id="confirm-exam-print">
-                        <i class="fa-solid fa-print"></i> Xác nhận in
+                    <button class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-all" type="button" data-close-exam-export>Hủy</button>
+                    <button class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all shadow-md shadow-blue-500/20 flex items-center gap-2" type="button" id="confirm-exam-export">
+                        <i class="fa-solid fa-print"></i> Xuất file
                     </button>
                 </div>
             </dialog>
@@ -251,38 +247,7 @@
 <!-- Scripts -->
 <script src="/js/table-search.js" defer></script>
 <script src="/socket.io/socket.io.js"></script>
+<script src="/js/glv/xlsx-download.js" defer></script>
+<script src="/js/exam-cell-locks.js" defer></script>
 <script src="/js/glv/glv-kiem-tra.js" defer></script>
-<script>
-    (() => {
-        const examSelector = document.getElementById('test-number');
-        const mobileExamSelector = document.getElementById('test-number-mobile');
-        const dateInput = document.getElementById('test-date');
-        const mobileDateInput = document.getElementById('test-date-mobile');
-        const desktopViewport = window.matchMedia('(min-width: 768px)');
-
-        if (!examSelector || !mobileExamSelector || !dateInput || !mobileDateInput) return;
-
-        examSelector.addEventListener('change', () => {
-            dateInput.disabled = true;
-        });
-        mobileExamSelector.addEventListener('change', () => {
-            examSelector.value = mobileExamSelector.value;
-            examSelector.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        mobileDateInput.addEventListener('change', () => {
-            document.dispatchEvent(new CustomEvent('exam-date-save', {
-                detail: {
-                    date: mobileDateInput.value,
-                    exam: mobileExamSelector.value
-                }
-            }));
-        });
-        dateInput.addEventListener('change', () => {
-            if (desktopViewport.matches) {
-                document.dispatchEvent(new CustomEvent('exam-date-save', {
-                    detail: { date: dateInput.value, exam: examSelector.value }
-                }));
-            }
-        });
-    })();
-</script>
+<script src="/js/glv/glv-kiem-tra-context.js" defer></script>

@@ -107,6 +107,72 @@ const ThieuNhiModel = {
         return { rows, total };
     },
 
+    async getExportData({ yearId, khoiId, lopId }) {
+        const values = [yearId];
+        const conditions = ['pl.id_cau_hinh_nam_hoc = $1'];
+
+        if (khoiId) {
+            values.push(khoiId);
+            conditions.push(`l.id_khoi = $${values.length}`);
+        }
+        if (lopId) {
+            values.push(lopId);
+            conditions.push(`pl.id_lop = $${values.length}`);
+        }
+
+        const { rows } = await pool.query(`
+            SELECT DISTINCT ON (tn.id_tn)
+                tn.mstn,
+                tn.ten_thanh,
+                tn.ho_va_ten_lot,
+                tn.ten,
+                tn.gioi_tinh,
+                TO_CHAR(tn.ngay_sinh, 'DD/MM/YYYY') AS ngay_sinh,
+                tn.dia_chi,
+                parents.ten_ph_1,
+                parents.sdt_1,
+                parents.moi_quan_he_1,
+                parents.ten_ph_2,
+                parents.sdt_2,
+                parents.moi_quan_he_2,
+                sacraments.ngay_rua_toi,
+                sacraments.ngay_xung_toi_ruoc_le,
+                sacraments.ngay_them_suc
+            FROM THIEU_NHI tn
+            JOIN PHAN_LOP pl ON pl.id_tn = tn.id_tn
+            JOIN LOP_HOC l ON l.id_lop = pl.id_lop
+            JOIN KHOI k ON k.id_khoi = l.id_khoi
+            LEFT JOIN LATERAL (
+                SELECT
+                    MAX(ordered_parents.ten_ph) FILTER (WHERE ordered_parents.parent_number = 1) AS ten_ph_1,
+                    MAX(ordered_parents.sdt) FILTER (WHERE ordered_parents.parent_number = 1) AS sdt_1,
+                    MAX(ordered_parents.moi_quan_he) FILTER (WHERE ordered_parents.parent_number = 1) AS moi_quan_he_1,
+                    MAX(ordered_parents.ten_ph) FILTER (WHERE ordered_parents.parent_number = 2) AS ten_ph_2,
+                    MAX(ordered_parents.sdt) FILTER (WHERE ordered_parents.parent_number = 2) AS sdt_2,
+                    MAX(ordered_parents.moi_quan_he) FILTER (WHERE ordered_parents.parent_number = 2) AS moi_quan_he_2
+                FROM (
+                    SELECT ph.ten_ph::text AS ten_ph,
+                           ph.sdt::text AS sdt,
+                           ph.moi_quan_he::text AS moi_quan_he,
+                           ROW_NUMBER() OVER (ORDER BY ph.id_phu_huynh) AS parent_number
+                    FROM PHU_HUYNH ph
+                    WHERE ph.id_tn = tn.id_tn
+                ) ordered_parents
+            ) parents ON TRUE
+            LEFT JOIN LATERAL (
+                SELECT
+                    TO_CHAR(MAX(bt.ngay_lanh_nhan) FILTER (WHERE bt.loai_bi_tich::text = 'Rửa tội'), 'DD/MM/YYYY') AS ngay_rua_toi,
+                    TO_CHAR(MAX(bt.ngay_lanh_nhan) FILTER (WHERE bt.loai_bi_tich::text = 'Xưng tội & Rước lễ'), 'DD/MM/YYYY') AS ngay_xung_toi_ruoc_le,
+                    TO_CHAR(MAX(bt.ngay_lanh_nhan) FILTER (WHERE bt.loai_bi_tich::text = 'Thêm sức'), 'DD/MM/YYYY') AS ngay_them_suc
+                FROM BI_TICH bt
+                WHERE bt.id_tn = tn.id_tn
+            ) sacraments ON TRUE
+            WHERE ${conditions.join(' AND ')}
+            ORDER BY tn.id_tn, k.stt, l.ten_lop
+        `, values);
+        return rows;
+    },
+
     async getCaDoanCandidates({ yearId, khoiId, lopId, gender, status, search, page, limit }) {
         const values = [yearId];
         const conditions = [

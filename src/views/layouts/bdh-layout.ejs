@@ -15,11 +15,13 @@
     />
 
     <link rel="stylesheet" href="/css/output.css" />
+    <link rel="stylesheet" href="/css/role-header.css" />
+    <link rel="stylesheet" href="/css/role-sidebar.css" />
   </head>
 
   <body class="bdh-layout-page bdh-page-<%= bdhPageClass %> bg-slate-50 font-sans text-slate-700 antialiased">
     <!-- HEADER -->
-    <header class="bdh-header">
+    <header class="role-header role-header--bdh">
       <div class="header-left">
         <!-- Nút mở menu mobile -->
         <button
@@ -50,7 +52,7 @@
     </header>
 
     <!-- SIDEBAR DỌC -->
-    <aside class="bdh-sidebar" id="bdhSidebar">
+    <aside class="role-sidebar role-sidebar--bdh" id="bdhSidebar">
       <nav class="sidebar-main" aria-label="Điều hướng chính">
         <p class="sidebar-section-title">DANH MỤC CHÍNH</p>
 
@@ -188,7 +190,7 @@
     </aside>
 
     <!-- Lớp phủ khi mở sidebar trên mobile -->
-    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="role-sidebar-overlay role-sidebar-overlay--bdh" id="sidebarOverlay"></div>
 
     <!-- Thông báo -->
     <%- include('../partials/toast') %>

@@ -1,69 +1,86 @@
 <link rel="stylesheet" href="/css/reset.css">
-<link rel="stylesheet" href="/css/truong-khoi/truong-khoi-dashboard.css">
 
-<main class="tk-dashboard-page">
-    <header class="tk-dashboard-header">
+<main class="tk-dashboard-page mx-auto max-w-362.5 px-3.5 py-6 min-[621px]:px-8 min-[621px]:pt-8.75 min-[621px]:pb-10">
+    <header class="tk-dashboard-header mb-7 flex flex-col justify-between gap-6 min-[621px]:flex-row min-[621px]:items-end">
         <div>
-            <p class="dashboard-eyebrow"><i class="fa-solid fa-chart-line"></i> Tổng quan khối</p>
+            <p class="dashboard-eyebrow m-0 text-[22px] font-extrabold uppercase tracking-[0.08em] text-amber-700"><i class="fa-solid fa-chart-line"></i> Tổng quan khối</p>
         </div>
-        <div class="current-year-label"><span>Niên khóa hiện tại</span><strong><%= selectedYear?.nien_khoa || 'Chưa có niên khóa' %></strong></div>
+        <div class="current-year-label flex min-w-47.5 flex-col gap-1 border-l-[3px] border-amber-600 bg-orange-50 px-3.5 py-2.5 text-orange-800"><span class="text-xs font-bold">Niên khóa hiện tại</span><strong class="text-blue-950"><%= selectedYear?.nien_khoa || 'Chưa có niên khóa' %></strong></div>
     </header>
 
     <%- include('../partials/stat-grid-truong-khoi', { stats }) %>
 
-    <section class="dashboard-note">
-        <i class="fa-solid fa-circle-info"></i>
-        <div><strong>Phạm vi thống kê</strong><p>Số liệu được tính từ các lớp thuộc khối và niên khóa đang chọn.</p></div>
-    </section>
-
     <% if (sacramentBlocks && sacramentBlocks.some(block => block.is_bi_tich)) { %>
-        <section class="dashboard-note sacrament-action">
-            <div><strong><i class="fa-solid fa-cross"></i> Cập nhật bí tích theo khối</strong><p>Tạo cùng một bí tích cho các em trong khối đã được đánh dấu.</p></div>
-            <button type="button" class="primary-button" id="open-bulk-sacrament"><i class="fa-solid fa-plus"></i> Thêm bí tích hàng loạt</button>
+        <section class="dashboard-note sacrament-action mt-6 flex items-center justify-between gap-3 border border-blue-200 bg-blue-50 px-4 py-4 text-blue-900 max-[600px]:flex-col max-[600px]:items-start">
+            <div><strong class="block"><i class="fa-solid fa-cross"></i> Cập nhật bí tích theo khối</strong><p class="mt-1 mb-0 text-slate-600">Tạo cùng một bí tích cho các em trong khối đã được đánh dấu.</p></div>
+            <button type="button" class="primary-button cursor-pointer whitespace-nowrap rounded bg-blue-700 px-2.5 py-2 font-bold text-white" id="open-bulk-sacrament"><i class="fa-solid fa-plus"></i> Thêm bí tích hàng loạt</button>
         </section>
-        <dialog id="bulk-sacrament-modal" class="tk-dashboard-modal" data-year-id="<%= selectedYearId || '' %>">
+        <dialog id="bulk-sacrament-modal" class="tk-dashboard-modal w-[min(480px,calc(100%-28px))] rounded-lg border-0 p-0 shadow-[0_24px_80px_rgba(15,23,42,0.28)] backdrop:bg-slate-900/60 [&_.student-checkbox-list_label]:block [&_.student-checkbox-list_label]:font-normal [&_.student-checkbox-list_label]:text-slate-800 [&_.student-checkbox-list_input]:w-auto" data-year-id="<%= selectedYearId || '' %>">
             <form id="bulk-sacrament-form" method="dialog">
-                <div class="modal-heading"><h2>Thêm bí tích cho cả khối</h2><button type="button" class="close-button" id="close-bulk-sacrament">&times;</button></div>
-                <div class="modal-content">
-                    <label>Khối<select id="bulk-sacrament-block" required><% sacramentBlocks.filter(block => block.is_bi_tich).forEach(block => { %><option value="<%= block.id_khoi %>"><%= block.ten_khoi %> (<%= block.student_count %> em)</option><% }) %></select></label>
-                    <label>Loại bí tích<select id="bulk-sacrament-type" required><option>Xưng tội & Rước lễ</option><option>Thêm sức</option></select></label>
-                    <label>Ngày lãnh nhận<input id="bulk-sacrament-date" type="date" required></label>
-                    <div class="student-list-field"><span>Thiếu nhi được lãnh nhận</span><div id="bulk-sacrament-students" class="student-checkbox-list">Đang tải danh sách...</div></div>
-                    <p id="bulk-sacrament-error" class="modal-error"></p>
+                <div class="modal-heading flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4"><h2 class="m-0 text-lg">Thêm bí tích cho cả khối</h2><button type="button" class="close-button cursor-pointer border-0 bg-transparent text-2xl" id="close-bulk-sacrament">&times;</button></div>
+                <div class="modal-content grid gap-3 p-5">
+                    <label class="grid gap-1 text-[0.85rem] font-bold text-slate-600">Khối<select id="bulk-sacrament-block" class="w-full rounded border border-slate-300 bg-white px-2.5 py-2.5 text-slate-800" required><% sacramentBlocks.filter(block => block.is_bi_tich).forEach(block => { %><option value="<%= block.id_khoi %>"><%= block.ten_khoi %> (<%= block.student_count %> em)</option><% }) %></select></label>
+                    <label class="grid gap-1 text-[0.85rem] font-bold text-slate-600">Loại bí tích<select id="bulk-sacrament-type" class="w-full rounded border border-slate-300 bg-white px-2.5 py-2.5 text-slate-800" required><option>Xưng tội & Rước lễ</option><option>Thêm sức</option></select></label>
+                    <label class="grid gap-1 text-[0.85rem] font-bold text-slate-600">Ngày lãnh nhận<input id="bulk-sacrament-date" class="w-full rounded border border-slate-300 bg-white px-2.5 py-2.5 text-slate-800" type="date" required></label>
+                    <div class="student-list-field"><span class="mb-1 block text-[0.85rem] font-bold text-slate-600">Thiếu nhi được lãnh nhận</span><div id="bulk-sacrament-students" class="student-checkbox-list grid max-h-45 gap-1.5 overflow-y-auto rounded border border-slate-300 p-2">Đang tải danh sách...</div></div>
+                    <p id="bulk-sacrament-error" class="modal-error m-0 min-h-5 text-red-700"></p>
                 </div>
-                <div class="modal-actions"><button type="button" class="secondary-button" id="cancel-bulk-sacrament">Hủy</button><button type="submit" class="primary-button"><i class="fa-solid fa-floppy-disk"></i> Lưu cho cả khối</button></div>
+                <div class="modal-actions flex justify-end gap-3 border-t border-slate-200 px-5 py-4"><button type="button" class="secondary-button cursor-pointer rounded bg-slate-200 px-3 py-2 font-bold text-slate-800" id="cancel-bulk-sacrament">Hủy</button><button type="submit" class="primary-button cursor-pointer rounded bg-blue-700 px-3 py-2 font-bold text-white"><i class="fa-solid fa-floppy-disk"></i> Lưu cho cả khối</button></div>
             </form>
         </dialog>
     <% } %>
 
-    <div class="dashboard-panels">
-        <section class="dashboard-panel">
-            <div class="panel-heading"><h2>Số lượng theo lớp</h2><span><%= classStats.length %> lớp</span></div>
-            <% if (!classStats.length) { %><p class="panel-empty">Chưa có dữ liệu lớp.</p><% } else { %>
-                <div class="dashboard-table-wrap"><table><thead><tr><th>Lớp</th><th>Khối</th><th>Thiếu nhi</th></tr></thead><tbody><% classStats.forEach(item => { %><tr><td><strong><%= item.ten_lop %></strong></td><td><%= item.ten_khoi %></td><td><%= item.student_count %></td></tr><% }) %></tbody></table></div>
+    <div class="dashboard-panels mt-4.5 grid grid-cols-1 gap-4.5 min-[621px]:grid-cols-2">
+        <section class="dashboard-panel min-w-0 border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+            <div class="panel-heading flex items-center justify-between gap-3.5 border-b border-slate-200 px-4.5 py-4"><h2 class="m-0 text-[17px] text-blue-950">Số lượng theo lớp</h2><span class="whitespace-nowrap text-xs font-bold text-slate-500"><%= classStats.length %> lớp</span></div>
+            <% if (!classStats.length) { %><p class="panel-empty m-0 px-4.5 py-6 text-slate-500">Chưa có dữ liệu lớp.</p><% } else { %>
+                <div class="dashboard-table-wrap"><table class="w-full table-fixed border-collapse [&_th]:border-b [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:px-3.5 [&_th]:py-2.75 [&_th]:text-left [&_th]:text-[11px] [&_th]:font-normal [&_th]:uppercase [&_th]:text-slate-500 [&_td]:border-b [&_td]:border-slate-200 [&_td]:px-3.5 [&_td]:py-2.75 [&_td]:text-left [&_td]:text-[13px] [&_td]:text-slate-700 [&_td_strong]:text-blue-950"><thead><tr><th>Lớp</th><th>Nam</th><th>Nữ</th><th>Tổng</th></tr></thead><tbody><% classStats.forEach(item => { %><tr><td><strong><%= item.ten_lop %></strong></td><td><%= item.male_count %></td><td><%= item.female_count %></td><td><%= item.student_count %></td></tr><% }) %></tbody></table></div>
             <% } %>
         </section>
-        <section class="dashboard-panel">
-            <div class="panel-heading"><h2>Trạng thái học tập</h2><span>Thiếu nhi</span></div>
-            <% if (!statusStats.length) { %><p class="panel-empty">Chưa có dữ liệu trạng thái.</p><% } else { %>
-                <div class="status-list"><% statusStats.forEach(item => { %><div class="status-row"><span><%= item.trang_thai %></span><strong><%= item.student_count %></strong></div><% }) %></div>
+        <section class="dashboard-panel min-w-0 border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+            <div class="panel-heading flex items-center justify-between gap-3.5 border-b border-slate-200 px-4.5 py-4"><h2 class="m-0 text-[17px] text-blue-950">Trạng thái học tập</h2><span class="whitespace-nowrap text-xs font-bold text-slate-500">Thiếu nhi</span></div>
+            <% if (!statusStats.length) { %><p class="panel-empty m-0 px-4.5 py-6 text-slate-500">Chưa có dữ liệu trạng thái.</p><% } else { %>
+                <div class="status-list px-4.5 pt-2 pb-3.5"><% statusStats.forEach(item => { %><div class="status-row flex justify-between border-b border-slate-200 py-3 text-slate-600"><span><%= item.trang_thai %></span><strong class="text-blue-950"><%= item.student_count %></strong></div><% }) %></div>
             <% } %>
         </section>
-        <section class="dashboard-panel">
-            <div class="panel-heading"><h2>Lớp chưa có GLV</h2><span><%= classesWithoutGlv.length %> lớp</span></div>
-            <% if (!classesWithoutGlv.length) { %><p class="panel-empty success-text"><i class="fa-solid fa-circle-check"></i> Tất cả lớp đã có GLV.</p><% } else { %><ul class="dashboard-list"><% classesWithoutGlv.forEach(item => { %><li><span><%= item.ten_khoi %> - <%= item.ten_lop %></span><i class="fa-solid fa-triangle-exclamation"></i></li><% }) %></ul><% } %>
+        <section class="dashboard-panel min-w-0 border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+            <div class="panel-heading flex items-center justify-between gap-3.5 border-b border-slate-200 px-4.5 py-4"><h2 class="m-0 text-[17px] text-blue-950">Lớp chưa có GLV</h2><span class="whitespace-nowrap text-xs font-bold text-slate-500"><%= classesWithoutGlv.length %> lớp</span></div>
+            <% if (!classesWithoutGlv.length) { %><p class="panel-empty m-0 px-4.5 py-6 text-green-800"><i class="fa-solid fa-circle-check"></i> Tất cả lớp đã có GLV.</p><% } else { %><ul class="dashboard-list m-0 list-none px-4.5 pt-2 pb-3.5 [&_li]:flex [&_li]:justify-between [&_li]:gap-3 [&_li]:border-b [&_li]:border-slate-200 [&_li]:py-3 [&_li]:text-slate-600 [&_li_i]:text-red-700"><% classesWithoutGlv.forEach(item => { %><li><span><%= item.ten_khoi %> - <%= item.ten_lop %></span><i class="fa-solid fa-triangle-exclamation"></i></li><% }) %></ul><% } %>
         </section>
-        <section class="dashboard-panel">
-            <div class="panel-heading"><h2>Điểm kiểm tra thấp</h2><span>Dưới 5 điểm</span></div>
-            <% if (!lowExamScores.length) { %><p class="panel-empty success-text"><i class="fa-solid fa-circle-check"></i> Chưa có điểm thấp.</p><% } else { %><div class="dashboard-table-wrap"><table><thead><tr><th>Thiếu nhi</th><th>Lớp</th><th>Bài</th><th>Điểm</th></tr></thead><tbody><% lowExamScores.forEach(item => { %><tr><td><%= item.ho_ten %></td><td><%= item.ten_lop %></td><td><%= item.stt_bai_ktra %></td><td class="warning-value"><%= item.diem_so %></td></tr><% }) %></tbody></table></div><% } %>
-        </section>
-        <section class="dashboard-panel">
-            <div class="panel-heading"><h2>Điểm kỷ luật thấp</h2><span>Dưới 5 điểm</span></div>
-            <% if (!lowDisciplineScores.length) { %><p class="panel-empty success-text"><i class="fa-solid fa-circle-check"></i> Chưa có điểm thấp.</p><% } else { %><div class="dashboard-table-wrap"><table><thead><tr><th>Thiếu nhi</th><th>Lớp</th><th>Tháng</th><th>Điểm</th></tr></thead><tbody><% lowDisciplineScores.forEach(item => { %><tr><td><%= item.ho_ten %></td><td><%= item.ten_lop %></td><td><%= item.thang %></td><td class="warning-value"><%= item.diem %></td></tr><% }) %></tbody></table></div><% } %>
-        </section>
-        <section class="dashboard-panel">
-            <div class="panel-heading"><h2>Điểm danh gần đây</h2><span><%= recentAttendance.length %> buổi</span></div>
-            <% if (!recentAttendance.length) { %><p class="panel-empty">Chưa có dữ liệu điểm danh.</p><% } else { %><div class="dashboard-table-wrap"><table><thead><tr><th>Ngày</th><th>Buổi</th><th>Lớp</th><th>Có mặt</th><th>Đi trễ</th><th>Tổng</th></tr></thead><tbody><% recentAttendance.forEach(item => { %><tr><td><%= new Date(item.ngay_diem_danh).toLocaleDateString('vi-VN') %></td><td><%= item.loai_buoi %></td><td><%= item.ten_lop %></td><td><%= item.present_count %></td><td><%= item.late_count %></td><td><%= item.student_count %></td></tr><% }) %></tbody></table></div><% } %>
+        <section class="dashboard-panel min-w-0 border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+            <div class="panel-heading flex items-center justify-between gap-3.5 border-b border-slate-200 px-4.5 py-4">
+                <h2 class="m-0 text-[17px] text-blue-950">Lịch sử điểm danh</h2>
+                <span class="whitespace-nowrap text-xs font-bold text-slate-500">5 buổi gần nhất</span>
+            </div>
+            <% if (!attendanceHistory.length) { %>
+                <p class="panel-empty m-0 px-4.5 py-6 text-slate-500">Chưa có dữ liệu điểm danh cho khối.</p>
+            <% } else { %>
+                <p class="m-0 px-4.5 pt-3 text-xs text-slate-500">Có mặt bao gồm cả đi sớm và đi trễ; chưa điểm danh không tính là vắng.</p>
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-136 border-collapse text-left text-sm">
+                        <thead>
+                            <tr>
+                                <th class="whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-500">Ngày</th>
+                                <th class="whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-500">Buổi</th>
+                                <th class="whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-right text-xs font-bold text-slate-500">Có mặt / Sĩ số</th>
+                                <th class="whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-right text-xs font-bold text-slate-500">Vắng</th>
+                                <th class="whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-right text-xs font-bold text-slate-500">Chưa điểm danh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% attendanceHistory.forEach(item => { %>
+                                <tr>
+                                    <td class="whitespace-nowrap border-b border-slate-100 px-3 py-2.5 text-slate-700"><%= item.ngay_diem_danh %></td>
+                                    <td class="border-b border-slate-100 px-3 py-2.5 text-slate-700"><%= item.loai_buoi %></td>
+                                    <td class="whitespace-nowrap border-b border-slate-100 px-3 py-2.5 text-right font-semibold text-green-700"><%= item.present_count %> / <%= item.total_count %></td>
+                                    <td class="whitespace-nowrap border-b border-slate-100 px-3 py-2.5 text-right font-semibold text-red-700"><%= item.absent_count %></td>
+                                    <td class="whitespace-nowrap border-b border-slate-100 px-3 py-2.5 text-right text-slate-600"><%= item.unmarked_count %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
         </section>
     </div>
 </main>
