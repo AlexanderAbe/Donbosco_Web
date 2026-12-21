@@ -1,0 +1,236 @@
+<div class="mx-auto w-full max-w-7xl px-4 py-6 pb-28 sm:px-6 lg:px-8 font-[Inter,ui-sans-serif,system-ui,sans-serif]">
+    <section class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-xl font-bold text-slate-900 sm:text-2xl">Xét duyệt miễn giảm học phí</h1>
+            <p class="mt-1 text-sm text-slate-500">Quản lý danh sách, điều chỉnh mức hỗ trợ và chốt quỹ học phí theo đợt.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <button type="button" id="export-relief" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-red-700/20">
+                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                Xuất báo cáo
+            </button>
+            <button type="button" id="open-relief-modal" class="inline-flex items-center gap-2 rounded-lg bg-red-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-900 focus:outline-none focus:ring-2 focus:ring-red-700/20 disabled:cursor-not-allowed disabled:opacity-50" <%= eligibleStudents.length ? '' : 'disabled' %>>
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                Thêm miễn giảm
+            </button>
+        </div>
+    </section>
+
+    <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Thống kê miễn giảm">
+        <article class="flex items-start justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div>
+                <p class="text-sm font-medium text-slate-600">Tổng thiếu nhi miễn giảm</p>
+                <p id="kpi-total" class="mt-2 text-2xl font-bold text-slate-900">0 em</p>
+                <p id="kpi-pending" class="mt-1 text-sm text-slate-500">Đang chờ duyệt: 0 em</p>
+            </div>
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                <i class="fa-solid fa-children text-lg" aria-hidden="true"></i>
+            </span>
+        </article>
+        <article class="flex items-start justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div>
+                <p class="text-sm font-medium text-slate-600">Phân bổ mức giảm</p>
+                <p id="kpi-distribution" class="mt-2 text-2xl font-bold text-slate-900">0 / 0</p>
+                <p class="mt-1 text-sm text-slate-500">Miễn 100% / Giảm 50% &amp; 25%</p>
+            </div>
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                <i class="fa-solid fa-chart-pie text-lg" aria-hidden="true"></i>
+            </span>
+        </article>
+        <article class="flex items-start justify-between rounded-xl border border-slate-200 border-l-4 border-l-red-800 bg-white p-5 shadow-sm">
+            <div>
+                <p class="text-sm font-medium text-slate-600">Tổng quỹ dự kiến hỗ trợ</p>
+                <p id="kpi-fund" class="mt-2 text-2xl font-bold text-red-800">0 ₫</p>
+                <p class="mt-1 text-sm text-slate-500">Tính theo mức giảm đã đề xuất</p>
+            </div>
+            <span class="flex h-11 w-11 items-center justify-center rounded-lg bg-red-50 text-red-800">
+                <i class="fa-solid fa-hand-holding-dollar text-lg" aria-hidden="true"></i>
+            </span>
+        </article>
+    </section>
+
+    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-col gap-3 border-b border-slate-200 px-4 pt-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div class="flex gap-5 overflow-x-auto" role="tablist" aria-label="Lọc trạng thái miễn giảm">
+                <button type="button" class="relief-tab whitespace-nowrap border-b-2 border-red-800 px-1 py-3 text-sm font-semibold text-red-800" data-status="" role="tab" aria-selected="true">
+                    Tất cả <span class="relief-tab-count ml-1 rounded-full bg-red-50 px-2 py-0.5 text-xs text-red-800">0</span>
+                </button>
+                <button type="button" class="relief-tab whitespace-nowrap border-b-2 border-transparent px-1 py-3 text-sm font-medium text-slate-500 hover:text-slate-700" data-status="Chờ duyệt" role="tab" aria-selected="false">
+                    Chờ duyệt <span class="relief-tab-count ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">0</span>
+                </button>
+                <button type="button" class="relief-tab whitespace-nowrap border-b-2 border-transparent px-1 py-3 text-sm font-medium text-slate-500 hover:text-slate-700" data-status="Đã duyệt" role="tab" aria-selected="false">
+                    Đã duyệt <span class="relief-tab-count ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">0</span>
+                </button>
+            </div>
+            <label class="flex items-center gap-2 pb-3 text-sm text-slate-600 sm:pb-0">
+                <span>Niên khóa</span>
+                <select id="relief-year" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700/20">
+                    <% years.forEach(year => { %>
+                        <option value="<%= year.id_cau_hinh_nam_hoc %>" <%= String(year.id_cau_hinh_nam_hoc) === String(selectedYearId) ? 'selected' : '' %>><%= year.nien_khoa %></option>
+                    <% }) %>
+                </select>
+            </label>
+        </div>
+
+        <div class="border-b border-slate-200 bg-slate-50/50 px-4 py-4 sm:px-6">
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-[minmax(240px,1fr)_190px_190px]">
+                <label class="relative block">
+                    <span class="sr-only">Tìm kiếm hồ sơ</span>
+                    <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+                    <input id="relief-search" type="search" placeholder="Tên thánh, họ tên, mã số, lớp, lý do..." class="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-700 placeholder:text-slate-500 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700/20">
+                </label>
+                <label>
+                    <span class="sr-only">Lọc theo ngành</span>
+                    <select id="relief-sector" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700/20">
+                        <option value="">Tất cả Ngành</option>
+                        <option>Chiên Con</option>
+                        <option>Ấu Nhi</option>
+                        <option>Thiếu Nhi</option>
+                        <option>Nghĩa Sĩ</option>
+                    </select>
+                </label>
+                <label>
+                    <span class="sr-only">Lọc theo mức giảm</span>
+                    <select id="relief-percentage-filter" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700/20">
+                        <option value="">Mọi mức giảm</option>
+                        <option value="100">Miễn 100%</option>
+                        <option value="50">Giảm 50%</option>
+                        <option value="25">Giảm 25%</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        <div class="hidden overflow-x-auto md:block">
+            <table class="w-full min-w-262.5 divide-y divide-slate-200 text-left text-sm">
+                <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="w-12 px-4 py-3">
+                            <input id="select-all-relief" type="checkbox" aria-label="Chọn tất cả hồ sơ" class="h-4 w-4 rounded border-slate-300 accent-red-800 focus:ring-red-700/20">
+                        </th>
+                        <th class="px-4 py-3">Thiếu nhi</th>
+                        <th class="px-4 py-3">Lớp / Ngành</th>
+                        <th class="px-4 py-3">Mức miễn giảm</th>
+                        <th class="px-4 py-3">Số tiền hỗ trợ</th>
+                        <th class="px-4 py-3">Lý do chính</th>
+                        <th class="px-4 py-3">Trạng thái</th>
+                        <th class="px-4 py-3">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="relief-desktop-rows" class="divide-y divide-slate-100"></tbody>
+            </table>
+        </div>
+        <div id="relief-mobile-rows" class="divide-y divide-slate-200 md:hidden"></div>
+        <div id="relief-empty" class="hidden px-6 py-16 text-center">
+            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                <i class="fa-solid fa-folder-open text-2xl" aria-hidden="true"></i>
+            </span>
+            <p class="mt-4 font-medium text-slate-700">Không tìm thấy hồ sơ phù hợp</p>
+            <p class="mt-1 text-sm text-slate-500">Thử thay đổi từ khóa hoặc bộ lọc của bạn.</p>
+        </div>
+    </section>
+</div>
+
+<div id="relief-bulk-bar" class="fixed bottom-5 left-1/2 z-1300 hidden w-[calc(100%-2rem)] max-w-3xl -translate-x-1/2 items-center gap-3 rounded-2xl bg-slate-900 px-4 py-3 text-white shadow-xl sm:w-auto sm:gap-4">
+    <span class="whitespace-nowrap rounded-full bg-red-700 px-3 py-1 text-sm font-semibold"><span id="selected-relief-count">0</span> đã chọn</span>
+    <button type="button" id="clear-relief-selection" class="whitespace-nowrap text-sm text-slate-300 hover:text-white">Bỏ chọn</button>
+    <label class="sr-only" for="bulk-relief-percentage">Đặt mức giảm</label>
+    <select id="bulk-relief-percentage" class="min-w-32 rounded-lg border border-slate-700 bg-slate-800 px-2 py-2 text-sm text-white focus:border-red-500 focus:outline-none">
+        <option value="">Đặt mức giảm...</option>
+        <option value="100">Miễn 100%</option>
+        <option value="50">Giảm 50%</option>
+        <option value="25">Giảm 25%</option>
+    </select>
+    <button type="button" data-bulk-status="Đã duyệt" class="whitespace-nowrap rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold hover:bg-red-600">Duyệt ngay</button>
+    <button type="button" data-bulk-status="Chờ duyệt" class="whitespace-nowrap rounded-lg bg-slate-700 px-3 py-2 text-sm font-semibold hover:bg-slate-600">Chờ duyệt</button>
+</div>
+
+<div id="relief-drawer-backdrop" class="fixed inset-0 z-1400 hidden bg-slate-900/40" aria-hidden="true"></div>
+<aside id="relief-drawer" class="fixed inset-y-0 right-0 z-1410 flex w-full max-w-md translate-x-full flex-col bg-white shadow-2xl transition-transform duration-300" aria-hidden="true" aria-labelledby="relief-drawer-title">
+    <div class="flex items-start justify-between border-b border-slate-200 px-5 py-4">
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Hồ sơ miễn giảm</p>
+            <h2 id="relief-drawer-title" class="mt-1 text-lg font-bold text-slate-900">Chi tiết thiếu nhi</h2>
+        </div>
+        <button type="button" class="close-relief-drawer rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Đóng chi tiết">
+            <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div id="relief-drawer-content" class="flex-1 overflow-y-auto px-5 py-5">
+        <div class="py-12 text-center text-sm text-slate-500">Đang tải hồ sơ...</div>
+    </div>
+    <div class="flex flex-col-reverse gap-2 border-t border-slate-200 px-5 py-4 sm:flex-row sm:justify-end">
+        <button type="button" class="close-relief-drawer rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Đóng</button>
+        <button type="button" id="drawer-status-action" class="rounded-lg bg-red-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-900">Xác nhận duyệt</button>
+    </div>
+</aside>
+
+<div id="relief-modal-backdrop" class="fixed inset-0 z-1500 hidden items-center justify-center overflow-y-auto bg-slate-900/50 p-4" aria-hidden="true">
+    <section class="my-auto w-full max-w-xl rounded-2xl bg-white shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="relief-modal-title">
+        <div class="flex items-start justify-between border-b border-slate-200 px-5 py-4 sm:px-6">
+            <div>
+                <h2 id="relief-modal-title" class="text-lg font-bold text-slate-900">Thêm miễn giảm học phí</h2>
+                <p class="mt-1 text-sm text-slate-500">Tạo hồ sơ cho niên khóa <%= selectedYear ? selectedYear.nien_khoa : '' %>.</p>
+            </div>
+            <button type="button" id="close-relief-modal" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Đóng">
+                <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+        <form id="relief-create-form" class="space-y-4 px-5 py-5 sm:px-6">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label class="block">
+                    <span class="mb-1.5 block text-sm font-medium text-slate-700">Ngành</span>
+                    <select id="relief-add-sector" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700/20">
+                        <option value="">Tất cả Ngành</option>
+                    </select>
+                </label>
+                <label class="block">
+                    <span class="mb-1.5 block text-sm font-medium text-slate-700">Lớp</span>
+                    <select id="relief-add-class" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700/20">
+                        <option value="">Tất cả lớp</option>
+                    </select>
+                </label>
+            </div>
+            <div>
+                <label for="relief-student-search" class="mb-1.5 block text-sm font-medium text-slate-700">Tên thánh &amp; Họ tên</label>
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+                    <input id="relief-student-search" type="search" autocomplete="off" placeholder="Tìm theo tên hoặc mã thiếu nhi..." aria-controls="relief-student-results" class="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-700 placeholder:text-slate-500 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700/20">
+                </div>
+                <p id="relief-student-search-hint" class="mt-1.5 text-xs text-slate-500">Chọn Ngành/Lớp để thu hẹp danh sách, sau đó nhập ít nhất 2 ký tự và bấm vào các em muốn chọn.</p>
+                <div id="relief-student-results" class="mt-2 hidden max-h-52 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-sm" role="listbox" aria-multiselectable="true" aria-label="Kết quả tìm thiếu nhi">
+                    <div id="relief-student-result-list" class="divide-y divide-slate-100"></div>
+                </div>
+                <% if (!eligibleStudents.length) { %>
+                    <span class="mt-1 block text-xs text-slate-500">Không còn thiếu nhi đủ điều kiện để tạo hồ sơ trong niên khóa này.</span>
+                <% } %>
+            </div>
+            <label class="block">
+                <span class="mb-1.5 block text-sm font-medium text-slate-700">Mức giảm</span>
+                <select name="percentage" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700/20">
+                    <option value="100">Miễn 100%</option>
+                    <option value="50">Giảm 50%</option>
+                    <option value="25">Giảm 25%</option>
+                </select>
+            </label>
+            <label class="block">
+                <span class="mb-1.5 block text-sm font-medium text-slate-700">Lý do miễn giảm</span>
+                <textarea name="reason" rows="3" maxlength="2000" required placeholder="Nhập lý do đề xuất miễn giảm..." class="w-full resize-y rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-700 placeholder:text-slate-500 focus:border-red-700 focus:outline-none focus:ring-2 focus:ring-red-700/20"></textarea>
+            </label>
+            <p class="text-xs text-slate-500">Hồ sơ tạo mới sẽ ở trạng thái chờ duyệt. Mức giảm và lý do áp dụng cho tất cả thiếu nhi đã chọn (tối đa 100 em mỗi lần).</p>
+            <div id="relief-form-error" class="hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert"></div>
+            <div class="flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
+                <button type="button" id="cancel-relief-modal" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Hủy</button>
+                <button type="submit" class="rounded-lg bg-red-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-900 disabled:cursor-wait disabled:opacity-60">Lưu danh sách</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<div id="relief-toast" class="pointer-events-none fixed right-4 top-4 z-1600 hidden max-w-sm items-center gap-3 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-xl sm:right-6 sm:top-6" role="status" aria-live="polite">
+    <span class="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500"></span>
+    <span id="relief-toast-message"></span>
+</div>
+
+<script id="relief-initial-data" type="application/json"><%- JSON.stringify({ records, eligibleStudents, selectedYearId }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %></script>
+<script src="/js/bdh/bdh-mien-giam-hoc-phi.js" defer></script>

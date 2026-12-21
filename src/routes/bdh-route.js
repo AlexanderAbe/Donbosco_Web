@@ -15,6 +15,7 @@ const BangDiemController = require('../controllers/bdh/bang-diem-controller');
 const ChuyenGiaoController = require('../controllers/bdh/chuyen-giao-controller');
 const ChuyenLopController = require('../controllers/bdh/chuyen-lop-controller');
 const ThiDuaController = require('../controllers/bdh/thi-dua-controller'); // Thêm Controller Thi Đua
+const MienGiamHocPhiController = require('../controllers/bdh/mien-giam-hoc-phi-controller');
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -93,5 +94,12 @@ router.post('/chuyen-lop/move', ChuyenLopController.moveStudents);
 
 // Thi đua Kỷ luật - Chuyên cần
 router.get('/thi-dua', ThiDuaController.getThiDuaPage);
+
+// Xét duyệt miễn giảm học phí
+router.get('/mien-giam-hoc-phi', MienGiamHocPhiController.getPage);
+router.get('/mien-giam-hoc-phi/api/:id/details', MienGiamHocPhiController.getDetails);
+router.post('/mien-giam-hoc-phi/api', MienGiamHocPhiController.create);
+router.post('/mien-giam-hoc-phi/api/bulk', MienGiamHocPhiController.updateBulk);
+router.post('/mien-giam-hoc-phi/api/:id', MienGiamHocPhiController.update);
 router.get('/thi-dua/export-pdf', ThiDuaController.exportThiDuaPdf);
 module.exports = router;

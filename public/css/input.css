@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./bdh/components.css";
 @source "../../src/views/**/*.ejs";
+@source "../js/bdh/bdh-mien-giam-hoc-phi.js";
 @source "../js/glv/glv-hoc-phi.js";
 
 @font-face {
