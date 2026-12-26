@@ -3,9 +3,11 @@
     const search = document.getElementById('score-search');
     const clearSearchButton = document.getElementById('score-search-clear');
     const classFilter = document.getElementById('class-filter');
+    const examDateGradeFilter = document.getElementById('exam-date-grade-filter');
     const saveStatus = document.getElementById('score-save-status');
     const saveStatusText = document.getElementById('score-save-status-text');
     const exportButton = document.getElementById('score-export');
+    const examDateInputs = [...document.querySelectorAll('[data-exam-date-input]')];
     const rows = [...document.querySelectorAll('[data-score-row]')];
     const inputs = [...document.querySelectorAll('.score-input')];
     const empty = document.getElementById('score-no-results');
@@ -34,7 +36,10 @@
     let lockManager;
     const updateInputAvailability = () => {
         inputs.forEach(input => {
-            input.disabled = !lockManager?.ready || lockManager.isRemoteLocked(input);
+            input.disabled = !input.dataset.examDate
+                || input.dataset.dateSaving === 'true'
+                || !lockManager?.ready
+                || lockManager.isRemoteLocked(input);
             input.readOnly = lockManager?.isPending(input) || false;
         });
     };
@@ -44,25 +49,142 @@
         onStateChange: updateInputAvailability,
         onError: message => setStatus(message, 'error')
     });
-    const refreshVisibleScoreData = () => {
-        const filteredRows = rows.filter(row => !row.classList.contains('pagination-filter-hidden'));
-        document.querySelectorAll('[data-column-date]').forEach(cell => {
-            const examNumber = cell.dataset.columnDate;
-            const dates = [...new Set(filteredRows
-                .map(row => row.querySelector(`[data-exam-number="${examNumber}"]`)?.dataset.examDate)
-                .filter(Boolean))];
-            cell.replaceChildren();
-            if (!dates.length) {
-                cell.textContent = '-';
-            } else {
-                dates.forEach((date, index) => {
-                    if (index > 0) cell.appendChild(document.createElement('br'));
-                    cell.append(document.createTextNode(date));
+    updateInputAvailability();
+    const formatDate = value => {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+        return match ? `${match[3]}/${match[2]}/${match[1]}` : '';
+    };
+    const parseDate = value => {
+        if (value === '') return '';
+        const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+        if (!match) return null;
+        const [, day, month, year] = match;
+        const parsed = new Date(Number(year), Number(month) - 1, Number(day));
+        if (parsed.getFullYear() !== Number(year)
+            || parsed.getMonth() !== Number(month) - 1
+            || parsed.getDate() !== Number(day)) return null;
+        return `${year}-${month}-${day}`;
+    };
+    const formatExamDateInput = dateInput => {
+        const value = dateInput.value;
+        const cursor = dateInput.selectionStart ?? value.length;
+        const digitsBeforeCursor = value.slice(0, cursor).replace(/\D/g, '').length;
+        const digits = value.replace(/\D/g, '').slice(0, 8);
+        let formatted = digits.slice(0, 2);
+        if (digits.length >= 2) formatted += '/';
+        if (digits.length > 2) formatted += digits.slice(2, 4);
+        if (digits.length >= 4) formatted += '/';
+        if (digits.length > 4) formatted += digits.slice(4);
+        const separatorCount = Number(digitsBeforeCursor >= 2) + Number(digitsBeforeCursor >= 4);
+        dateInput.value = formatted;
+        const nextCursor = Math.min(digitsBeforeCursor + separatorCount, formatted.length);
+        dateInput.setSelectionRange(nextCursor, nextCursor);
+    };
+    const getSelectedGradeId = () => (
+        examDateGradeFilter?.value || page.dataset.singleGradeId
+    ) || '';
+    const getExamDates = (examNumber, gradeId = '') => [...new Set(rows
+        .filter(row => !gradeId || row.dataset.gradeId === gradeId)
+        .map(row => row.querySelector(`[data-exam-number="${examNumber}"]`)?.dataset.examDate)
+        .filter(Boolean))];
+    const updateExamDateInputs = () => {
+        const gradeId = getSelectedGradeId();
+        examDateInputs.forEach(dateInput => {
+            const dates = getExamDates(dateInput.dataset.examDateInput, gradeId);
+            const displayDates = gradeId ? dates : getExamDates(dateInput.dataset.examDateInput);
+            const date = dates.length === 1 ? formatDate(dates[0]) : '';
+            dateInput.dataset.gradeId = gradeId;
+            dateInput.disabled = !gradeId || dateInput.dataset.saving === 'true';
+            dateInput.placeholder = 'dd/mm/yyyy';
+            dateInput.title = 'Ngày kiểm tra chung cho các lớp trong khối; nhập dd/mm/yyyy';
+            const display = document.querySelector(`[data-column-date="${dateInput.dataset.examDateInput}"]`);
+            display.replaceChildren();
+            display.hidden = displayDates.length <= 1;
+            if (displayDates.length > 1) {
+                displayDates.forEach((displayDate, index) => {
+                    if (index) display.appendChild(document.createElement('br'));
+                    display.append(document.createTextNode(formatDate(displayDate)));
                 });
             }
-
+            if (document.activeElement !== dateInput && dateInput.dataset.saving !== 'true') {
+                dateInput.value = date;
+                dateInput.dataset.lastSaved = date;
+            }
         });
+    };
+    const saveExamDate = async dateInput => {
+        const rawDate = dateInput.value.trim();
+        if (rawDate === dateInput.dataset.lastSaved) return;
+        const gradeId = dateInput.dataset.gradeId;
+        const examNumber = dateInput.dataset.examDateInput;
+        const isoDate = parseDate(rawDate);
+        if (!gradeId) {
+            setStatus('Chọn khối trước khi nhập ngày kiểm tra.', 'error');
+            return;
+        }
+        if (isoDate === null) {
+            setStatus('Ngày kiểm tra phải đúng định dạng dd/mm/yyyy.', 'error');
+            return;
+        }
 
+        const affectedInputs = inputs.filter(input => (
+            input.closest('[data-score-row]').dataset.gradeId === gradeId
+            && input.dataset.examNumber === examNumber
+        ));
+        dateInput.dataset.saving = 'true';
+        affectedInputs.forEach(input => { input.dataset.dateSaving = 'true'; });
+        updateExamDateInputs();
+        updateInputAvailability();
+        setStatus('Đang lưu ngày kiểm tra...', 'saving');
+        try {
+            const response = await fetch(page.dataset.dateUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({
+                    id_khoi: gradeId,
+                    bai_kiem_tra: examNumber,
+                    ngay_kiem_tra: rawDate
+                })
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || 'Không thể lưu ngày kiểm tra.');
+            }
+            affectedInputs.forEach(input => {
+                input.dataset.examDate = result.date || '';
+            });
+            dateInput.value = formatDate(result.date);
+            dateInput.dataset.lastSaved = dateInput.value;
+            setStatus('Đã lưu ngày kiểm tra', 'saved');
+        } catch (error) {
+            setStatus(error.message || 'Không thể lưu ngày kiểm tra.', 'error');
+        } finally {
+            delete dateInput.dataset.saving;
+            affectedInputs.forEach(input => { delete input.dataset.dateSaving; });
+            updateExamDateInputs();
+            updateInputAvailability();
+        }
+    };
+    examDateInputs.forEach(dateInput => {
+        dateInput.addEventListener('focus', () => dateInput.select());
+        dateInput.addEventListener('blur', () => { saveExamDate(dateInput); });
+        dateInput.addEventListener('input', () => formatExamDateInput(dateInput));
+        dateInput.addEventListener('keydown', event => {
+            if (event.key === 'Backspace' && dateInput.selectionStart === dateInput.selectionEnd
+                && dateInput.selectionStart > 0
+                && dateInput.value[dateInput.selectionStart - 1] === '/') {
+                dateInput.setSelectionRange(dateInput.selectionStart - 1, dateInput.selectionStart - 1);
+            } else if (event.key === 'Delete' && dateInput.selectionStart === dateInput.selectionEnd
+                && dateInput.value[dateInput.selectionStart] === '/') {
+                dateInput.setSelectionRange(dateInput.selectionStart + 1, dateInput.selectionStart + 1);
+            }
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            dateInput.blur();
+        });
+    });
+    updateExamDateInputs();
+    const refreshVisibleScoreData = () => {
         rows.forEach(row => {
             const rowInputs = [...row.querySelectorAll('.score-input')];
             const enteredScores = rowInputs
@@ -96,6 +218,7 @@
             if (!hidden) visibleCount += 1;
         });
         empty.hidden = visibleCount > 0;
+        updateExamDateInputs();
         refreshVisibleScoreData();
         document.dispatchEvent(new Event('pagination:refresh'));
     };
@@ -113,6 +236,18 @@
         });
         refreshVisibleScoreData();
         applyFilters();
+    });
+    socket.on('exam_date_updated', update => {
+        const date = update.date || '';
+        inputs.forEach(input => {
+            if (input.dataset.lockYearId !== String(page.dataset.yearId)
+                || input.dataset.examNumber !== String(update.examNumber)
+                || input.closest('[data-score-row]').dataset.gradeId !== String(update.gradeId)) return;
+            input.dataset.examDate = date;
+            delete input.dataset.dateSaving;
+        });
+        updateExamDateInputs();
+        updateInputAvailability();
     });
 
     const saveCell = input => {
@@ -226,6 +361,7 @@
     });
     updateSearchClearButton();
     classFilter.addEventListener('change', applyFilters);
+    examDateGradeFilter?.addEventListener('change', updateExamDateInputs);
 
     exportButton.addEventListener('click', async () => {
         exportButton.disabled = true;

@@ -103,8 +103,9 @@ const PhanCongController = {
             redirect(res, yearId, messageText);
         } catch (error) {
             console.error('Lỗi phân công GLV hàng loạt:', error);
-            await logAction(req, `Phân công GLV hàng loạt thất bại (Lớp ID: ${idLop})`, 'Thất bại');
-            redirect(res, yearId, 'Không thể phân công GLV hàng loạt.', true);
+            const message = error.message || 'Không thể phân công GLV hàng loạt.';
+            await logAction(req, `Phân công GLV hàng loạt thất bại (Lớp ID: ${idLop}): ${message}`, 'Thất bại');
+            redirect(res, yearId, message, true);
         }
     },
 
@@ -164,6 +165,36 @@ const PhanCongController = {
             console.error('Lỗi gỡ Trưởng khối:', error);
             await logAction(req, `Gỡ Trưởng khối thất bại (ID phân công trưởng: ${idPhanCongTruong})`, 'Thất bại');
             redirect(res, yearId, 'Không thể gỡ Trưởng khối.', true);
+        }
+    },
+
+    async postSetTruongKhoiChinh(req, res) {
+        const yearId = parseId(req.body.id_cau_hinh_nam_hoc);
+        const idPhanCongTruong = parseId(req.body.id_phan_cong_truong);
+
+        if (!Number.isInteger(yearId) || !Number.isInteger(idPhanCongTruong)) {
+            return redirect(res, yearId, 'Thông tin phân công trưởng khối không hợp lệ.', true);
+        }
+
+        try {
+            await PhanCongModel.setTruongKhoiChinh(idPhanCongTruong, yearId);
+            await logAction(
+                req,
+                `Đặt trưởng khối chính thành công (ID phân công: ${idPhanCongTruong})`,
+                'Thành công'
+            );
+            redirect(res, yearId, 'Đã cập nhật trưởng khối chính.');
+        } catch (error) {
+            console.error('Lỗi cập nhật trưởng khối chính:', error);
+            const message = error.code === '23505'
+                ? 'Khối này đã có trưởng khối chính. Vui lòng tải lại trang.'
+                : error.message || 'Không thể cập nhật trưởng khối chính.';
+            await logAction(
+                req,
+                `Đặt trưởng khối chính thất bại (ID phân công: ${idPhanCongTruong}): ${message}`,
+                'Thất bại'
+            );
+            redirect(res, yearId, message, true);
         }
     }
 };

@@ -64,7 +64,7 @@ const BangDiemModel = {
         return rows;
     },
 
-    async getStudentPrintHistories(idGlv, yearId, students) {
+    async getStudentScoreHistories(idGlv, yearId, students) {
         const studentIds = students.map(student => student.id_tn);
         const classIds = students.map(student => student.id_lop);
         const { rows } = await pool.query(`

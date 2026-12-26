@@ -12,6 +12,19 @@ const getId = value => {
     return Number.isInteger(id) && id > 0 ? id : null;
 };
 
+const parseExamDate = value => {
+    if (typeof value !== 'string') return undefined;
+    if (value === '') return null;
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+    if (!match) return undefined;
+    const [, day, month, year] = match;
+    const date = new Date(Number(year), Number(month) - 1, Number(day));
+    if (date.getFullYear() !== Number(year)
+        || date.getMonth() !== Number(month) - 1
+        || date.getDate() !== Number(day)) return undefined;
+    return `${year}-${month}-${day}`;
+};
+
 const broadcastExamUpdate = (req, yearId, classId, examNumber, studentId, score) => {
     const io = req.app.get('io');
     if (io) {
@@ -38,7 +51,13 @@ const sortByStudentName = (items = []) => [...items].sort((a, b) => {
 
 const normalizeScores = (scores = []) => {
     const students = new Map();
+    const datesByGradeAndExam = new Map();
     scores.forEach(item => {
+        if (item.id_khoi && item.stt_bai_ktra && item.ngay_kiem_tra) {
+            const dateKey = `${item.id_khoi}:${item.stt_bai_ktra}`;
+            if (!datesByGradeAndExam.has(dateKey)) datesByGradeAndExam.set(dateKey, new Set());
+            datesByGradeAndExam.get(dateKey).add(item.ngay_kiem_tra);
+        }
         const key = `${item.id_tn}:${item.id_lop}`;
         let student = students.get(key);
         if (!student) {
@@ -57,7 +76,17 @@ const normalizeScores = (scores = []) => {
             }
         }
     });
-    return sortByStudentName([...students.values()]);
+    const normalized = [...students.values()];
+    normalized.forEach(student => {
+        datesByGradeAndExam.forEach((dates, dateKey) => {
+            const [gradeId, examNumber] = dateKey.split(':');
+            if (String(student.id_khoi) === gradeId && dates.size === 1
+                && !student.examDates[examNumber]) {
+                student.examDates[examNumber] = [...dates][0];
+            }
+        });
+    });
+    return sortByStudentName(normalized);
 };
 
 const KiemTraController = {
@@ -74,7 +103,12 @@ const KiemTraController = {
             const examNumbers = Array.from({ length: examCount }, (_, index) => index + 1);
             const classes = [...new Map(allScores.map(item => [
                 item.id_lop,
-                { id_lop: item.id_lop, ten_lop: item.ten_lop, ten_khoi: item.ten_khoi }
+                {
+                    id_lop: item.id_lop,
+                    id_khoi: item.id_khoi,
+                    ten_lop: item.ten_lop,
+                    ten_khoi: item.ten_khoi
+                }
             ])).values()];
             return res.render('truong-khoi/kiem-tra', {
                 ...getTruongKhoiBaseData(req, 'Điểm kiểm tra'),
@@ -131,12 +165,74 @@ const KiemTraController = {
         } catch (error) {
             console.error('Lỗi lưu điểm kiểm tra trưởng khối:', error);
             const status = error.code === 'FORBIDDEN' ? 403
-                : error.code === 'INVALID_EXAM' ? 400
+                : ['INVALID_EXAM', 'EXAM_DATE_REQUIRED'].includes(error.code) ? 400
                     : 500;
             return res.status(status).json({
                 success: false,
                 message: status === 500 ? 'Không thể lưu điểm kiểm tra.' : error.message
             });
+        }
+    },
+
+    async updateExamDate(req, res) {
+        const idTruongKhoi = req.session.user?.id_glv;
+        const gradeId = getId(req.body.id_khoi);
+        const examNumber = getId(req.body.bai_kiem_tra);
+        const examDate = parseExamDate(req.body.ngay_kiem_tra);
+        if (!gradeId || !examNumber || examDate === undefined) {
+            return res.status(400).json({
+                success: false,
+                message: 'Nhập ngày kiểm tra hợp lệ theo định dạng dd/mm/yyyy.'
+            });
+        }
+
+        try {
+            const years = await LopModel.getAcademicYears(idTruongKhoi);
+            const { selectedYearId } = getCurrentYear(years, req.session);
+            if (!selectedYearId) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Không xác định được niên khóa hiện tại.'
+                });
+            }
+            const result = await KiemTraModel.updateExamDate(
+                idTruongKhoi,
+                selectedYearId,
+                gradeId,
+                examNumber,
+                examDate
+            );
+            const io = req.app.get('io');
+            if (io) {
+                result.classIds.forEach(classId => {
+                    io.to(`exam_${selectedYearId}_${classId}_${examNumber}`).emit('exam_date_updated', {
+                        date: examDate || '',
+                        gradeId,
+                        examNumber
+                    });
+                });
+            }
+            broadcastBangDiemRefresh(req, selectedYearId);
+            await logAction(
+                req,
+                `Cập nhật ngày kiểm tra thành công cho Khối ID: ${gradeId} (Bài kiểm tra số: ${examNumber}, Ngày: ${examDate || 'Không có'})`,
+                'Thành công'
+            );
+            return res.json({ success: true, date: examDate || '' });
+        } catch (error) {
+            console.error('Lỗi cập nhật ngày kiểm tra trưởng khối:', error);
+            const status = error.code === 'FORBIDDEN' ? 403
+                : error.code === 'INVALID_EXAM' ? 400
+                    : 500;
+            const message = status === 500
+                ? 'Không thể cập nhật ngày kiểm tra.'
+                : error.message;
+            await logAction(
+                req,
+                `Cập nhật ngày kiểm tra thất bại cho Khối ID: ${gradeId} (Bài kiểm tra số: ${examNumber}): ${message}`,
+                'Thất bại'
+            );
+            return res.status(status).json({ success: false, message });
         }
     },
 

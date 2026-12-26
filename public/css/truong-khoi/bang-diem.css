@@ -1,0 +1,60 @@
+#score-page.score-page--truong-khoi {
+    --primary-30: #d97706;
+    --primary-30-hover: #b45309;
+    --primary-30-light: #fef3c7;
+}
+
+#score-page.score-page--truong-khoi #score-student-search:focus {
+    border-color: #d97706;
+    --tw-ring-color: rgb(217 119 6 / 20%);
+}
+
+#score-page.score-page--truong-khoi #score-toolbar-actions [data-score-toolbar-button].is-active {
+    border-color: #d97706;
+    background: #fff7ed;
+    color: #b45309;
+}
+
+#score-page.score-page--truong-khoi .class-eyebrow,
+#score-page.score-page--truong-khoi .score-print-tab.is-active {
+    color: #b45309;
+}
+
+#score-page.score-page--truong-khoi .score-print-tab.is-active {
+    border-color: #d97706;
+}
+
+#score-page.score-page--truong-khoi .student-table th {
+    background: rgb(255 247 237 / 50%);
+}
+
+#score-page.score-page--truong-khoi .score-mobile-metric-total {
+    border-color: #fde68a;
+    background: #fffbeb;
+}
+
+#score-page.score-page--truong-khoi .score-mobile-metric-total .score-mobile-metric-label {
+    color: #b45309;
+}
+
+#score-page.score-page--truong-khoi .score-mobile-metric-total .score-mobile-metric-value {
+    color: #92400e;
+}
+
+#score-page.score-page--truong-khoi .score-student-multiselect-toggle:focus,
+#score-page.score-page--truong-khoi .score-student-search:focus {
+    border-color: #d97706;
+    outline-color: rgb(217 119 6 / 20%);
+}
+
+#score-page.score-page--truong-khoi .score-student-option input {
+    accent-color: #d97706;
+}
+
+#score-page.score-page--truong-khoi .score-print-confirm {
+    background: #d97706;
+}
+
+#score-page.score-page--truong-khoi .score-print-confirm:hover {
+    background: #b45309;
+}

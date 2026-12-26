@@ -786,6 +786,9 @@
   .w-40 {
     width: calc(var(--spacing) * 40);
   }
+  .w-64 {
+    width: calc(var(--spacing) * 64);
+  }
   .w-\[8\.333\%\] {
     width: 8.333%;
   }
@@ -894,6 +897,9 @@
   }
   .min-w-47\.5 {
     min-width: calc(var(--spacing) * 47.5);
+  }
+  .min-w-64 {
+    min-width: calc(var(--spacing) * 64);
   }
   .min-w-70 {
     min-width: calc(var(--spacing) * 70);
@@ -9719,8 +9725,6 @@
     left: 0px;
     height: 0px;
     width: calc(var(--spacing) * 0.75);
-    --tw-translate-y: calc(calc(1 / 2 * 100%) * -1);
-    translate: var(--tw-translate-x) var(--tw-translate-y);
     border-top-right-radius: var(--radius-sm);
     border-bottom-right-radius: var(--radius-sm);
     background-color: var(--color-blue-600);

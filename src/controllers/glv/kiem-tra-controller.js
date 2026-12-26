@@ -51,13 +51,13 @@ const KiemTraController = {
                 ? await KiemTraModel.getExamStudents(idGlv, selectedYearId, selectedClassId, selectedExam)
                 : [];
 
-            const savedDate = students.find(student => student.da_luu && student.ngay_kiem_tra)?.ngay_kiem_tra;
-            const savedDateKey = savedDate instanceof Date
-                ? `${savedDate.getFullYear()}-${String(savedDate.getMonth() + 1).padStart(2, '0')}-${String(savedDate.getDate()).padStart(2, '0')}`
-                : String(savedDate || '').slice(0, 10);
-            const selectedDate = Object.hasOwn(req.query, 'ngay_kiem_tra')
-                ? (isValidDateKey(req.query.ngay_kiem_tra) ? req.query.ngay_kiem_tra : '')
-                : (isValidDateKey(savedDateKey) ? savedDateKey : '');
+            const savedDateKey = selectedYearId && selectedClassId
+                ? await KiemTraModel.getExamDate(idGlv, selectedYearId, selectedClassId, selectedExam)
+                : '';
+            const selectedDate = isValidDateKey(savedDateKey) ? savedDateKey : '';
+            const selectedDateDisplay = selectedDate
+                ? `${selectedDate.slice(8, 10)}/${selectedDate.slice(5, 7)}/${selectedDate.slice(0, 4)}`
+                : '';
 
             return res.render('glv/kiem-tra', {
                 title: 'Nhập điểm kiểm tra',
@@ -68,7 +68,8 @@ const KiemTraController = {
                 examCount,
                 selectedExam,
                 students,
-                selectedDate, // Truyền ngày kiểm tra xuống view
+                selectedDate,
+                selectedDateDisplay,
                 message: req.query.message || null,
                 error: req.query.error || null
             });
@@ -102,53 +103,6 @@ const KiemTraController = {
                 success: false,
                 message: status === 500 ? 'Không thể tải ngày kiểm tra.' : error.message
             });
-        }
-    },
-
-    async updateExamDate(req, res) {
-        const idGlv = req.session.user?.id_glv;
-        const yearId = getId(req.body.nien_khoa);
-        const classId = getId(req.body.id_lop);
-        const examNumber = getId(req.body.bai_kiem_tra);
-        const rawDate = req.body.ngay_kiem_tra;
-        if (!yearId || !classId || !examNumber
-            || typeof rawDate !== 'string'
-            || (rawDate !== '' && !isValidDateKey(rawDate))) {
-            return res.status(400).json({
-                success: false,
-                message: 'Thông tin ngày kiểm tra không hợp lệ.'
-            });
-        }
-
-        try {
-            const updatedCount = await KiemTraModel.updateExamDate(
-                idGlv, yearId, classId, examNumber, rawDate || null
-            );
-            broadcastBangDiemRefresh(req, yearId);
-            const io = req.app.get('io');
-            if (io) {
-                io.to(getExamRoom(yearId, classId, examNumber)).emit('exam_date_updated', {
-                    date: rawDate
-                });
-            }
-            await logAction(
-                req,
-                `Cập nhật ngày kiểm tra thành công cho Lớp ID: ${classId} (Bài kiểm tra số: ${examNumber}, Ngày: ${rawDate || 'Không có'}, Số dòng điểm: ${updatedCount})`,
-                'Thành công'
-            );
-            return res.json({ success: true, updatedCount });
-        } catch (error) {
-            console.error('Lỗi cập nhật ngày kiểm tra GLV:', error);
-            const status = error.code === 'FORBIDDEN' ? 403
-                : error.code === 'INVALID_EXAM' ? 400
-                    : 500;
-            const message = status === 500 ? 'Không thể cập nhật ngày kiểm tra.' : error.message;
-            await logAction(
-                req,
-                `Cập nhật ngày kiểm tra thất bại cho Lớp ID: ${classId} (Bài kiểm tra số: ${examNumber}): ${message}`,
-                'Thất bại'
-            );
-            return res.status(status).json({ success: false, message });
         }
     },
 
@@ -234,15 +188,19 @@ const KiemTraController = {
         const yearId = getId(req.body.nien_khoa);
         const classId = getId(req.body.id_lop);
         const examNumber = getId(req.body.bai_kiem_tra);
-        const ngayKiemTra = req.body.ngay_kiem_tra || null; // Lấy ngày kiểm tra từ form gửi lên
         const scores = Array.isArray(req.body.scores) ? req.body.scores : [];
 
-        if (!yearId || !classId || !examNumber || !isValidDateKey(ngayKiemTra)) {
+        if (!yearId || !classId || !examNumber) {
             await logAction(req, `Lưu điểm kiểm tra thất bại: Thông tin bài kiểm tra, lớp hoặc niên khóa không hợp lệ (Lớp ID: ${req.body.id_lop}, Bài KT: ${req.body.bai_kiem_tra})`, 'Thất bại');
-            return res.status(400).send('Vui lòng chọn ngày kiểm tra hợp lệ.');
+            return res.status(400).send('Thông tin bài kiểm tra không hợp lệ.');
         }
 
+        let ngayKiemTra = '';
         try {
+            ngayKiemTra = await KiemTraModel.getExamDate(idGlv, yearId, classId, examNumber);
+            if (!isValidDateKey(ngayKiemTra)) {
+                throw new Error('Trưởng khối cần nhập ngày kiểm tra trước khi lưu điểm.');
+            }
             await KiemTraModel.saveExamScores(
                 idGlv,
                 yearId,
@@ -296,10 +254,9 @@ const KiemTraController = {
         const examNumber = getId(req.body.bai_kiem_tra);
         const studentId = getId(req.body.id_tn);
         const rawScore = String(req.body.diem_so ?? '').trim();
-        const examDate = req.body.ngay_kiem_tra || null;
 
         const score = rawScore === '' ? null : Number(rawScore);
-        if (!yearId || !classId || !examNumber || !studentId || !isValidDateKey(examDate)
+        if (!yearId || !classId || !examNumber || !studentId
             || (score !== null && (!Number.isFinite(score) || score < 0 || score > 10))
         ) {
             await logAction(
@@ -311,6 +268,12 @@ const KiemTraController = {
         }
 
         try {
+            const examDate = await KiemTraModel.getExamDate(idGlv, yearId, classId, examNumber);
+            if (!isValidDateKey(examDate)) {
+                const error = new Error('Trưởng khối cần nhập ngày kiểm tra trước khi lưu điểm.');
+                error.code = 'EXAM_DATE_REQUIRED';
+                throw error;
+            }
             await KiemTraModel.saveExamScores(
                 idGlv, yearId, classId, examNumber,
                 [{ id_tn: studentId, diem_so: rawScore }],
@@ -337,7 +300,8 @@ const KiemTraController = {
                 'Thất bại'
             );
             const status = error.code === 'FORBIDDEN' ? 403
-                : error.message === 'Điểm phải nằm trong khoảng từ 0 đến 10.' ? 400
+                : ['EXAM_DATE_REQUIRED'].includes(error.code)
+                    || error.message === 'Điểm phải nằm trong khoảng từ 0 đến 10.' ? 400
                     : 500;
             return res.status(status).json({
                 success: false,

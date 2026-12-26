@@ -127,13 +127,87 @@ const GlvModel = {
     },
 
     async updateStatus(idGlv, status) {
-        const { rows } = await pool.query(`
-            UPDATE GLV
-            SET trang_thai = $1
-            WHERE id_glv = $2
-            RETURNING id_glv, trang_thai
-        `, [status, idGlv]);
-        return rows[0];
+        const client = await pool.connect();
+        try {
+            await client.query('BEGIN');
+
+            const { rows } = await client.query(`
+                UPDATE GLV
+                SET trang_thai = $1
+                WHERE id_glv = $2
+                RETURNING id_glv, trang_thai
+            `, [status, idGlv]);
+
+            if (!rows.length) {
+                throw new Error('Không tìm thấy giáo lý viên.');
+            }
+
+            let removedClassAssignments = 0;
+            let removedTruongKhoiAssignments = 0;
+            let lockedAccounts = 0;
+
+            if (status === 'Tạm nghỉ' || status === 'Đã ngưng') {
+                const yearResult = await client.query(`
+                    SELECT CASE
+                        WHEN EXTRACT(MONTH FROM local_clock) >= 9
+                            THEN EXTRACT(YEAR FROM local_clock)::int
+                        ELSE EXTRACT(YEAR FROM local_clock)::int - 1
+                    END AS current_start_year
+                    FROM (
+                        SELECT CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh' AS local_clock
+                    ) local_time
+                `);
+                const currentStartYear = yearResult.rows[0].current_start_year;
+
+                const classAssignments = await client.query(`
+                    DELETE FROM PHAN_CONG_GLV pc
+                    USING CAU_HINH_NAM_HOC year_config
+                    WHERE pc.id_glv = $1
+                      AND pc.id_cau_hinh_nam_hoc = year_config.id_cau_hinh_nam_hoc
+                      AND CASE
+                          WHEN year_config.nien_khoa ~ '^[0-9]{4}-[0-9]{4}$'
+                              THEN SPLIT_PART(year_config.nien_khoa, '-', 1)::int >= $2
+                          ELSE FALSE
+                      END
+                `, [idGlv, currentStartYear]);
+                removedClassAssignments = classAssignments.rowCount;
+
+                const blockAssignments = await client.query(`
+                    DELETE FROM PHAN_CONG_TRUONG_KHOI pk
+                    USING CAU_HINH_NAM_HOC year_config
+                    WHERE pk.id_glv = $1
+                      AND pk.id_cau_hinh_nam_hoc = year_config.id_cau_hinh_nam_hoc
+                      AND CASE
+                          WHEN year_config.nien_khoa ~ '^[0-9]{4}-[0-9]{4}$'
+                              THEN SPLIT_PART(year_config.nien_khoa, '-', 1)::int >= $2
+                          ELSE FALSE
+                      END
+                `, [idGlv, currentStartYear]);
+                removedTruongKhoiAssignments = blockAssignments.rowCount;
+            }
+
+            if (status === 'Đã ngưng') {
+                const accountResult = await client.query(`
+                    UPDATE TAI_KHOAN
+                    SET trang_thai = 'Đã khóa'
+                    WHERE id_glv = $1
+                `, [idGlv]);
+                lockedAccounts = accountResult.rowCount;
+            }
+
+            await client.query('COMMIT');
+            return {
+                ...rows[0],
+                removedClassAssignments,
+                removedTruongKhoiAssignments,
+                lockedAccounts
+            };
+        } catch (error) {
+            await client.query('ROLLBACK');
+            throw error;
+        } finally {
+            client.release();
+        }
     }
 };
 

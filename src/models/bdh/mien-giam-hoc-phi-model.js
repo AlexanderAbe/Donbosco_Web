@@ -292,7 +292,11 @@ const MienGiamHocPhiModel = {
                     k.ten_khoi
                 FROM public.phu_huynh ph
                 JOIN public.phu_huynh sibling_ph
-                    ON sibling_ph.sdt = ph.sdt
+                    ON NULLIF(BTRIM(sibling_ph.ten_ph), '') = NULLIF(BTRIM(ph.ten_ph), '')
+                   AND sibling_ph.moi_quan_he = ph.moi_quan_he
+                   AND NULLIF(BTRIM(sibling_ph.sdt), '') = NULLIF(BTRIM(ph.sdt), '')
+                   AND NULLIF(BTRIM(ph.ten_ph), '') IS NOT NULL
+                   AND ph.moi_quan_he IS NOT NULL
                    AND NULLIF(BTRIM(ph.sdt), '') IS NOT NULL
                    AND sibling_ph.id_tn <> ph.id_tn
                 JOIN public.thieu_nhi tn ON tn.id_tn = sibling_ph.id_tn

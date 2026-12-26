@@ -100,7 +100,7 @@
   .glv-sidebar .menu-link::before,
   .glv-sidebar .dropdown-toggle::before {
     content: "";
-    @apply absolute left-0 top-1/2 h-0 w-0.75 -translate-y-1/2 rounded-r-sm bg-blue-600 transition-all duration-200;
+    @apply absolute left-0 top-1/2 h-0 w-0.75 rounded-r-sm bg-blue-600 transition-all duration-200;
   }
 
   .glv-sidebar .menu-link:hover,

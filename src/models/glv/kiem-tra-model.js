@@ -16,7 +16,7 @@ const KiemTraModel = {
         const { rows } = await pool.query(`
             SELECT tn.id_tn, tn.mstn, tn.ten_thanh, tn.ho_va_ten_lot, tn.ten,
                    pl.trang_thai, dht.diem_so, dht.ngay_kiem_tra,
-                   (dht.id_hoc_tap IS NOT NULL) AS da_luu
+                   (dht.diem_so IS NOT NULL) AS da_luu
             FROM PHAN_CONG_GLV pc
             JOIN PHAN_LOP pl
                 ON pl.id_lop = pc.id_lop
@@ -54,58 +54,26 @@ const KiemTraModel = {
         }
 
         const { rows } = await pool.query(`
-            SELECT TO_CHAR(MIN(dht.ngay_kiem_tra), 'YYYY-MM-DD') AS ngay_kiem_tra
-            FROM DIEM_HOC_TAP dht
+            SELECT CASE
+                       WHEN COUNT(DISTINCT dht.ngay_kiem_tra) = 1
+                       THEN TO_CHAR(MIN(dht.ngay_kiem_tra), 'YYYY-MM-DD')
+                       ELSE NULL
+                   END AS ngay_kiem_tra
+            FROM LOP_HOC selected_class
+            JOIN LOP_HOC grade_class
+                ON grade_class.id_khoi = selected_class.id_khoi
+                AND grade_class.id_cau_hinh_nam_hoc = selected_class.id_cau_hinh_nam_hoc
             JOIN PHAN_LOP pl
-                ON pl.id_tn = dht.id_tn
-                AND pl.id_cau_hinh_nam_hoc = dht.id_cau_hinh_nam_hoc
-            WHERE pl.id_lop = $1
-              AND pl.id_cau_hinh_nam_hoc = $2
+                ON pl.id_lop = grade_class.id_lop
+                AND pl.id_cau_hinh_nam_hoc = grade_class.id_cau_hinh_nam_hoc
+            JOIN DIEM_HOC_TAP dht
+                ON dht.id_tn = pl.id_tn
+                AND dht.id_cau_hinh_nam_hoc = pl.id_cau_hinh_nam_hoc
+            WHERE selected_class.id_lop = $1
+              AND selected_class.id_cau_hinh_nam_hoc = $2
               AND dht.stt_bai_ktra = $3
         `, [classId, yearId, examNumber]);
         return rows[0]?.ngay_kiem_tra || '';
-    },
-
-    async updateExamDate(idGlv, yearId, classId, examNumber, examDate) {
-        const client = await pool.connect();
-        try {
-            await client.query('BEGIN');
-            const assigned = await client.query(`
-                SELECT 1 FROM PHAN_CONG_GLV
-                WHERE id_glv = $1 AND id_lop = $2 AND id_cau_hinh_nam_hoc = $3
-            `, [idGlv, classId, yearId]);
-            if (!assigned.rows.length) {
-                const error = new Error('Bạn không có quyền cập nhật ngày kiểm tra của lớp này.');
-                error.code = 'FORBIDDEN';
-                throw error;
-            }
-
-            const examCount = await this.getExamCount(yearId);
-            if (examNumber > examCount) {
-                const error = new Error('Bài kiểm tra không hợp lệ.');
-                error.code = 'INVALID_EXAM';
-                throw error;
-            }
-
-            const updated = await client.query(`
-                UPDATE DIEM_HOC_TAP dht
-                SET ngay_kiem_tra = $1::date
-                FROM PHAN_LOP pl
-                WHERE pl.id_tn = dht.id_tn
-                  AND pl.id_cau_hinh_nam_hoc = dht.id_cau_hinh_nam_hoc
-                  AND pl.id_lop = $2
-                  AND pl.id_cau_hinh_nam_hoc = $3
-                  AND dht.stt_bai_ktra = $4
-            `, [examDate, classId, yearId, examNumber]);
-
-            await client.query('COMMIT');
-            return updated.rowCount;
-        } catch (error) {
-            await client.query('ROLLBACK');
-            throw error;
-        } finally {
-            client.release();
-        }
     },
 
     async getExamScoresForExport(idGlv, yearId, classId, fromExam, toExam) {
@@ -230,7 +198,8 @@ const KiemTraModel = {
             }
             const clearedScores = studentsToClear.length
                 ? await client.query(`
-                    DELETE FROM DIEM_HOC_TAP
+                    UPDATE DIEM_HOC_TAP
+                    SET diem_so = NULL
                     WHERE id_tn = ANY($1::int[])
                       AND id_cau_hinh_nam_hoc = $2
                       AND stt_bai_ktra = $3

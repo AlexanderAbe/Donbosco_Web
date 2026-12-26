@@ -40,6 +40,15 @@
     padding-top: 0;
 }
 
+#score-page .score-print-tabs {
+    overflow-x: auto;
+}
+
+#score-page .score-print-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
 @media (min-width: 640px) {
     #score-subheader { margin-top: -3.5rem; }
 }
@@ -52,6 +61,18 @@
 }
 
 #score-page .score-mobile-card { display: none; }
+
+.communication-slip-month {
+    display: block;
+    width: 100%;
+    min-height: 2.5rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: #fff;
+    padding: 0.5rem 0.75rem;
+    color: #1e293b;
+    font: inherit;
+}
 
 @media (max-width: 800px) {
     #score-page .class-list {

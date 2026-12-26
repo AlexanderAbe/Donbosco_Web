@@ -62,6 +62,7 @@ router.post('/phan-cong/glv', PhanCongController.postAssignGlv);
 router.post('/phan-cong/glv/bulk', PhanCongController.postAssignGlvBulk);
 router.post('/phan-cong/glv/remove', PhanCongController.postRemoveGlv);
 router.post('/phan-cong/truong-khoi', PhanCongController.postAssignTruongKhoi);
+router.post('/phan-cong/truong-khoi/set-primary', PhanCongController.postSetTruongKhoiChinh);
 router.post('/phan-cong/truong-khoi/remove', PhanCongController.postRemoveTruongKhoi);
 
 // Quản lý giáo lý viên

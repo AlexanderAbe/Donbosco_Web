@@ -2,6 +2,7 @@
     // --- TÍCH HỢP WEBSOCKET CHO TRANG BẢNG ĐIỂM ---
     const scorePage = document.getElementById('score-page');
     const yearId = scorePage?.dataset.yearId;
+    const scoreApiBase = scorePage?.dataset.apiBase || '/glv/bang-diem';
     const scoreRows = [...(scorePage?.querySelectorAll('[data-score-row]') || [])];
     const scoreCards = [...(scorePage?.querySelectorAll('[data-score-card]') || [])];
     const originalRowsByCard = new Map(scoreCards.map(card => [
@@ -179,7 +180,7 @@
                 refreshRequest = new AbortController();
                 try {
                     const response = await fetch(
-                        `/glv/bang-diem/realtime-data?yearId=${encodeURIComponent(yearId)}`,
+                        `${scoreApiBase}/realtime-data?yearId=${encodeURIComponent(yearId)}`,
                         { signal: refreshRequest.signal }
                     );
                     const result = await response.json();
@@ -271,217 +272,87 @@
             button.addEventListener('click', () => exportModal.close());
         });
         const confirmExportButton = document.getElementById('confirm-score-export');
-        const updateExportAction = () => {
-            const actionLabel = confirmExportButton?.querySelector('[data-score-export-action-label]');
-            if (actionLabel) actionLabel.textContent = 'Xuất file';
-            confirmExportButton?.setAttribute('aria-label', 'Xuất file bảng điểm');
-        };
-        updateExportAction();
-
-        const buildPersonalPrintDocument = async (printWindow, students, academicYearMatch) => {
-            const printDocument = printWindow.document;
-            printDocument.title = 'Bảng điểm cá nhân';
-            printDocument.body.className = 'score-print-body';
-            const stylesheet = printDocument.createElement('link');
-            stylesheet.rel = 'stylesheet';
-            stylesheet.href = '/css/output.css';
-
-            const printMain = printDocument.createElement('main');
-            printMain.className = 'score-print-document';
-            const watermark = printDocument.createElement('img');
-            watermark.className = 'score-print-watermark';
-            watermark.src = '/imgs/Logo.png';
-            watermark.alt = '';
-            watermark.setAttribute('aria-hidden', 'true');
-            printMain.appendChild(watermark);
-            const watermarkReady = new Promise((resolve, reject) => {
-                const onLoad = () => watermark.naturalWidth > 0
-                    ? resolve()
-                    : reject(new Error('Không tải được logo watermark.'));
-                if (watermark.complete) {
-                    onLoad();
+        const downloadPdf = async (url, fallbackMessage, defaultFileName, payload) => {
+            const response = await fetch(url, payload ? {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            } : undefined);
+            const contentType = response.headers.get('content-type') || '';
+            if (!response.ok) {
+                let message = fallbackMessage;
+                if (contentType.includes('application/json')) {
+                    const data = await response.json();
+                    message = data.error || message;
                 } else {
-                    watermark.addEventListener('load', onLoad, { once: true });
-                    watermark.addEventListener('error', () => reject(new Error('Không tải được logo watermark.')), { once: true });
+                    message = (await response.text()) || message;
                 }
-            });
-            const stylesheetReady = new Promise((resolve, reject) => {
-                stylesheet.addEventListener('load', resolve, { once: true });
-                stylesheet.addEventListener('error', () => reject(new Error('Không thể chuẩn bị bảng điểm để xuất file.')), { once: true });
-            });
-            const makePage = () => {
-                const page = printDocument.createElement('section');
-                page.className = 'score-print-page';
-                const parish = printDocument.createElement('p');
-                parish.className = 'score-print-parish';
-                parish.append('Giáo xứ Tân Thái Sơn');
-                parish.appendChild(printDocument.createElement('br'));
-                parish.append('Xứ đoàn Don Bosco');
-                page.appendChild(parish);
-                return page;
-            };
-            const appendTable = (page, headings, records, tableClass = '') => {
-                const table = printDocument.createElement('table');
-                table.className = `score-print-table ${tableClass}`.trim();
-                const header = printDocument.createElement('thead');
-                const headerRow = printDocument.createElement('tr');
-                headings.forEach(label => {
-                    const cell = printDocument.createElement('th');
-                    cell.textContent = label;
-                    headerRow.appendChild(cell);
-                });
-                header.appendChild(headerRow);
-                table.appendChild(header);
+                throw new Error(message);
+            }
+            if (!contentType.includes('application/pdf')) {
+                throw new Error(fallbackMessage);
+            }
 
-                const body = printDocument.createElement('tbody');
-                records.forEach(values => {
-                    const tableRow = printDocument.createElement('tr');
-                    values.forEach(value => {
-                        const cell = printDocument.createElement('td');
-                        cell.textContent = value === null || value === undefined || value === '' ? '-' : String(value);
-                        tableRow.appendChild(cell);
-                    });
-                    body.appendChild(tableRow);
-                });
-                table.appendChild(body);
-                page.appendChild(table);
-            };
-            const formatPrintDate = value => {
-                if (!value) return '-';
-                const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
-                return match ? `${match[3]}/${match[2]}/${match[1]}` : String(value);
-            };
-
-            students.forEach(student => {
-                const page = makePage();
-                const title = printDocument.createElement('h1');
-                title.textContent = `BẢNG ĐIỂM ${[student.ten_thanh, student.ho_va_ten_lot, student.ten].filter(Boolean).join(' ').toLocaleUpperCase('vi')}`;
-                page.appendChild(title);
-
-                const studentInfo = printDocument.createElement('p');
-                studentInfo.className = 'score-print-student-info';
-                studentInfo.textContent = `MSTN: ${student.mstn || '-'} · Lớp: ${student.ten_lop || '-'} · Khối: ${student.ten_khoi || '-'}`;
-                page.appendChild(studentInfo);
-
-                const summaryHeading = printDocument.createElement('h2');
-                summaryHeading.textContent = 'BẢNG ĐIỂM TRUNG BÌNH';
-                page.appendChild(summaryHeading);
-                appendTable(
-                    page,
-                    ['MSTN', 'Tên thánh', 'Họ và tên lót', 'Tên', 'Học tập', 'Kỷ luật', 'Chuyên cần', 'Điểm tổng'],
-                    [[
-                        student.mstn,
-                        student.ten_thanh,
-                        student.ho_va_ten_lot,
-                        student.ten,
-                        student.diem_hoc_tap,
-                        student.diem_ky_luat,
-                        student.diem_chuyen_can,
-                        student.diem_tong
-                    ]],
-                    'score-print-personal-summary'
-                );
-
-                const learningHeading = printDocument.createElement('h2');
-                learningHeading.textContent = 'LỊCH SỬ ĐIỂM HỌC TẬP';
-                page.appendChild(learningHeading);
-                const learningHistory = student.learning_history || [];
-                appendTable(
-                    page,
-                    ['Bài kiểm tra', 'Ngày kiểm tra', 'Điểm'],
-                    learningHistory.length
-                        ? learningHistory.map(item => [`Bài ${item.exam}`, formatPrintDate(item.date), item.score])
-                        : [['-', 'Chưa có dữ liệu', '-']]
-                );
-
-                const attendanceHeading = printDocument.createElement('h2');
-                attendanceHeading.textContent = 'TỔNG SỐ BUỔI ĐIỂM DANH';
-                page.appendChild(attendanceHeading);
-                appendTable(page, ['Đi sớm', 'Đi trễ', 'Có mặt', 'Vắng không phép', 'Vắng có phép'], [[
-                    student.early_count,
-                    student.late_count,
-                    student.present_count,
-                    student.unexcused_count,
-                    student.excused_count
-                ]]);
-
-                const disciplineHeading = printDocument.createElement('h2');
-                disciplineHeading.textContent = 'ĐIỂM KỶ LUẬT THEO THÁNG';
-                page.appendChild(disciplineHeading);
-                const disciplineByMonth = new Map(
-                    (student.discipline_history || []).map(item => [Number(item.month), item.score])
-                );
-                const academicMonthOrder = [
-                    ...Array.from({ length: 4 }, (_, index) => index + 9),
-                    ...Array.from({ length: 8 }, (_, index) => index + 1)
-                ];
-                const savedDisciplineMonths = academicMonthOrder
-                    .filter(month => disciplineByMonth.has(month))
-                    .map(month => {
-                        const calendarYear = Number(month >= 9 ? academicYearMatch[1] : academicYearMatch[2]);
-                        return [`Tháng ${month}\n${calendarYear}`, disciplineByMonth.get(month)];
-                    });
-                appendTable(
-                    page,
-                    ['Tháng', 'Điểm kỷ luật'],
-                    savedDisciplineMonths.length ? savedDisciplineMonths : [['-', 'Chưa có dữ liệu']]
-                );
-                printMain.appendChild(page);
-            });
-
-            printDocument.body.appendChild(printMain);
-            printDocument.head.appendChild(stylesheet);
-            await Promise.all([stylesheetReady, watermarkReady, printDocument.fonts.ready]);
-            printWindow.focus();
-            printWindow.print();
+            const blob = await response.blob();
+            if (!blob.size) throw new Error(fallbackMessage);
+            const fileName = response.headers.get('content-disposition')
+                ?.match(/filename="([^"]+)"/i)?.[1] || defaultFileName;
+            const objectUrl = URL.createObjectURL(blob);
+            const downloadLink = document.createElement('a');
+            downloadLink.href = objectUrl;
+            downloadLink.download = fileName;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            downloadLink.remove();
+            window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
         };
 
         confirmExportButton?.addEventListener('click', async () => {
             const selectedTab = exportModal.querySelector('[data-score-export-tab][aria-selected="true"]');
-            const isPersonalPrint = selectedTab?.dataset.scoreExportTab === 'score-export-student-panel';
-            const selectedStudents = [...exportModal.querySelectorAll('[data-score-student-option]:checked')]
-                .map(input => ({ id_tn: Number(input.value), id_lop: Number(input.dataset.classId) }));
-            const academicYear = document.getElementById('score-page')?.dataset.academicYear || '';
-            const academicYearMatch = academicYear.match(/^(\d{4})-(\d{4})$/);
-            if (isPersonalPrint) {
-                if (!academicYearMatch) {
-                    window.alert('Không xác định được niên khóa để hiển thị năm cho điểm kỷ luật.');
-                    return;
-                }
-                if (!selectedStudents.length) {
-                    window.alert('Vui lòng chọn ít nhất một thiếu nhi để xuất file.');
-                    return;
-                }
-            }
-
-            const printWindow = isPersonalPrint ? window.open('', '_blank') : null;
-            if (isPersonalPrint && !printWindow) {
-                window.alert('Trình duyệt đã chặn cửa sổ in. Vui lòng cho phép cửa sổ bật lên rồi thử lại.');
+            const isPersonalExport = selectedTab?.dataset.scoreExportTab === 'score-export-student-panel';
+            const isCommunicationSlip = selectedTab?.dataset.scoreExportTab
+                === 'score-export-communication-panel';
+            const selectedStudents = isPersonalExport
+                ? [...exportModal.querySelectorAll('[data-score-student-option]:checked')]
+                    .map(input => ({ id_tn: Number(input.value), id_lop: Number(input.dataset.classId) }))
+                : [];
+            if (isPersonalExport && !selectedStudents.length) {
+                window.alert('Vui lòng chọn ít nhất một thiếu nhi để xuất file.');
                 return;
             }
+
+            const communicationMonth = document.getElementById('communication-slip-month')?.value;
+            if (isCommunicationSlip && !communicationMonth) {
+                window.alert('Vui lòng chọn tháng để xuất phiếu liên lạc.');
+                return;
+            }
+
             exportModal.close();
             confirmExportButton.disabled = true;
             try {
-                if (isPersonalPrint) {
-                    const response = await fetch('/glv/bang-diem/print-history', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ students: selectedStudents })
-                    });
-                    const data = await response.json();
-                    if (!response.ok) throw new Error(data.error || 'Không thể tải lịch sử điểm cá nhân.');
-                    await buildPersonalPrintDocument(printWindow, data.students, academicYearMatch);
+                if (isCommunicationSlip) {
+                    await downloadPdf(
+                        `${scoreApiBase}/communication-slips/pdf?month=${encodeURIComponent(communicationMonth)}`,
+                        'Không thể xuất PDF phiếu liên lạc.',
+                        `Phieu_Lien_Lac_Thang_${communicationMonth}.pdf`
+                    );
+                } else if (isPersonalExport) {
+                    await downloadPdf(
+                        `${scoreApiBase}/export-personal-pdf`,
+                        'Không thể xuất PDF bảng điểm cá nhân.',
+                        'Bang_Diem_Ca_Nhan.pdf',
+                        { students: selectedStudents }
+                    );
                 } else {
                     await window.downloadXlsx(
-                        '/glv/bang-diem/export',
+                        `${scoreApiBase}/export`,
                         { scope: 'class' },
                         'Không thể xuất file bảng điểm.'
                     );
                 }
             } catch (error) {
-                if (printWindow && !printWindow.closed) printWindow.close();
-                window.alert(error.message || (isPersonalPrint
-                    ? 'Không thể chuẩn bị bảng điểm để in.'
+                window.alert(error.message || (isPersonalExport || isCommunicationSlip
+                    ? 'Không thể xuất file PDF.'
                     : 'Không thể xuất file bảng điểm.'));
             } finally {
                 confirmExportButton.disabled = false;
@@ -570,7 +441,6 @@
                     item.tabIndex = isActive ? 0 : -1;
                     exportModal.querySelector(`#${item.dataset.scoreExportTab}`).hidden = !isActive;
                 });
-                updateExportAction();
             });
         });
     }
@@ -582,7 +452,7 @@
             if (!studentId || !select) return;
             button.disabled = true;
             try {
-                const response = await fetch(`/glv/bang-diem/${studentId}/update-result`, {
+                const response = await fetch(`${scoreApiBase}/${studentId}/update-result`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ yearId, ket_qua: select.value })

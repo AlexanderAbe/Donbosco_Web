@@ -6,6 +6,7 @@ const hocPhiController = require('../controllers/glv/hoc-phi-controller');
 const bangDiemController = require('../controllers/glv/bang-diem-controller');
 const kiemTraController = require('../controllers/glv/kiem-tra-controller');
 const kyLuatController = require('../controllers/glv/ky-luat-controller');
+const luuYController = require('../controllers/glv/luu-y-controller');
 const diemDanhController = require('../controllers/glv/diem-danh-controller');
 const profileController = require('../controllers/glv/profile-controller'); // Khai báo controller profile của bạn
 const { isAuthenticated } = require('../middlewares/auth-middleware');
@@ -35,14 +36,15 @@ router.post('/hoc-phi/students/:id/payments/:paymentId/cancel', hocPhiController
 // Bảng điểm
 router.get('/bang-diem', bangDiemController.getBangDiem);
 router.get('/bang-diem/realtime-data', bangDiemController.getRealtimeScores);
+router.get('/bang-diem/communication-slips', bangDiemController.getCommunicationSlips);
+router.get('/bang-diem/communication-slips/pdf', bangDiemController.exportCommunicationSlipsPdf);
 router.post('/bang-diem/export', bangDiemController.exportScores);
-router.post('/bang-diem/print-history', bangDiemController.getStudentPrintHistories);
+router.post('/bang-diem/export-personal-pdf', bangDiemController.exportPersonalScoresPdf);
 router.post('/bang-diem/:id/update-result', bangDiemController.updateResult);
 
 // Kiểm tra
 router.get('/kiem-tra', kiemTraController.getKiemTra);
 router.get('/kiem-tra/exam-date', kiemTraController.getExamDate);
-router.post('/kiem-tra/update-date', kiemTraController.updateExamDate);
 router.post('/kiem-tra/export', kiemTraController.exportExamScores);
 router.post('/kiem-tra/save', kiemTraController.saveKiemTra);
 router.post('/kiem-tra/entry-save', kiemTraController.saveExamScoreEntry);
@@ -52,6 +54,10 @@ router.get('/ky-luat', kyLuatController.getKyLuat);
 router.post('/ky-luat/export', kyLuatController.exportDisciplineScores);
 router.post('/ky-luat/save', kyLuatController.saveKyLuat);
 router.post('/ky-luat/entry-save', kyLuatController.saveDisciplineScoreEntry);
+
+// Lưu ý thiếu nhi
+router.get('/luu-y', luuYController.getPage);
+router.post('/luu-y/entry-save', luuYController.saveEntry);
 
 // Điểm danh
 router.get('/diem-danh', diemDanhController.getDiemDanh);

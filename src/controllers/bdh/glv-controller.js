@@ -202,10 +202,20 @@ const GlvController = {
                 await logAction(req, `Cập nhật trạng thái giáo lý viên (ID: ${req.params.id}) thất bại: Trạng thái không hợp lệ`, 'Thất bại');
                 return redirect(res, params, 'Trạng thái GLV không hợp lệ.', true);
             }
-            await GlvModel.updateStatus(idGlv, status);
+            const result = await GlvModel.updateStatus(idGlv, status);
+            const assignmentSummary = status === 'Đang hoạt động'
+                ? ''
+                : ` Đã gỡ ${result.removedClassAssignments} phân công lớp và ${result.removedTruongKhoiAssignments} phân công trưởng khối từ niên khóa hiện tại trở đi.`;
+            const accountSummary = status === 'Đã ngưng'
+                ? ` Đã khóa ${result.lockedAccounts} tài khoản liên kết.`
+                : '';
 
-            await logAction(req, `Cập nhật trạng thái giáo lý viên thành công (ID: ${idGlv} -> ${status})`, 'Thành công');
-            redirect(res, params, 'Đã cập nhật tình trạng GLV.');
+            await logAction(
+                req,
+                `Cập nhật trạng thái giáo lý viên thành công (ID: ${idGlv} -> ${status}; gỡ phân công lớp: ${result.removedClassAssignments}; gỡ phân công khối: ${result.removedTruongKhoiAssignments}; khóa tài khoản: ${result.lockedAccounts})`,
+                'Thành công'
+            );
+            redirect(res, params, `Đã cập nhật tình trạng GLV.${assignmentSummary}${accountSummary}`);
         } catch (error) {
             console.error('Lỗi cập nhật tình trạng GLV:', error);
             await logAction(req, `Cập nhật trạng thái giáo lý viên (ID: ${idGlv}) thất bại do lỗi hệ thống`, 'Thất bại');

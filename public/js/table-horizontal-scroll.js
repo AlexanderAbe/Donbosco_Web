@@ -11,7 +11,8 @@
 
         scrollContainer.addEventListener('pointerdown', event => {
             if (event.pointerType !== 'mouse' || event.button !== 0
-                || !event.target.closest('thead th')) return;
+                || !event.target.closest('thead th')
+                || event.target.closest('input, button, select, textarea, a, [contenteditable="true"]')) return;
             dragStartX = event.clientX;
             dragStartScrollLeft = scrollContainer.scrollLeft;
             event.preventDefault();

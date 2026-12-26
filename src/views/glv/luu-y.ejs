@@ -1,0 +1,143 @@
+<link rel="stylesheet" href="/css/note-cell-locks.css">
+<main class="min-h-screen bg-slate-50 text-slate-800 flex flex-col antialiased pb-16 [&_.search-hidden]:hidden!">
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+        <% if (!classes.length) { %>
+            <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500 shadow-sm">
+                <i class="fa-solid fa-triangle-exclamation mr-2 text-amber-500"></i>
+                Bạn chưa được phân công lớp trong niên khóa này.
+            </div>
+        <% } else { %>
+            <form id="note-filter" class="contents" method="GET" action="/glv/luu-y">
+                <input type="hidden" name="nien_khoa" value="<%= selectedYearId %>">
+                <input type="hidden" name="id_lop" value="<%= selectedClassId %>">
+                <section id="note-filter-sticky" data-scroll-sticky
+                    class="border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-6 sm:py-5 lg:px-8"
+                    aria-label="Bộ lọc và thao tác lưu ý">
+                    <div class="flex flex-col items-stretch gap-2 md:flex-row md:items-end" data-scroll-collapse>
+                        <div class="min-w-0 flex-1">
+                            <div class="min-w-0 md:w-56">
+                                <label for="note-month" class="mb-1 block text-xs font-semibold text-slate-600">Lưu ý</label>
+                                <select id="note-month" name="thang"
+                                    class="h-10 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 text-sm font-medium text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 md:h-11">
+                                    <% months.forEach(({ month, year }) => { %>
+                                        <option value="<%= month %>" <%= month === selectedMonth ? 'selected' : '' %>>
+                                            Tháng <%= month %> - <%= year %>
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3" data-scroll-content>
+                        <label for="note-search" class="sr-only">Tìm tên hoặc mã số</label>
+                        <div class="relative min-w-0 flex-1">
+                            <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-400" aria-hidden="true"></i>
+                            <input id="note-search" type="search" data-table-search="[data-note-row]" data-search-empty="#note-search-empty"
+                                placeholder="Tìm tên hoặc mã số..." autocomplete="off"
+                                class="h-10 w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-3.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+                        </div>
+                    </div>
+                </section>
+            </form>
+
+            <form id="note-entry-form" class="flex flex-col gap-6 flex-1"
+                data-save-url="/glv/luu-y/entry-save"
+                data-year-id="<%= selectedYearId || '' %>"
+                data-class-id="<%= selectedClassId || '' %>"
+                data-month="<%= selectedMonth %>">
+                <input type="hidden" name="nien_khoa" value="<%= selectedYearId || '' %>">
+                <input type="hidden" name="id_lop" value="<%= selectedClassId || '' %>">
+                <input type="hidden" name="thang" value="<%= selectedMonth %>">
+
+                <% if (!students.length) { %>
+                    <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+                        <i class="fa-solid fa-user-slash mr-2 text-slate-400"></i>
+                        Lớp chưa có thiếu nhi đang học.
+                    </div>
+                <% } else { %>
+                    <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm max-md:overflow-visible max-md:border-0 max-md:bg-transparent max-md:shadow-none">
+                        <div class="hidden overflow-x-auto md:block">
+                            <table class="w-full min-w-175 table-fixed border-collapse text-left text-sm">
+                                <colgroup>
+                                    <col class="w-16">
+                                    <col class="w-32">
+                                    <col class="w-64">
+                                    <col>
+                                </colgroup>
+                                <thead>
+                                    <tr class="border-b border-slate-200 bg-slate-50/75 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="px-4 py-3.5 text-center">STT</th>
+                                        <th class="px-4 py-3.5">MSTN</th>
+                                        <th class="px-4 py-3.5">Họ và tên</th>
+                                        <th class="px-4 py-3.5">Lưu ý trong tháng</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <% students.forEach((student, index) => { %>
+                                        <tr data-note-row data-student-id="<%= student.id_tn %>"
+                                            data-search="<%= `${student.mstn || ''} ${student.ten_thanh || ''} ${student.ho_va_ten_lot || ''} ${student.ten || ''}`.toLowerCase() %>"
+                                            class="transition-colors hover:bg-blue-50/30">
+                                            <td class="px-4 py-3.5 text-center font-medium text-slate-400"><%= index + 1 %></td>
+                                            <td class="px-4 py-3.5"><%= student.mstn || '-' %></td>
+                                            <td class="px-4 py-3.5 font-semibold text-slate-900"><%= [student.ten_thanh, student.ho_va_ten_lot, student.ten].filter(Boolean).join(' ') %></td>
+                                            <td class="px-4 py-3">
+                                                <textarea data-note-input data-student-id="<%= student.id_tn %>"
+                                                    data-class-id="<%= selectedClassId %>"
+                                                    data-lock-year-id="<%= selectedYearId %>"
+                                                    data-lock-class-id="<%= selectedClassId %>"
+                                                    data-lock-month="<%= selectedMonth %>"
+                                                    data-lock-student-id="<%= student.id_tn %>" rows="2"
+                                                    aria-label="Lưu ý cho <%= [student.ten_thanh, student.ho_va_ten_lot, student.ten].filter(Boolean).join(' ') %>"
+                                                    class="w-full min-w-64 resize-y rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 transition focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"><%= student.noi_dung ?? '' %></textarea>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="space-y-3 md:hidden">
+                            <% students.forEach((student, index) => { %>
+                                <div data-note-row data-student-id="<%= student.id_tn %>"
+                                    data-search="<%= `${student.mstn || ''} ${student.ten_thanh || ''} ${student.ho_va_ten_lot || ''} ${student.ten || ''}`.toLowerCase() %>"
+                                    class="rounded-xl border border-slate-200 bg-white px-3 py-3">
+                                    <div class="mb-2 flex items-center gap-2">
+                                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-500"><%= index + 1 %></span>
+                                        <span class="text-xs font-semibold text-slate-500"><%= student.mstn || '-' %></span>
+                                    </div>
+                                    <div class="mb-2 text-sm font-bold leading-snug text-slate-900"><%= [student.ten_thanh, student.ho_va_ten_lot, student.ten].filter(Boolean).join(' ') %></div>
+                                    <label class="sr-only" for="note-mobile-<%= index %>">Lưu ý trong tháng</label>
+                                    <textarea id="note-mobile-<%= index %>" data-note-input data-student-id="<%= student.id_tn %>"
+                                        data-class-id="<%= selectedClassId %>"
+                                        data-lock-year-id="<%= selectedYearId %>"
+                                        data-lock-class-id="<%= selectedClassId %>"
+                                        data-lock-month="<%= selectedMonth %>"
+                                        data-lock-student-id="<%= student.id_tn %>" rows="3"
+                                        placeholder="Nhập lưu ý nếu có..."
+                                        class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 transition focus:border-blue-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"><%= student.noi_dung ?? '' %></textarea>
+                                </div>
+                            <% }) %>
+                        </div>
+                    </div>
+                <% } %>
+                <div class="search-hidden rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500" id="note-search-empty">
+                    Không tìm thấy thiếu nhi phù hợp.
+                </div>
+            </form>
+
+            <%- include('../partials/pagination', {
+                mode: 'client',
+                currentPage: 1,
+                totalPages: Math.max(Math.ceil(students.length / 25), 1),
+                totalItems: students.length,
+                pageSize: 25,
+                rows: '[data-note-row]',
+                rowGroupAttribute: 'data-student-id'
+            }) %>
+        <% } %>
+    </div>
+</main>
+
+<script src="/js/table-search.js" defer></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/note-cell-locks.js" defer></script>
+<script src="/js/glv/glv-luu-y.js" defer></script>

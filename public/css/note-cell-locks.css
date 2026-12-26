@@ -1,0 +1,13 @@
+textarea[data-note-input].is-locked-by-glv:disabled {
+    border-color: #2563eb !important;
+    box-shadow: inset 0 0 0 1px #2563eb !important;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+textarea[data-note-input].is-locked-by-truong-khoi:disabled {
+    border-color: #d97706 !important;
+    box-shadow: inset 0 0 0 1px #d97706 !important;
+    cursor: not-allowed;
+    opacity: 1;
+}

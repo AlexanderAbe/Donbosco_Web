@@ -2,8 +2,21 @@
 <link rel="stylesheet" href="/css/truong-khoi/truong-khoi-score-table.css">
 <link rel="stylesheet" href="/css/table-horizontal-scroll.css">
 
+<%
+    const assignedGradeIds = [...new Set(classes.map(classItem => String(classItem.id_khoi)))];
+    const assignedGrades = [...new Map(classes.map(classItem => [
+        String(classItem.id_khoi),
+        { id_khoi: classItem.id_khoi, ten_khoi: classItem.ten_khoi }
+    ])).values()];
+    const formatExamDate = value => {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+        return match ? `${match[3]}/${match[2]}/${match[1]}` : '';
+    };
+%>
 <main class="tk-class-page box-border min-h-screen min-w-0 w-full p-3 text-slate-700 min-[761px]:p-6"
     data-year-id="<%= selectedYearId %>" data-save-url="/truong-khoi/kiem-tra/entry-save"
+    data-date-url="/truong-khoi/kiem-tra/update-date"
+    data-single-grade-id="<%= assignedGradeIds.length === 1 ? assignedGradeIds[0] : '' %>"
     data-export-url="/truong-khoi/kiem-tra/export">
     <% if (!hasData) { %>
         <div class="rounded-lg border border-slate-200 bg-white px-5 py-12 text-center text-slate-500">
@@ -27,9 +40,17 @@
                 <select id="class-filter" aria-label="Lọc theo Lớp">
                     <option value="all">Tất cả lớp</option>
                     <% classes.forEach(classItem => { %>
-                        <option value="<%= classItem.id_lop %>"><%= classItem.ten_lop %></option>
+                        <option value="<%= classItem.id_lop %>" data-grade-id="<%= classItem.id_khoi %>"><%= classItem.ten_lop %></option>
                     <% }) %>
                 </select>
+                <% if (assignedGrades.length > 1) { %>
+                    <label class="exam-date-grade-label" for="exam-date-grade-filter">Khối nhập ngày</label>
+                    <select id="exam-date-grade-filter" aria-label="Khối áp dụng ngày kiểm tra">
+                        <% assignedGrades.forEach((grade, index) => { %>
+                            <option value="<%= grade.id_khoi %>" <%= index === 0 ? 'selected' : '' %>><%= grade.ten_khoi %></option>
+                        <% }) %>
+                    </select>
+                <% } %>
             </div>
             <span class="score-toolbar-spacer"></span>
             <span id="score-save-status" class="score-save-status" data-state="saved" role="status" aria-live="polite">
@@ -59,11 +80,24 @@
                             <th class="sticky-left sticky-five score-compact-hidden" style="width:72px;min-width:72px">Tên</th>
                             <th class="score-class-column">Lớp</th>
                             <% examNumbers.forEach(number => { %>
-                                <% const columnDates = [...new Set(scores.map(item => item.examDates[number]).filter(Boolean))];
+                                <% const selectedGradeDates = [...new Set(scores
+                                    .filter(item => String(item.id_khoi) === String(assignedGrades[0]?.id_khoi))
+                                    .map(item => item.examDates[number])
+                                    .filter(Boolean))];
                                 %>
                                 <th data-exam-column="<%= number %>">
                                     <span>Bài <%= number %></span>
-                                    <span class="exam-date" data-column-date="<%= number %>"><%- columnDates.length ? columnDates.join('<br>') : '-' %></span>
+                                    <span class="exam-date" data-column-date="<%= number %>" <%= selectedGradeDates.length > 1 ? '' : 'hidden' %>>
+                                        <% selectedGradeDates.forEach((date, index) => { %><% if (index) { %><br><% } %><%= formatExamDate(date) %><% }) %>
+                                    </span>
+                                    <input class="exam-date-input" type="text" inputmode="text" maxlength="10"
+                                        autocomplete="off" placeholder="dd/mm/yyyy"
+                                        aria-label="Ngày kiểm tra bài <%= number %>, nhập theo dd/mm/yyyy"
+                                        data-exam-date-input="<%= number %>"
+                                        data-grade-id="<%= assignedGrades[0]?.id_khoi || '' %>"
+                                        data-last-saved="<%= selectedGradeDates.length === 1 ? formatExamDate(selectedGradeDates[0]) : '' %>"
+                                        value="<%= selectedGradeDates.length === 1 ? formatExamDate(selectedGradeDates[0]) : '' %>"
+                                        <%= assignedGrades.length ? '' : 'disabled' %>>
                                 </th>
                             <% }) %>
                             <th class="score-average-column" scope="col">Trung bình</th>
@@ -82,7 +116,7 @@
                             const averageState = averageScore === null ? 'is-empty'
                                 : Number(averageScore) < 5 ? 'is-low' : '';
                         %>
-                            <tr data-score-row data-class-id="<%= item.id_lop %>" data-student-id="<%= item.id_tn %>"
+                            <tr data-score-row data-class-id="<%= item.id_lop %>" data-grade-id="<%= item.id_khoi %>" data-student-id="<%= item.id_tn %>"
                                 data-search="<%= `${item._fullName || ''} ${item.mstn || ''}`.toLowerCase() %>">
                                 <td class="score-compact-identity">
                                     <div class="score-identity-row">
@@ -117,7 +151,8 @@
                                             data-last-saved="<%= score %>"
                                             data-exam-date="<%= item.examDates[number] || '' %>"
                                             placeholder="—"
-                                            value="<%= score %>">
+                                            value="<%= score %>"
+                                            <%= item.examDates[number] ? '' : 'disabled' %>>
                                     </td>
                                 <% }) %>
                                 <td class="score-average-column">

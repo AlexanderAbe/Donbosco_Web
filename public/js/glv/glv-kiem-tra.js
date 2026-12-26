@@ -16,21 +16,18 @@
                 layout.querySelectorAll('input').forEach(input => {
                     const isScoreInput = input.classList.contains('score-input');
                     input.disabled = !activeLayout || (isScoreInput
-                        && (!lockManager?.ready || lockManager.isRemoteLocked(input)));
+                        && (!hiddenDateInput?.value
+                            || !lockManager?.ready
+                            || lockManager.isRemoteLocked(input)));
                     if (isScoreInput) input.readOnly = lockManager?.isPending(input) || false;
                 });
             });
         };
         updateScoreLayout();
         desktopLayout.addEventListener('change', updateScoreLayout);
-        dateInput?.addEventListener('change', () => {
-            hiddenDateInput.value = dateInput.value;
-            updateScoreLayout();
-        });
 
         const pendingSaves = new Map();
         const saveTimers = new Map();
-        const scoresWaitingForDate = new Set();
         const studentRows = [...scoreForm.querySelectorAll('[data-student-id][data-saved]')];
         const totalStudents = new Set(studentRows.map(row => row.dataset.studentId)).size;
         const savedStudents = new Set(studentRows
@@ -43,10 +40,12 @@
 
         socket.on('exam_date_updated', ({ date }) => {
             const normalizedDate = date || '';
-            if (dateInput) dateInput.value = normalizedDate;
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(normalizedDate);
+            const displayDate = match ? `${match[3]}/${match[2]}/${match[1]}` : '';
+            if (dateInput) dateInput.value = displayDate;
             if (hiddenDateInput) hiddenDateInput.value = normalizedDate;
             const mobileDateInput = document.getElementById('test-date-mobile');
-            if (mobileDateInput) mobileDateInput.value = normalizedDate;
+            if (mobileDateInput) mobileDateInput.value = displayDate;
             updateScoreLayout();
         });
 
@@ -114,6 +113,10 @@
             const studentId = row?.dataset.studentId;
             const rawScore = input.value.trim();
             if (!studentId) return Promise.resolve();
+            if (!hiddenDateInput?.value) {
+                setStatus('Chờ Trưởng khối nhập ngày kiểm tra', false);
+                return Promise.reject(new Error('Trưởng khối cần nhập ngày kiểm tra trước khi lưu điểm.'));
+            }
 
             const score = Number(rawScore);
             if (!Number.isFinite(score) || score < 0 || score > 10) {
@@ -170,11 +173,9 @@
             });
             const scheduleSave = () => {
                 if (!hiddenDateInput?.value) {
-                    scoresWaitingForDate.add(input);
-                    setStatus('Chọn ngày kiểm tra để lưu điểm', false);
+                    setStatus('Chờ Trưởng khối nhập ngày kiểm tra', false);
                     return;
                 }
-                scoresWaitingForDate.delete(input);
                 const previousTimer = saveTimers.get(input);
                 if (previousTimer) clearTimeout(previousTimer);
                 saveTimers.set(input, setTimeout(() => {
@@ -205,7 +206,6 @@
                     });
                     return;
                 }
-                if (scoresWaitingForDate.has(input)) return;
                 const studentId = input.closest('[data-student-id]')?.dataset.studentId;
                 Promise.resolve(pendingSaves.get(studentId))
                     .catch(() => {})
@@ -231,87 +231,8 @@
             }
         };
 
-        document.addEventListener('exam-date-save', async event => {
-            const { date, exam } = event.detail || {};
-            const selectedExam = Number(exam);
-            if ((date !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(date))
-                || !Number.isInteger(selectedExam) || selectedExam < 1) {
-                window.alert('Vui lòng chọn ngày và bài kiểm tra hợp lệ.');
-                return;
-            }
-            if (scoresWaitingForDate.size && !date) {
-                setStatus('Chọn ngày kiểm tra để lưu điểm', false);
-                return;
-            }
-            if (scoresWaitingForDate.size && selectedExam !== Number(examNumber)) {
-                setStatus('Hãy chọn ngày cho bài kiểm tra hiện tại trước khi chuyển bài.', false);
-                return;
-            }
-
-            const scoreInputs = [...scoreForm.querySelectorAll('.score-input')];
-            scoreInputs.forEach(input => { input.disabled = true; });
-            try {
-                await flushAndWaitForSaves();
-                const body = new URLSearchParams({
-                    nien_khoa: yearId,
-                    id_lop: classId,
-                    bai_kiem_tra: String(selectedExam),
-                    ngay_kiem_tra: date
-                });
-                const response = await fetch('/glv/kiem-tra/update-date', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body
-                });
-                const result = await response.json();
-                if (!response.ok || !result.success) {
-                    throw new Error(result.message || 'Không thể cập nhật ngày kiểm tra.');
-                }
-                if (dateInput) dateInput.value = date;
-                if (hiddenDateInput) hiddenDateInput.value = date;
-                const mobileDateInput = document.getElementById('test-date-mobile');
-                if (mobileDateInput) mobileDateInput.value = date;
-                await Promise.all([...scoresWaitingForDate].map(async input => {
-                    await persistScore(input);
-                    scoresWaitingForDate.delete(input);
-                    lockManager.release(input);
-                }));
-
-                if (selectedExam !== Number(examNumber) || result.updatedCount > 0) {
-                    const nextUrl = new URL(window.location.href);
-                    nextUrl.searchParams.set('nien_khoa', yearId);
-                    nextUrl.searchParams.set('id_lop', classId);
-                    nextUrl.searchParams.set('bai_kiem_tra', String(selectedExam));
-                    if (result.updatedCount > 0) {
-                        nextUrl.searchParams.delete('ngay_kiem_tra');
-                    } else {
-                        nextUrl.searchParams.set('ngay_kiem_tra', date);
-                    }
-                    window.location.assign(nextUrl);
-                    return;
-                }
-
-                if (dateInput) dateInput.value = date;
-                if (hiddenDateInput) hiddenDateInput.value = date;
-                updateScoreLayout();
-            } catch (error) {
-                window.alert(error.message || 'Không thể cập nhật ngày kiểm tra.');
-            } finally {
-                scoreInputs.forEach(input => { input.disabled = false; });
-                updateScoreLayout();
-            }
-        });
-
         const examSelector = document.getElementById('test-number');
         examSelector?.addEventListener('change', async () => {
-            if (scoresWaitingForDate.size) {
-                examSelector.value = examNumber;
-                if (dateInput) dateInput.disabled = false;
-                const mobileExamSelector = document.getElementById('test-number-mobile');
-                if (mobileExamSelector) mobileExamSelector.value = examNumber;
-                setStatus('Hãy chọn ngày cho bài kiểm tra hiện tại trước khi chuyển bài.', false);
-                return;
-            }
             try {
                 await flushAndWaitForSaves();
                 examSelector.form.submit();
